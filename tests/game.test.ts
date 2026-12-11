@@ -1,0 +1,243 @@
+// Luồng nghiệp vụ chạy trên Postgres nhúng (PGlite), đối chiếu tiêu chí nghiệm thu.
+
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { Db } from '@/lib/db'
+import { isSingleRing, followsRing } from '@/lib/algo'
+import {
+  draw,
+  drawBlocker,
+  findPlayer,
+  joinGame,
+  loadState,
+  markGiftReady,
+  redraw,
+  removeCard,
+  removePlayer,
+  reveal,
+  saveCard,
+  updateSettings,
+} from '@/lib/game'
+import { assignmentView, treeView } from '@/lib/views'
+import { freshDb, seededRng } from './helpers'
+
+let db: Db
+beforeEach(async () => {
+  db = await freshDb()
+})
+
+const WISHES = ['Cacao', 'Sổ tay', 'Bút máy']
+
+async function joinAndHang(n: number) {
+  for (let i = 0; i < n; i++) {
+    await joinGame(db, `sub-${i}`, `Người ${i}`)
+    await saveCard(db, `sub-${i}`, WISHES, i % 2 ? 'Cỡ M' : '')
+  }
+}
+
+async function ring() {
+  const { players } = await loadState(db)
+  return new Map(players.map((p) => [p.id, p.recipient_id!]))
+}
+
+describe('Tham gia', () => {
+  it('gán nickname không trùng; cùng tài khoản Google chỉ tham gia một lần', async () => {
+    const a = await joinGame(db, 'sub-a', 'An')
+    const again = await joinGame(db, 'sub-a', 'Tên khác')
+    expect(again.id).toBe(a.id)
+    expect(again.real_name).toBe('An')
+    for (let i = 0; i < 30; i++) await joinGame(db, `sub-${i}`, `P${i}`)
+    const { players } = await loadState(db)
+    expect(players).toHaveLength(31)
+    expect(new Set(players.map((p) => p.nickname)).size).toBe(31)
+    expect(new Set(players.map((p) => p.slot)).size).toBe(31)
+  })
+
+  it('đăng nhập lại (cùng google_sub) vào đúng người chơi', async () => {
+    const a = await joinGame(db, 'sub-a', 'An')
+    const found = await findPlayer(db, 'sub-a')
+    expect(found?.nickname).toBe(a.nickname)
+  })
+
+  it('bắt buộc nhập tên', async () => {
+    await expect(joinGame(db, 'sub-a', '   ')).rejects.toThrow(/nhập tên/)
+  })
+
+  it('không tham gia được sau khi rút thăm', async () => {
+    await joinAndHang(3)
+    await draw(db)
+    await expect(joinGame(db, 'sub-new', 'Muộn')).rejects.toThrow(/rút thăm/)
+  })
+
+  it('trước khi rút thăm người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia', async () => {
+    await joinAndHang(4)
+    const { game, players } = await loadState(db)
+    const v = treeView(game, players, { kind: 'user', sub: 'sub-0' })
+    expect(v.count).toBe(4)
+    expect(v.names).toBeNull()
+    const json = JSON.stringify(v)
+    for (let i = 1; i < 4; i++) expect(json).not.toContain(`Người ${i}`)
+  })
+})
+
+describe('Thiệp', () => {
+  it('chỉ lưu được khi đủ 3 món quà; giới hạn độ dài', async () => {
+    await joinGame(db, 'sub-a', 'An')
+    await expect(saveCard(db, 'sub-a', ['A', 'B', ''], '')).rejects.toThrow(/đủ 3/)
+    await expect(saveCard(db, 'sub-a', ['A', 'B'], '')).rejects.toThrow(/đủ 3/)
+    await expect(saveCard(db, 'sub-a', ['A', 'B', 'x'.repeat(61)], '')).rejects.toThrow(/60/)
+    await expect(saveCard(db, 'sub-a', WISHES, 'x'.repeat(81))).rejects.toThrow(/80/)
+    await saveCard(db, 'sub-a', WISHES, '')
+  })
+
+  it('hiện trên cây ngay sau khi treo; sửa được trước khi rút thăm, khoá sau đó', async () => {
+    await joinAndHang(3)
+    let s = await loadState(db)
+    expect(treeView(s.game, s.players, { kind: 'user', sub: 'sub-1' }).count).toBe(3)
+    await saveCard(db, 'sub-0', ['Mới 1', 'Mới 2', 'Mới 3'], 'Lưu ý mới')
+    s = await loadState(db)
+    const card = treeView(s.game, s.players, { kind: 'user', sub: 'sub-1' }).cards.find(
+      (c) => c.wishes?.[0] === 'Mới 1',
+    )
+    expect(card?.note).toBe('Lưu ý mới')
+    await draw(db)
+    await expect(saveCard(db, 'sub-0', WISHES, '')).rejects.toThrow(/khoá/)
+  })
+
+  it('quản trò gỡ thiệp: thiệp biến mất, người viết thấy lời nhắn viết lại', async () => {
+    await joinAndHang(3)
+    const me = (await findPlayer(db, 'sub-0'))!
+    await removeCard(db, me.id)
+    const s = await loadState(db)
+    const v = treeView(s.game, s.players, { kind: 'user', sub: 'sub-0' })
+    expect(v.count).toBe(2)
+    expect(v.me?.cardRemoved).toBe(true)
+    expect(v.me?.hung).toBe(false)
+    await saveCard(db, 'sub-0', WISHES, '')
+    expect((await findPlayer(db, 'sub-0'))?.card_removed).toBe(false)
+  })
+})
+
+describe('Rút thăm', () => {
+  it('khoá khi còn người chưa treo thiệp, nói rõ thiếu bao nhiêu thiệp', async () => {
+    await joinAndHang(3)
+    await joinGame(db, 'sub-x', 'X')
+    await joinGame(db, 'sub-y', 'Y')
+    const { players } = await loadState(db)
+    expect(drawBlocker(players)).toBe('Rút thăm, còn thiếu 2 thiệp')
+    await expect(draw(db)).rejects.toThrow('còn thiếu 2 thiệp')
+  })
+
+  it('khoá khi dưới 3 người', async () => {
+    await joinAndHang(2)
+    await expect(draw(db)).rejects.toThrow(/tối thiểu 3/)
+  })
+
+  it('mỗi người thấy đúng một thiệp không phải của mình; một vòng; không tặng qua lại', async () => {
+    for (let seed = 0; seed < 5; seed++) {
+      db = await freshDb()
+      await joinAndHang(10)
+      await draw(db, seededRng(seed))
+      const r = await ring()
+      expect(isSingleRing(r)).toBe(true)
+      for (const [g, rec] of r) expect(r.get(rec)).not.toBe(g)
+      const s = await loadState(db)
+      expect(s.game.phase).toBe('drawn')
+      for (const p of s.players) {
+        const a = assignmentView(s.game, p, s.players)!
+        expect(a.nickname).not.toBe(p.nickname)
+        const t = treeView(s.game, s.players, { kind: 'user', sub: p.google_sub })
+        expect(t.cards.filter((c) => c.assigned)).toHaveLength(1)
+      }
+      expect(followsRing(s.game.reveal_order, r)).toBe(false)
+      expect([...s.game.reveal_order].sort()).toEqual(s.players.map((p) => p.id).sort())
+    }
+  })
+
+  it('báo đã chuẩn bị quà chỉ sau khi rút thăm', async () => {
+    await joinAndHang(3)
+    await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/chưa rút thăm/)
+    await draw(db)
+    await markGiftReady(db, 'sub-0')
+    expect((await findPlayer(db, 'sub-0'))?.gift_ready).toBe(true)
+  })
+
+  it('Rút lại đưa về giai đoạn đầu và xoá mọi lá thăm', async () => {
+    await joinAndHang(4)
+    await draw(db)
+    await markGiftReady(db, 'sub-1')
+    await redraw(db)
+    const s = await loadState(db)
+    expect(s.game.phase).toBe('join')
+    expect(s.game.reveal_order).toEqual([])
+    for (const p of s.players) {
+      expect(p.recipient_id).toBeNull()
+      expect(p.gift_ready).toBe(false)
+      expect(assignmentView(s.game, p, s.players)).toBeNull()
+    }
+    // Cuộc chơi chạy tiếp được: thêm người rồi rút lại
+    await joinGame(db, 'sub-new', 'Mới')
+    await saveCard(db, 'sub-new', WISHES, '')
+    await draw(db)
+    expect(isSingleRing(await ring())).toBe(true)
+  })
+})
+
+describe('Gỡ người chơi', () => {
+  it('phase join: xoá người chơi và thiệp', async () => {
+    await joinAndHang(3)
+    const p = (await findPlayer(db, 'sub-1'))!
+    await removePlayer(db, p.id)
+    const s = await loadState(db)
+    expect(s.players).toHaveLength(2)
+    expect(await findPlayer(db, 'sub-1')).toBeNull()
+  })
+
+  it('sau khi rút thăm: vòng nối lại đúng và chỉ một lá thăm thay đổi', async () => {
+    await joinAndHang(6)
+    await draw(db, seededRng(9))
+    const before = await ring()
+    const target = (await findPlayer(db, 'sub-2'))!
+    const giver = [...before].find(([, r]) => r === target.id)![0]
+    await removePlayer(db, target.id)
+    const after = await ring()
+    expect(after.size).toBe(5)
+    expect(isSingleRing(after)).toBe(true)
+    const changed = [...after].filter(([g, r]) => before.get(g) !== r)
+    expect(changed).toEqual([[giver, before.get(target.id)]])
+    const s = await loadState(db)
+    expect(s.game.reveal_order).not.toContain(target.id)
+    expect(s.game.reveal_order).toHaveLength(5)
+  })
+
+  it('sau khi rút thăm: không gỡ được nếu còn dưới 3 người', async () => {
+    await joinAndHang(3)
+    await draw(db)
+    const p = (await findPlayer(db, 'sub-0'))!
+    await expect(removePlayer(db, p.id)).rejects.toThrow(/tối thiểu 3/)
+  })
+})
+
+describe('Công bố', () => {
+  it('chỉ công bố được sau khi rút thăm; sau đó cây hiện tên thật', async () => {
+    await joinAndHang(4)
+    await expect(reveal(db)).rejects.toThrow()
+    await draw(db)
+    await reveal(db)
+    const s = await loadState(db)
+    expect(s.game.phase).toBe('revealed')
+    const v = treeView(s.game, s.players, { kind: 'user', sub: 'sub-0' })
+    expect(v.cards.every((c) => c.realName?.startsWith('Người'))).toBe(true)
+    expect(JSON.stringify(v)).not.toMatch(/recipient|giver/)
+    // Sau công bố không đổi được gì nữa
+    await expect(updateSettings(db, 'Tên', 'Ngân sách')).rejects.toThrow()
+    await expect(removePlayer(db, s.players[0].id)).rejects.toThrow()
+    await expect(redraw(db)).rejects.toThrow()
+  })
+
+  it('sửa thiết lập trước khi công bố', async () => {
+    await updateSettings(db, 'Noel 2026', '300.000 đến 400.000 đ')
+    const s = await loadState(db)
+    expect(s.game.name).toBe('Noel 2026')
+    expect(s.game.budget).toBe('300.000 đến 400.000 đ')
+  })
+})

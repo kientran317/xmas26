@@ -1,0 +1,239 @@
+// Nghiệp vụ của cuộc chơi. Mỗi hành động kiểm tra phase ở máy chủ trước khi ghi.
+// Việc kiểm tra "ai được gọi" (người chơi hay quản trò) nằm ở app/actions.ts.
+
+import { randomUUID } from 'node:crypto'
+import type { Db, Queryable } from './db'
+import {
+  cryptoRng,
+  drawRing,
+  makeRevealOrder,
+  pickNickname,
+  pickSlot,
+  removeFromRing,
+  type Rng,
+} from './algo'
+import type { GameRow, Phase, PlayerRow } from './views'
+
+export class GameError extends Error {}
+
+export const LIMITS = { name: 40, wish: 60, note: 80, gameName: 60, budget: 40 }
+export const MIN_PLAYERS = 3
+
+export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
+  const rows = await q.query<GameRow>(
+    `select name, budget, phase, reveal_order from game where id = 1${lock ? ' for update' : ''}`,
+  )
+  if (!rows[0]) throw new Error('Thiếu dòng game')
+  return rows[0]
+}
+
+export async function loadPlayers(q: Queryable): Promise<PlayerRow[]> {
+  return q.query<PlayerRow>(
+    `select id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at, card_removed,
+            recipient_id, gift_ready
+       from players order by created_at, id`,
+  )
+}
+
+export async function loadState(db: Db) {
+  return db.tx(async (q) => ({ game: await loadGame(q), players: await loadPlayers(q) }))
+}
+
+export async function findPlayer(q: Queryable, sub: string): Promise<PlayerRow | null> {
+  const rows = await q.query<PlayerRow>(
+    `select id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at, card_removed,
+            recipient_id, gift_ready
+       from players where google_sub = $1`,
+    [sub],
+  )
+  return rows[0] ?? null
+}
+
+function clean(s: unknown): string {
+  return typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : ''
+}
+
+function requirePhase(game: GameRow, ...phases: Phase[]) {
+  if (!phases.includes(game.phase)) {
+    const msg: Record<Phase, string> = {
+      join: 'Cuộc chơi chưa rút thăm.',
+      drawn: 'Quản trò đã rút thăm, thiệp đã khoá.',
+      revealed: 'Cuộc chơi đã công bố.',
+    }
+    throw new GameError(msg[game.phase])
+  }
+}
+
+// ---------- Người chơi ----------
+
+export async function joinGame(db: Db, sub: string, rawName: unknown, rng: Rng = cryptoRng) {
+  const name = clean(rawName)
+  if (!name) throw new GameError('Bạn nhập tên trước nhé.')
+  if (name.length > LIMITS.name) throw new GameError(`Tên dài tối đa ${LIMITS.name} ký tự.`)
+  return db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    const existing = await findPlayer(q, sub)
+    if (existing) return existing
+    requirePhase(game, 'join')
+    const players = await loadPlayers(q)
+    const nickname = pickNickname(
+      players.map((p) => p.nickname),
+      rng,
+    )
+    if (!nickname) throw new GameError('Hết nickname để gán. Báo quản trò nhé.')
+    const slot = pickSlot(
+      players.map((p) => p.slot),
+      rng,
+    )
+    const rows = await q.query<PlayerRow>(
+      `insert into players (id, google_sub, real_name, nickname, slot)
+       values ($1, $2, $3, $4, $5)
+       returning id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at,
+                 card_removed, recipient_id, gift_ready`,
+      [randomUUID(), sub, name, nickname, slot],
+    )
+    return rows[0]
+  })
+}
+
+export function validateCard(rawWishes: unknown[], rawNote: unknown) {
+  const wishes = rawWishes.map(clean)
+  if (wishes.length !== 3 || wishes.some((w) => !w))
+    throw new GameError('Ghi đủ 3 món quà nhé. Chưa chắc thì ghi chung một chủ đề cũng được.')
+  if (wishes.some((w) => w.length > LIMITS.wish))
+    throw new GameError(`Mỗi món quà ghi tối đa ${LIMITS.wish} ký tự.`)
+  const note = clean(rawNote)
+  if (note.length > LIMITS.note)
+    throw new GameError(`Lưu ý cho người tặng tối đa ${LIMITS.note} ký tự.`)
+  return { wishes, note }
+}
+
+export async function saveCard(db: Db, sub: string, rawWishes: unknown[], rawNote: unknown) {
+  const { wishes, note } = validateCard(rawWishes, rawNote)
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    const me = await findPlayer(q, sub)
+    if (!me) throw new GameError('Bạn chưa tham gia cuộc chơi.')
+    requirePhase(game, 'join')
+    await q.query(
+      `update players
+          set wishes = $2, note = $3, card_removed = false,
+              card_hung_at = coalesce(card_hung_at, now())
+        where id = $1`,
+      [me.id, wishes, note || null],
+    )
+  })
+}
+
+export async function markGiftReady(db: Db, sub: string, ready = true) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    const me = await findPlayer(q, sub)
+    if (!me) throw new GameError('Bạn chưa tham gia cuộc chơi.')
+    if (game.phase === 'join') throw new GameError('Cuộc chơi chưa rút thăm.')
+    await q.query('update players set gift_ready = $2 where id = $1', [me.id, ready])
+  })
+}
+
+// ---------- Quản trò ----------
+
+export async function updateSettings(db: Db, rawName: unknown, rawBudget: unknown) {
+  const name = clean(rawName)
+  const budget = clean(rawBudget)
+  if (!name || !budget) throw new GameError('Điền đủ tên cuộc chơi và ngân sách.')
+  if (name.length > LIMITS.gameName || budget.length > LIMITS.budget)
+    throw new GameError('Tên cuộc chơi hoặc ngân sách quá dài.')
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'join', 'drawn')
+    await q.query('update game set name = $1, budget = $2 where id = 1', [name, budget])
+  })
+}
+
+/** Lý do chưa rút thăm được, hoặc null nếu đã sẵn sàng. */
+export function drawBlocker(players: PlayerRow[]): string | null {
+  const missing = players.filter((p) => !p.card_hung_at || !p.wishes).length
+  if (missing > 0) return `Rút thăm, còn thiếu ${missing} thiệp`
+  if (players.length < MIN_PLAYERS)
+    return `Rút thăm, cần thêm ${MIN_PLAYERS - players.length} người (tối thiểu ${MIN_PLAYERS})`
+  return null
+}
+
+export async function draw(db: Db, rng: Rng = cryptoRng) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'join')
+    const players = await loadPlayers(q)
+    const blocker = drawBlocker(players)
+    if (blocker) throw new GameError(blocker)
+    const ids = players.map((p) => p.id)
+    const ring = drawRing(ids, rng)
+    const order = makeRevealOrder(ids, ring, rng)
+    for (const [giver, recipient] of ring) {
+      await q.query('update players set recipient_id = $2, gift_ready = false where id = $1', [
+        giver,
+        recipient,
+      ])
+    }
+    await q.query(`update game set phase = 'drawn', reveal_order = $1 where id = 1`, [order])
+  })
+}
+
+export async function redraw(db: Db) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn')
+    await q.query('update players set recipient_id = null, gift_ready = false')
+    await q.query(`update game set phase = 'join', reveal_order = '{}' where id = 1`)
+  })
+}
+
+export async function reveal(db: Db) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn')
+    await q.query(`update game set phase = 'revealed' where id = 1`)
+  })
+}
+
+export async function removePlayer(db: Db, playerId: string) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'join', 'drawn')
+    const players = await loadPlayers(q)
+    const target = players.find((p) => p.id === playerId)
+    if (!target) throw new GameError('Không tìm thấy người chơi này.')
+    if (game.phase === 'drawn') {
+      if (players.length - 1 < MIN_PLAYERS)
+        throw new GameError(
+          `Sau khi gỡ phải còn tối thiểu ${MIN_PLAYERS} người. Hãy bấm Rút lại từ đầu.`,
+        )
+      const ring = new Map(players.map((p) => [p.id, p.recipient_id as string]))
+      const next = removeFromRing(ring, playerId)
+      const giver = players.find((p) => p.recipient_id === playerId)
+      if (giver) {
+        await q.query('update players set recipient_id = $2 where id = $1', [
+          giver.id,
+          next.get(giver.id),
+        ])
+      }
+      await q.query('update game set reveal_order = array_remove(reveal_order, $1) where id = 1', [
+        playerId,
+      ])
+    }
+    await q.query('delete from players where id = $1', [playerId])
+  })
+}
+
+export async function removeCard(db: Db, playerId: string) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'join')
+    const rows = await q.query(
+      `update players set wishes = null, note = null, card_hung_at = null, card_removed = true
+        where id = $1 returning id`,
+      [playerId],
+    )
+    if (rows.length === 0) throw new GameError('Không tìm thấy người chơi này.')
+  })
+}
