@@ -102,7 +102,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
               <p className="muted-d">
                 {game.phase === 'revealed'
                   ? 'Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.'
-                  : 'Tên xếp theo bảng chữ cái. Chưa ai biết nickname nào của ai, trừ quản trò.'}
+                  : 'Tên xếp theo bảng chữ cái. Nickname nào của ai vẫn được giữ kín tới buổi công bố.'}
               </p>
             </div>
           )}
@@ -212,7 +212,7 @@ function Cta({ view }: { view: TreeView }) {
 function AssignedCard({ card, giftReady }: { card: TreeCard; giftReady: boolean }) {
   return (
     <div className="paper desk-only" style={{ padding: 24, flexDirection: 'column', gap: 14 }}>
-      <div className="label">Lá thăm của bạn, chỉ bạn và quản trò thấy</div>
+      <div className="label">Lá thăm của bạn, giữ bí mật nhé</div>
       <h2 style={{ font: '800 32px/1.1 var(--font-display)' }}>{card.nickname}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div className="label">3 món quà mong muốn</div>
@@ -226,6 +226,9 @@ function AssignedCard({ card, giftReady }: { card: TreeCard; giftReady: boolean 
       ) : null}
       <div className="muted" style={{ paddingTop: 12, borderTop: '1px solid var(--line)' }}>
         Ghi nhãn quà “Gửi: {card.nickname}”. Không ghi tên bạn lên quà.
+      </div>
+      <div className="muted">
+        <strong style={{ color: 'var(--ink)' }}>Viết thêm vài dòng kèm quà:</strong> một lời chúc Giáng sinh, hay một điều vui về món quà. Nhớ không ký tên.
       </div>
       <GiftReady key={String(giftReady)} initial={giftReady} />
     </div>

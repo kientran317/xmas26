@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
         <a className="back" href="/"><Back /> Cây thông</a>
         <h1 className="h-lg">Tham gia đổi quà</h1>
         <p className="muted-d" style={{ fontSize: 14 }}>
-          Tên thật chỉ để quản trò biết ai đang chơi. Không ai khác biết nickname nào là của bạn cho tới buổi công bố.
+          Nhập tên thật để mọi người biết ai đang chơi. Nickname của bạn được giữ kín cho tới buổi công bố.
         </p>
       </header>
       <main className="join-main" style={{ margin: 0, minHeight: 'calc(100dvh - 190px)' }}>
@@ -78,7 +78,7 @@ function NicknameScreen({ nickname, budget, hung, phase }: { nickname: string; b
         </div>
       </div>
       <p className="muted-d" style={{ marginTop: 8, maxWidth: 310, fontSize: 15, textAlign: 'center' }}>
-        Giữ kín nickname này. Chỉ quản trò biết nó là của bạn, cho tới buổi công bố.
+        Giữ kín nickname này cho tới buổi công bố nhé.
       </p>
       {phase === 'join' ? (
         <>

@@ -58,9 +58,14 @@ export default async function Page() {
         <div className="gift-label">Gửi:<br />{assignment.nickname}</div>
         <div className="muted-d">Ghi nhãn quà đúng như thế này. Không ghi tên bạn lên quà.</div>
       </div>
+      <div className="info">
+        <strong>Viết thêm vài dòng kèm quà</strong>
+        <div className="muted-d">Một lời chúc Giáng sinh, hay một điều vui về món quà: vì sao bạn chọn nó, bạn mong người nhận dùng nó thế nào. Nhớ không ký tên.</div>
+        <div className="tip-sample">“Giáng sinh an lành nha! Mong món quà nhỏ này làm bạn cười mỗi lần nhìn thấy.”</div>
+      </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <GiftReady initial={assignment.giftReady} />
-        <div className="muted-d" style={{ textAlign: 'center' }}>Chỉ bạn và quản trò thấy lá thăm này.</div>
+        <div className="muted-d" style={{ textAlign: 'center' }}>Lá thăm này là bí mật, đừng để ai nhìn thấy nhé.</div>
       </div>
     </main>
   )
