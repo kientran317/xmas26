@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-11T10:20:00Z"
+  },
+  "title": "Cây thông đổi quà: thiết kế giao diện",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "01 Cây thông (chưa đăng nhập)",
+      "is_interactive": true
+    },
+    "ThamGia.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "02 Tham gia",
+      "is_interactive": true
+    },
+    "Nickname.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "03 Nhận nickname",
+      "is_interactive": true
+    },
+    "VietThiep.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "04 Thiệp của tôi",
+      "is_interactive": true
+    },
+    "DocThiep.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "05 Đọc thiệp trên cây (đã đăng nhập)",
+      "is_interactive": true
+    },
+    "LaTham.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "06 Lá thăm của tôi"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 1300,
+      "w": 1440,
+      "h": 1000,
+      "title": "07 Cây thông trên màn hình lớn (đã rút thăm)",
+      "expand": "fill"
+    },
+    "QuanTro.dc.html": {
+      "x": 1520,
+      "y": 1300,
+      "w": 1440,
+      "h": 1260,
+      "title": "08 Bảng quản trò",
+      "expand": "fill"
+    },
+    "CongBo.dc.html": {
+      "x": 3040,
+      "y": 1300,
+      "w": 1440,
+      "h": 900,
+      "title": "09 Màn công bố",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "NenTang.dc.html": {
+      "x": 0,
+      "y": 2720,
+      "w": 1440,
+      "h": 1640,
+      "title": "10 Nền tảng thị giác",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "ThamGia.dc.html",
+    "Nickname.dc.html",
+    "VietThiep.dc.html",
+    "DocThiep.dc.html",
+    "LaTham.dc.html",
+    "Desktop.dc.html",
+    "QuanTro.dc.html",
+    "CongBo.dc.html",
+    "NenTang.dc.html"
+  ],
+  "notes": {
+    "row-players": {
+      "x": 0,
+      "y": -300,
+      "text": "Người chơi, trên điện thoại",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "row-large": {
+      "x": 0,
+      "y": 1000,
+      "text": "Màn hình lớn: cây thông, quản trò, công bố",
+      "kind": "title1",
+      "maxW": 4480
+    }
+  },
+  "designSystems": []
+}

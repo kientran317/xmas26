@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Màn công bố</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Mali:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F2B84B}a:hover{color:#FFD27A}
+button{font-family:inherit;cursor:pointer}
+.wish{display:flex;align-items:center;gap:12px;font:500 22px/1.35 'Mali','Comic Sans MS',cursive}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 28px clamp(16px, 4vw, 56px) 32px; display: flex; flex-direction: column; gap: 28px; background-color: #0E3B2E; background-image: radial-gradient(rgba(255,255,255,0.09) 1.5px, transparent 1.6px); background-size: 26px 26px; color: #FFFFFF; font-family: 'Be Vietnam Pro', system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="#F2B84B"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+      <h1 style="margin: 0; font: 800 34px/1.1 'Baloo 2', 'Trebuchet MS', sans-serif">Màn công bố</h1>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 15px; color: #CFE3DA">
+      <span>Thiệp <strong style="font: 800 22px/1 'Baloo 2', 'Trebuchet MS', sans-serif; color: #F2B84B">{{pos}}/10</strong></span>
+      <a href="QuanTro.dc.html" style="font-weight: 600">Về bảng quản trò</a>
+    </div>
+  </header>
+  <main style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 72px)">
+    <div style="position: relative; flex: 0 1 540px; min-width: 0; box-sizing: border-box; padding: 44px 40px 36px; display: flex; flex-direction: column; gap: 20px; background: #FFFDF7; border-radius: 28px; color: #12261F; transform: rotate(-1.5deg); box-shadow: 0 10px 0 rgba(0,0,0,0.24)">
+      <div aria-hidden="true" style="position: absolute; top: 16px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #0E3B2E"></div>
+      <div style="font-size: 15px; font-weight: 600; color: #52655D">Ai đứng sau nickname này?</div>
+      <h2 style="margin: 0; font: 800 clamp(40px, 6vw, 68px)/1 'Baloo 2', 'Trebuchet MS', sans-serif">{{nickA}}<br>{{nickB}}</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 20px; border-top: 1px solid #E4E0D2">
+        <div style="font-size: 14px; font-weight: 600; color: #52655D">3 món quà mong muốn</div>
+        <div class="wish"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: #C8372D"></span>{{w1}}</div>
+        <div class="wish"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: #C8372D"></span>{{w2}}</div>
+        <div class="wish"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: #C8372D"></span>{{w3}}</div>
+      </div>
+    </div>
+    <div style="flex: 0 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 22px; font-weight: 500; color: #CFE3DA">Đó là</div>
+      <sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+        <div style="font: 800 clamp(84px, 12vw, 150px)/0.95 'Baloo 2', 'Trebuchet MS', sans-serif; color: #F2B84B">{{name}}</div>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #FFFFFF">Mời {{name}} lên nhận món quà có nhãn “Gửi: {{nick}}”.</p>
+      </sc-if>
+      <sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}">
+        <div aria-label="Chưa lật" style="font: 800 clamp(84px, 12vw, 150px)/0.95 'Baloo 2', 'Trebuchet MS', sans-serif; color: #4E9A80">?</div>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #CFE3DA">Cả team đoán thử trước khi lật.</p>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px">
+        <button type="button" onClick="{{ next }}" style="height: 60px; padding: 0 28px; border: 0; border-radius: 16px; background: #F2B84B; color: #12261F; font-size: 18px; font-weight: 600">{{cta}}</button>
+        <button type="button" style="height: 60px; padding: 0 24px; border-radius: 16px; border: 1.5px solid #CFE3DA; background: transparent; color: #FFFFFF; font-size: 16px; font-weight: 600">Công bố cho cả team</button>
+      </div>
+      <div style="font-size: 14px; color: #CFE3DA">Thứ tự lật là ngẫu nhiên. Màn này không cho biết ai tặng ai.</div>
+    </div>
+  </main>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
+    <sc-for list="{{ strip }}" as="s" hint-placeholder-count="10">
+      <div style="width: 118px; height: 58px; box-sizing: border-box; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; background: {{s.bg}}; color: {{s.color}}; outline: {{s.ring}}; outline-offset: 2px; text-align: center">
+        <span style="font: 700 11.5px/1.15 'Baloo 2', 'Trebuchet MS', sans-serif">{{s.nick}}</span>
+        <sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}">
+          <span style="font: 800 16px/1.1 'Baloo 2', 'Trebuchet MS', sans-serif">{{s.name}}</span>
+        </sc-if>
+      </div>
+    </sc-for>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cards = [
+      { name: 'My', a: 'Lonely', b: 'Stocking', w: ['Tất len họa tiết vui', 'Sách tản văn', 'Cà phê hạt rang mộc'] },
+      { name: 'An', a: 'Hungry', b: 'Star', w: ['Hộp bánh quy bơ', 'Mứt trái cây', 'Cốc sứ thật to'] },
+      { name: 'Dũng', a: 'Sneaky', b: 'Elf', w: ['Gối kê cổ', 'Bịt mắt ngủ', 'Truyện tranh'] },
+      { name: 'Chi', a: 'Chatty', b: 'Candy Cane', w: ['Boardgame nhỏ gọn', 'Lịch để bàn', 'Kẹo bạc hà'] },
+      { name: 'Nam', a: 'Sleepy', b: 'Santa', w: ['Cà phê phin giấy', 'Đèn đọc sách', 'Khăn choàng'] },
+      { name: 'Giang', a: 'Giggly', b: 'Reindeer', w: ['Cacao hoặc trà ngon', 'Sổ tay bìa cứng', 'Bút máy ngòi nhỏ'] },
+      { name: 'Hà', a: 'Grumpy', b: 'Gingerbread', w: ['Trà gừng mật ong', 'Găng tay len', 'Sáp thơm tủ áo'] },
+      { name: 'Linh', a: 'Lazy', b: 'Pine Tree', w: ['Chậu sen đá', 'Bình giữ nhiệt', 'Túi vải'] },
+      { name: 'Bình', a: 'Sunburnt', b: 'Snowman', w: ['Cây để bàn dễ sống', 'Tất len ấm chân', 'Trà hoa cúc'] },
+      { name: 'Khoa', a: 'Sleepless', b: 'Jingle Bell', w: ['Trà oải hương', 'Bịt tai chống ồn', 'Sách ngắn dễ đọc'] }
+    ];
+    const st = this.state || {};
+    const i = st.i == null ? 3 : st.i;
+    const shown = st.shown == null ? true : st.shown;
+    const c = cards[i];
+    const next = () => {
+      if (!shown) this.setState({ i: i, shown: true });
+      else this.setState({ i: (i + 1) % cards.length, shown: false });
+    };
+    const strip = cards.map((x, k) => {
+      const done = k < i || (k === i && shown);
+      return {
+        nick: x.a + ' ' + x.b,
+        name: x.name,
+        done: done,
+        bg: done ? '#F2B84B' : '#FFFDF7',
+        color: '#12261F',
+        ring: k === i ? '3px solid #FFFFFF' : '0 solid transparent'
+      };
+    });
+    return {
+      pos: i + 1, nickA: c.a, nickB: c.b, nick: c.a + ' ' + c.b, name: c.name,
+      w1: c.w[0], w2: c.w[1], w3: c.w[2],
+      shown: shown, hidden: !shown,
+      cta: shown ? 'Thiệp tiếp theo' : 'Lật thiệp này',
+      next: next, strip: strip
+    };
+  }
+}
+</script>
+</body>
+</html>

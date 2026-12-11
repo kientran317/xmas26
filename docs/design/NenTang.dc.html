@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nền tảng thị giác</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Mali:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#12261F}a:hover{color:#C8372D}
+button{font-family:inherit;cursor:pointer}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35}
+.sw i{display:block;height:64px;border-radius:12px;border:1px solid #CFCAB8}
+.sw b{font-weight:600}
+.sw span{color:#52655D}
+.h{margin:0;font:700 24px/1.2 'Baloo 2','Trebuchet MS',sans-serif}
+.cap{font-size:13px;color:#52655D}
+.capd{font-size:13px;color:#CFE3DA}
+.tag{position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:58px;box-sizing:border-box;border-radius:10px;background:#FFFDF7;color:#12261F;font:700 13px/1.15 'Baloo 2','Trebuchet MS',sans-serif;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.in{width:100%;height:52px;box-sizing:border-box;padding:0 16px;border:1.5px solid #CFCAB8;border-radius:12px;background:#FFFFFF;color:#12261F;font:500 16px 'Be Vietnam Pro',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="box-sizing: border-box; padding: 40px clamp(16px, 4vw, 56px) 48px; background: #F3F1E8; color: #12261F; font-family: 'Be Vietnam Pro', system-ui, sans-serif">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font: 800 44px/1.05 'Baloo 2', 'Trebuchet MS', sans-serif">Nền tảng thị giác: Đêm thông ấm</h1>
+    <p style="margin: 0; max-width: 760px; font-size: 16px; line-height: 1.55; color: #52655D">Nền xanh thông đậm, thiệp giấy trắng ngà, nhấn vàng ngôi sao và đỏ quả mọng. Cây thông được ghép từ chính những tấm thiệp, xếp theo hàng 1, 2, 3, 4.</p>
+  </header>
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h">Màu</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 16px">
+      <div class="sw"><i style="background: #0E3B2E"></i><b>pine-900 · #0E3B2E</b><span>Nền chính</span></div>
+      <div class="sw"><i style="background: #14503E"></i><b>pine-800 · #14503E</b><span>Tán cây, khối nổi trên nền</span></div>
+      <div class="sw"><i style="background: #1F6A52"></i><b>pine-700 · #1F6A52</b><span>Viền trên nền xanh</span></div>
+      <div class="sw"><i style="background: #CFE3DA"></i><b>sage-100 · #CFE3DA</b><span>Chữ phụ trên nền xanh</span></div>
+      <div class="sw"><i style="background: #FFFDF7"></i><b>paper · #FFFDF7</b><span>Thiệp và thẻ</span></div>
+      <div class="sw"><i style="background: #F3F1E8"></i><b>paper-2 · #F3F1E8</b><span>Nền phụ, nền trang quản trò</span></div>
+      <div class="sw"><i style="background: #E4E0D2"></i><b>line · #E4E0D2</b><span>Đường kẻ trên giấy</span></div>
+      <div class="sw"><i style="background: #CFCAB8"></i><b>line-strong · #CFCAB8</b><span>Viền ô nhập</span></div>
+      <div class="sw"><i style="background: #12261F"></i><b>ink · #12261F</b><span>Chữ chính trên giấy</span></div>
+      <div class="sw"><i style="background: #52655D"></i><b>ink-2 · #52655D</b><span>Chữ phụ trên giấy</span></div>
+      <div class="sw"><i style="background: #F2B84B"></i><b>star · #F2B84B</b><span>Nút chính, thiệp của bạn</span></div>
+      <div class="sw"><i style="background: #C8372D"></i><b>berry · #C8372D</b><span>Giai đoạn, thiệp rút được</span></div>
+      <div class="sw"><i style="background: #FBE4E1"></i><b>berry-100 · #FBE4E1</b><span>Nền lời nhắc, chữ #5E1712</span></div>
+      <div class="sw"><i style="background: #DDEFE6"></i><b>mint-100 · #DDEFE6</b><span>Trạng thái đã xong</span></div>
+    </div>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h">Chữ</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px">
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2">
+        <div style="font: 800 44px/1.05 'Baloo 2', 'Trebuchet MS', sans-serif">Giggly Reindeer</div>
+        <div style="font-weight: 600">Baloo 2 · 700 và 800</div>
+        <div class="cap">Tiêu đề, nickname, con số. Cỡ 44, 34, 28, 22, 16, 12.</div>
+      </div>
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2">
+        <div style="font-size: 18px; line-height: 1.5">Thiệp hiện ngay trên cây dưới nickname của bạn, cả team đọc được.</div>
+        <div style="font-weight: 600">Be Vietnam Pro · 400, 500, 600</div>
+        <div class="cap">Giao diện và nội dung. Cỡ 16 cho nút, 14 cho thân bài, 13 cho chú thích.</div>
+      </div>
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2">
+        <div style="font: 500 24px/1.35 'Mali', 'Comic Sans MS', cursive">Cacao hoặc trà ngon<br>Sổ tay bìa cứng</div>
+        <div style="font-weight: 600">Mali · 500</div>
+        <div class="cap">Chữ viết tay, chỉ dùng cho nội dung wishlist và nhãn quà. Cỡ 18 đến 22.</div>
+      </div>
+    </div>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h">Thành phần</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
+      <div style="padding: 28px; display: flex; flex-direction: column; gap: 24px; border-radius: 16px; background-color: #0E3B2E; background-image: radial-gradient(rgba(255,255,255,0.09) 1.5px, transparent 1.6px); background-size: 26px 26px; color: #FFFFFF">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="capd">Nút trên nền xanh: chính, phụ, bị khoá</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <button type="button" style="height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: #F2B84B; color: #12261F; font-size: 16px; font-weight: 600">Treo lên cây</button>
+            <button type="button" style="height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #CFE3DA; background: transparent; color: #FFFFFF; font-size: 16px; font-weight: 600">Sao chép</button>
+            <button type="button" disabled="{{ true }}" style="height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: #1F6A52; color: #CFE3DA; font-size: 16px; font-weight: 600; cursor: not-allowed">Rút thăm, còn thiếu 2 thiệp</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <div class="capd">Thiệp trên cây: thường, của bạn, bạn rút được</div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+            <div class="tag">Chatty<br>Candy Cane</div>
+            <div class="tag" style="background: #F2B84B">Giggly<br>Reindeer</div>
+            <div class="tag" style="outline: 3px solid #C8372D; outline-offset: 2px">Lonely<br>Stocking</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="capd">Nhãn giai đoạn và dòng đếm</div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+            <span style="padding: 5px 12px; border-radius: 999px; background: #C8372D; font-size: 12px; font-weight: 600">Giai đoạn 1 · Tham gia và gửi thiệp</span>
+            <span style="display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: #CFE3DA"><span style="font: 800 28px/1 'Baloo 2', 'Trebuchet MS', sans-serif; color: #F2B84B">7</span>thiệp đã treo</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="capd">Khối thông tin trên nền xanh</div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px; border-radius: 16px; background: #14503E; border: 1px solid #1F6A52">
+            <span style="font-size: 14px; font-weight: 600">Bước tiếp theo: viết thiệp</span>
+            <span class="capd">Chữ 13, màu sage-100, nền pine-800</span>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 28px; display: flex; flex-direction: column; gap: 24px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="cap">Nút trên giấy: phụ, nhỏ</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <button type="button" style="height: 52px; padding: 0 20px; border-radius: 12px; border: 1.5px solid #12261F; background: transparent; color: #12261F; font-size: 15px; font-weight: 600">Đổi tài khoản</button>
+            <button type="button" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #CFCAB8; background: #FFFFFF; color: #12261F; font-size: 13px; font-weight: 600">Gỡ</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="mau" class="cap">Ô nhập: cao 52, bo 12, viền 1.5; khi chọn có viền ngoài vàng 3px</label>
+          <input id="mau" class="in" type="text" placeholder="Tên mọi người vẫn gọi bạn trong team">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div class="cap">Dòng wishlist trên thiệp: chữ Mali, kẻ nét đứt</div>
+          <div style="height: 46px; display: flex; align-items: center; border-bottom: 1.5px dashed #B9B39C; font: 500 19px 'Mali', 'Comic Sans MS', cursive">Cacao hoặc trà ngon</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="cap">Trạng thái và lời nhắc</div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span style="padding: 4px 10px; border-radius: 999px; background: #DDEFE6; color: #0E3B2E; font-size: 13px; font-weight: 600">Đã chuẩn bị</span>
+            <span style="padding: 4px 10px; border-radius: 999px; background: #FBE4E1; color: #5E1712; font-size: 13px; font-weight: 600">Chưa xong</span>
+          </div>
+          <div style="padding: 12px; border-radius: 12px; background: #FBE4E1; font-size: 13px; line-height: 1.45; color: #5E1712">Đừng ghi chi tiết dễ lộ bạn là ai, cho mọi người bất ngờ nhé.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h">Khoảng cách, bo góc, bóng</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; font-size: 14px; line-height: 1.6">
+      <div style="padding: 20px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2"><strong>Khoảng cách</strong><br>4, 8, 12, 16, 20, 24, 32. Lề màn điện thoại 20; lề trang lớn 56.</div>
+      <div style="padding: 20px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2"><strong>Bo góc</strong><br>Thiệp trên cây 10; ô nhập 12; nút chính 14; thẻ 16 đến 20; tấm trượt 24; nhãn 999.</div>
+      <div style="padding: 20px; border-radius: 16px; background: #FFFDF7; border: 1px solid #E4E0D2"><strong>Bóng và chạm</strong><br>Bóng cứng, không mờ: 0 6px 0 rgba(0,0,0,0.22). Vùng chạm tối thiểu 44px. Không dùng emoji; biểu tượng là SVG nét 2px.</div>
+    </div>
+  </section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
