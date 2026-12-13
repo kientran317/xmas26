@@ -1,5 +1,7 @@
 # Hướng dẫn đưa app lên mạng
 
+> Trạng thái ngày 13/12/2026: Phần 1, 2, 3 đã xong. Repo `kientran317/xmas26`, project Vercel `xmas26`, **ĐỊA_CHỈ_APP** là `xmas26-beryl.vercel.app`, cơ sở dữ liệu Neon `xmas26-db` (gói Free) đã nối, biến `ADMIN_EMAIL` đã khai. Còn lại: Phần 4, 5, 6 (ba biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`), 7, 8.
+
 Làm lần lượt từ trên xuống. Mỗi bước chỉ một việc. Cả quá trình mất khoảng 30 phút.
 
 Bạn cần sẵn:
@@ -32,7 +34,7 @@ Bạn cần sẵn:
 3. Chọn **Neon** (Postgres), bấm **Continue**.
 4. Chọn gói **Free**, vùng gần Việt Nam nhất (ví dụ Singapore), bấm **Continue**.
 5. Đặt tên tuỳ ý, bấm **Create**.
-6. Ở màn tiếp theo, bấm **Connect** để nối vào project `cay-thong-doi-qua`.
+6. Ở màn tiếp theo, bấm **Connect** để nối vào project `xmas26`.
 
 Vercel tự nạp thông tin kết nối vào biến môi trường. App tự tạo bảng ở lần chạy đầu tiên.
 
