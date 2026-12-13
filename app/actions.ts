@@ -8,6 +8,8 @@ import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import {
   GameError,
+  addDecoys,
+  removeDecoys,
   draw,
   joinGame,
   markGiftReady,
@@ -123,6 +125,20 @@ export async function removeCardAction(slot: number): Promise<ActionState> {
     if (!Number.isInteger(slot)) throw new GameError('Thiếu thiệp.')
     await removeCard(await getDb(), slot)
   }, 'Đã gỡ thiệp. Người viết sẽ thấy lời nhắn viết lại.')
+}
+
+export async function addDecoysAction(): Promise<ActionState> {
+  return run(async () => {
+    await requireAdmin()
+    await addDecoys(await getDb(), 3)
+  }, 'Đã treo 3 thiệp mẫu. Chúng tự biến mất khi bạn rút thăm.')
+}
+
+export async function removeDecoysAction(): Promise<ActionState> {
+  return run(async () => {
+    await requireAdmin()
+    await removeDecoys(await getDb())
+  }, 'Đã gỡ hết thiệp mẫu.')
 }
 
 export async function startRevealAction(): Promise<ActionState> {

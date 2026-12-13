@@ -15,10 +15,12 @@ import {
   removePlayer,
   reveal,
   startReveal,
+  addDecoys,
+  removeDecoys,
   saveCard,
   updateSettings,
 } from '@/lib/game'
-import { assignmentView, revealView, treeView } from '@/lib/views'
+import { adminView, assignmentView, revealView, treeView } from '@/lib/views'
 import { freshDb, seededRng } from './helpers'
 
 let db: Db
@@ -254,5 +256,44 @@ describe('Công bố', () => {
     const s = await loadState(db)
     expect(s.game.name).toBe('Noel 2026')
     expect(s.game.budget).toBe('300.000 đến 400.000 đ')
+  })
+})
+
+describe('Thiệp mẫu', () => {
+  it('treo trên cây như thiệp thật, không tính là người chơi, tự gỡ hết khi rút thăm', async () => {
+    await addDecoys(db, 3, seededRng(7))
+    let s = await loadState(db)
+    const guest = treeView(s.game, s.players, { kind: 'guest' })
+    expect(guest.count).toBe(3)
+    expect(JSON.stringify(guest)).not.toMatch(/mẫu|mau:/i)
+    // Chỉ thiệp mẫu thì chưa rút thăm được
+    await expect(draw(db)).rejects.toThrow(/tối thiểu 3/)
+    let board = adminView(s.game, s.players, null)
+    expect(board.joined).toBe(0)
+    expect(board.decoys).toBe(3)
+    expect(board.cards).toHaveLength(3)
+    expect(board.people).toHaveLength(0)
+
+    await joinAndHang(3)
+    s = await loadState(db)
+    expect(treeView(s.game, s.players, { kind: 'guest' }).count).toBe(6)
+    await draw(db, seededRng(3))
+    s = await loadState(db)
+    expect(s.players).toHaveLength(3)
+    expect(s.players.every((p) => !p.google_sub.startsWith('mau:'))).toBe(true)
+    expect(isSingleRing(new Map(s.players.map((p) => [p.id, p.recipient_id as string])))).toBe(true)
+    expect(s.game.reveal_order).toHaveLength(3)
+    board = adminView(s.game, s.players, null)
+    expect(board.decoys).toBe(0)
+  })
+
+  it('gỡ thiệp mẫu thủ công, và chỉ thêm được ở giai đoạn tham gia', async () => {
+    await addDecoys(db, 3)
+    await removeDecoys(db)
+    expect((await loadState(db)).players).toHaveLength(0)
+    await addDecoys(db, 2)
+    await joinAndHang(3)
+    await draw(db)
+    await expect(addDecoys(db, 3)).rejects.toThrow()
   })
 })

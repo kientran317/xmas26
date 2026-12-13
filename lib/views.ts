@@ -108,9 +108,12 @@ export interface AdminView {
   game: PubGame
   people: AdminPerson[]
   cards: AdminCard[]
+  /** Chỉ người chơi thật, không tính thiệp mẫu. */
   joined: number
   hung: number
   ready: number
+  /** Số thiệp mẫu đang treo. */
+  decoys: number
 }
 
 export interface RevealCard {
@@ -120,6 +123,10 @@ export interface RevealCard {
 }
 
 const isHung = (p: PlayerRow) => p.card_hung_at !== null && p.wishes !== null
+
+/** Thiệp mẫu (xem lib/game.ts): treo trên cây như thiệp thật, nhưng không phải người chơi. */
+export const DECOY_PREFIX = 'mau:'
+export const isDecoy = (p: Pick<PlayerRow, 'google_sub'>) => p.google_sub.startsWith(DECOY_PREFIX)
 const iso = (d: Date | string | null | undefined) =>
   d ? (d instanceof Date ? d : new Date(d)).toISOString() : null
 const pubGame = (g: GameRow): PubGame => ({
@@ -205,7 +212,8 @@ export function assignmentView(
 /** Bảng quản trò: chỉ gọi sau khi đã xác minh phiên quản trò. Không có nickname đi kèm tên. */
 export function adminView(game: GameRow, players: PlayerRow[], adminSub: string | null): AdminView {
   const afterDraw = game.phase !== 'join'
-  const people = players
+  const real = players.filter((p) => !isDecoy(p))
+  const people = real
     .slice()
     .sort((a, b) => vnCollator.compare(a.real_name, b.real_name))
     .map((p): AdminPerson => ({
@@ -227,9 +235,10 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
     game: pubGame(game),
     people,
     cards,
-    joined: players.length,
-    hung: cards.length,
-    ready: afterDraw ? players.filter((p) => p.gift_ready).length : 0,
+    joined: real.length,
+    hung: real.filter(isHung).length,
+    ready: afterDraw ? real.filter((p) => p.gift_ready).length : 0,
+    decoys: players.filter(isDecoy).length,
   }
 }
 

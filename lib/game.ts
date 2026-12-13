@@ -10,9 +10,10 @@ import {
   pickNickname,
   pickSlot,
   removeFromRing,
+  shuffle,
   type Rng,
 } from './algo'
-import type { GameRow, Phase, PlayerRow } from './views'
+import { DECOY_PREFIX, isDecoy, type GameRow, type Phase, type PlayerRow } from './views'
 
 export class GameError extends Error {}
 
@@ -62,6 +63,55 @@ function requirePhase(game: GameRow, ...phases: Phase[]) {
     }
     throw new GameError(msg[game.phase])
   }
+}
+
+// ---------- Thiệp mẫu ----------
+// Vài thiệp treo sẵn để cây không trống, cho người đầu tiên đỡ ngại. Thiệp mẫu không phải người chơi:
+// không tính vào điều kiện rút thăm, và bị xoá hẳn ngay lúc rút thăm nên không bao giờ vào vòng tặng quà.
+
+export { DECOY_PREFIX, isDecoy }
+
+const DECOY_CARDS: { wishes: string[]; note: string }[] = [
+  { wishes: ['Bình giữ nhiệt', 'Sổ tay bìa cứng', 'Nến thơm'], note: 'Mình thích màu xanh lá' },
+  { wishes: ['Cốc sứ vẽ tay', 'Hộp trà thảo mộc', 'Tất len ấm'], note: '' },
+  { wishes: ['Đèn ngủ mini', 'Bộ bút màu', 'Chậu sen đá'], note: 'Đồ gì dễ thương là được' },
+  { wishes: ['Gối tựa lưng', 'Khăn quàng cổ', 'Sách tranh'], note: '' },
+  { wishes: ['Tai nghe nhét tai', 'Bánh quy hộp thiếc', 'Móc khoá vui'], note: 'Không cần gói cầu kỳ' },
+]
+
+export async function addDecoys(db: Db, n = 3, rng: Rng = cryptoRng) {
+  if (!Number.isInteger(n) || n < 1 || n > 5) throw new GameError('Mỗi lần thêm từ 1 tới 5 thiệp mẫu.')
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'join')
+    const players = await loadPlayers(q)
+    const nicks = players.map((p) => p.nickname)
+    const slots = players.map((p) => p.slot)
+    const usedSets = new Set(players.filter(isDecoy).map((p) => (p.wishes ?? []).join('|')))
+    const pool = DECOY_CARDS.filter((c) => !usedSets.has(c.wishes.join('|')))
+    const shuffled = shuffle(pool, rng)
+    if (shuffled.length < n) throw new GameError('Đã dùng hết thiệp mẫu có sẵn.')
+    const startNo = players.filter(isDecoy).length
+    for (let i = 0; i < n; i++) {
+      const nickname = pickNickname(nicks, rng)
+      if (!nickname) throw new GameError('Hết nickname để gán.')
+      const slot = pickSlot(slots, rng)
+      nicks.push(nickname)
+      slots.push(slot)
+      const card = shuffled[i]
+      await q.query(
+        `insert into players (id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at)
+         values ($1, $2, $3, $4, $5, $6, $7, now())`,
+        [randomUUID(), DECOY_PREFIX + randomUUID(), `Thiệp mẫu ${startNo + i + 1}`, nickname, slot, card.wishes, card.note || null],
+      )
+    }
+  })
+}
+
+export async function removeDecoys(db: Db) {
+  await db.tx(async (q) => {
+    await q.query(`delete from players where google_sub like $1`, [DECOY_PREFIX + '%'])
+  })
 }
 
 // ---------- Người chơi ----------
@@ -151,7 +201,8 @@ export async function updateSettings(db: Db, rawName: unknown, rawBudget: unknow
 }
 
 /** Lý do chưa rút thăm được, hoặc null nếu đã sẵn sàng. */
-export function drawBlocker(players: PlayerRow[]): string | null {
+export function drawBlocker(allPlayers: PlayerRow[]): string | null {
+  const players = allPlayers.filter((p) => !isDecoy(p))
   const missing = players.filter((p) => !p.card_hung_at || !p.wishes).length
   if (missing > 0) return `Rút thăm, còn thiếu ${missing} thiệp`
   if (players.length < MIN_PLAYERS)
@@ -163,9 +214,11 @@ export async function draw(db: Db, rng: Rng = cryptoRng) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'join')
-    const players = await loadPlayers(q)
-    const blocker = drawBlocker(players)
+    const blocker = drawBlocker(await loadPlayers(q))
     if (blocker) throw new GameError(blocker)
+    // Gỡ hết thiệp mẫu trước khi rút: chỉ người chơi thật vào vòng tặng quà.
+    await q.query(`delete from players where google_sub like $1`, [DECOY_PREFIX + '%'])
+    const players = await loadPlayers(q)
     const ids = players.map((p) => p.id)
     const ring = drawRing(ids, rng)
     const order = makeRevealOrder(ids, ring, rng)

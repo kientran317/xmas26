@@ -4,9 +4,11 @@ import { useActionState, useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AdminCard, AdminView } from '@/lib/views'
 import {
+  addDecoysAction,
   drawAction,
   redrawAction,
   removeCardAction,
+  removeDecoysAction,
   removePlayerAction,
   revealAction,
   settingsAction,
@@ -89,7 +91,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                   style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
                   disabled={!!blocker || pending}
                   onClick={() =>
-                    act(`Rút thăm cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá.`, drawAction)
+                    act(`Rút thăm cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá.${board.decoys ? ` ${board.decoys} thiệp mẫu sẽ được gỡ khỏi cây.` : ''}`, drawAction)
                   }
                 >
                   {blocker ?? 'Rút thăm'}
@@ -219,6 +221,31 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             <div className="muted">
               {missing > 0 ? `Còn ${missing} người chưa treo thiệp. ` : ''}Thiệp chỉ có nickname, như mọi người thấy trên cây.
             </div>
+            {phase === 'join' && (
+              <div className="pcard" style={{ gap: 10 }}>
+                <div className="txt">
+                  {board.decoys > 0
+                    ? `Đang có ${board.decoys} thiệp mẫu trên cây, lẫn với thiệp thật để người đầu tiên đỡ ngại. Chúng tự biến mất khi bạn bấm Rút thăm, không bao giờ vào vòng tặng quà.`
+                    : 'Treo vài thiệp mẫu để cây không trống và người đầu tiên đỡ ngại. Thiệp mẫu tự biến mất khi bạn bấm Rút thăm.'}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {board.decoys === 0 && (
+                    <button className="btn-small" disabled={pending} onClick={() => act(null, addDecoysAction)}>
+                      Treo 3 thiệp mẫu
+                    </button>
+                  )}
+                  {board.decoys > 0 && (
+                    <button
+                      className="btn-small"
+                      disabled={pending}
+                      onClick={() => act('Gỡ hết thiệp mẫu khỏi cây ngay bây giờ?', removeDecoysAction)}
+                    >
+                      Gỡ thiệp mẫu ngay
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             {cards.length > 0 && (
               <div className="tbl-wrap">
                 <table className="tbl">
