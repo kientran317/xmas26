@@ -334,3 +334,25 @@ describe('Quy tắc không được vi phạm', () => {
     expect(JSON.stringify(cards)).not.toMatch(/giver|recipient|id-/)
   })
 })
+
+describe('Lối vào trang quản trò chỉ hiện cho quản trò', () => {
+  const withAdmin = (phase: Phase): GameRow => ({ ...game(phase), admin_sub: 'sub-0' })
+
+  it.each(PHASES)('phase %s: khách và người chơi khác không thấy, không lộ admin_sub', (phase) => {
+    for (const viewer of [guest, outsider, { kind: 'user', sub: 'sub-1' } as Viewer]) {
+      const v = treeView(withAdmin(phase), makePlayers(phase), viewer)
+      expect(v.adminLink).toBeUndefined()
+      expect(JSON.stringify(v)).not.toMatch(/admin_sub|adminLink|quan-tro/)
+    }
+  })
+
+  it('tài khoản đã được ghi nhớ là quản trò thấy, kể cả khi đăng nhập như người chơi', () => {
+    expect(treeView(withAdmin('join'), makePlayers('join'), an).adminLink).toBe(true)
+    expect(JSON.stringify(treeView(withAdmin('join'), makePlayers('join'), an))).not.toContain('admin_sub')
+  })
+
+  it('phiên quản trò còn hạn cũng thấy, trước khi kịp ghi nhớ', () => {
+    const v = treeView(game('join'), makePlayers('join'), { kind: 'user', sub: 'sub-x', admin: true })
+    expect(v.adminLink).toBe(true)
+  })
+})

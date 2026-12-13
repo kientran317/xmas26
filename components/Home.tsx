@@ -63,7 +63,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
         <div className="meta">
           <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>
           <span>Quà {game.budget}</span>
-          <a href="/quan-tro">Quản trò</a>
+          {view.adminLink && <a href="/quan-tro">Quản trò</a>}
         </div>
       </header>
       <Schedule phase={game.phase} budget={game.budget} />
@@ -111,7 +111,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
               </p>
             </div>
           )}
-          <a className="admin-link" href="/quan-tro">Trang quản trò</a>
+          {view.adminLink && <a className="admin-link" href="/quan-tro">Trang quản trò</a>}
         </aside>
       </div>
 

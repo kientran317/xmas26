@@ -29,7 +29,7 @@ App là một dự án Next.js chạy trên Vercel, và mọi quy tắc bí mậ
 | Máy chủ | Route handler hoặc server action của Next.js | Mọi kiểm tra quyền và việc rút thăm chạy ở đây, không chạy ở trình duyệt |
 | Dữ liệu | Postgres cài từ Vercel Marketplace | Rút thăm cần một transaction; thông tin kết nối lấy từ biến môi trường do tích hợp nạp |
 | Phiên người chơi | Đăng nhập Google theo OpenID Connect, chỉ scope openid; lưu mã sub của tài khoản; phiên bằng cookie httpOnly | Không xin scope email hay profile; tên do người chơi tự nhập |
-| Phiên quản trò | Ở /quan-tro, đăng nhập Google với scope openid và email; chỉ cho vào khi email đã xác minh và trùng ADMIN\_EMAIL (kientran317@gmail.com) | Người chơi vẫn chỉ được xin openid; quản trò cũng là một người chơi qua cùng tài khoản |
+| Phiên quản trò | Ở /quan-tro, đăng nhập Google với scope openid và email; chỉ cho vào khi email đã xác minh và trùng ADMIN\_EMAIL (email quản trò (ADMIN\_EMAIL)) | Người chơi vẫn chỉ được xin openid; quản trò cũng là một người chơi qua cùng tài khoản |
 | Cập nhật cây | Tải lại định kỳ vài giây và khi quay lại tab | Không cần realtime |
 | Phông chữ | Google Fonts: Baloo 2, Be Vietnam Pro, Mali, kèm subset tiếng Việt | Nạp bằng cơ chế phông của framework |
 
@@ -175,7 +175,7 @@ Bốn biến do quản trò đặt trong cấu hình project trên Vercel; biế
 | --- | --- | --- |
 | GOOGLE\_CLIENT\_ID | Quản trò | Mã client của OAuth client loại Web trên Google Cloud Console |
 | GOOGLE\_CLIENT\_SECRET | Quản trò | Mật khẩu của OAuth client; không ghi vào code hay repo |
-| ADMIN\_EMAIL | Quản trò | kientran317@gmail.com; tài khoản Google được mở trang quản trò |
+| ADMIN\_EMAIL | Quản trò | Email tài khoản Google quản trò; tài khoản Google được mở trang quản trò |
 | SESSION\_SECRET | Quản trò | Chuỗi ngẫu nhiên dài để ký cookie |
 | Biến kết nối cơ sở dữ liệu | Tích hợp Marketplace | Tên biến tuỳ nhà cung cấp; Claude Code đọc tên biến trong project rồi dùng |
 
@@ -193,7 +193,7 @@ App đạt khi mọi mục dưới đây đều kiểm tra được trên bản 
 - [ ] Không phản hồi nào của máy chủ gửi cho người chơi chứa tên thật kèm nickname trước khi công bố, hay chứa ai tặng ai ở bất kỳ giai đoạn nào.
 - [ ] Nút Rút thăm bị khoá khi còn người đã tham gia chưa treo thiệp hoặc dưới 3 người, và nói rõ còn thiếu bao nhiêu thiệp. Thiệp chỉ lưu được khi đủ 3 món quà; ngân sách 350.000 đến 500.000 đ hiện trên form viết thiệp và lá thăm.
 - [ ] Sau khi rút thăm, mỗi người thấy đúng một thiệp không phải của mình, mỗi thiệp có đúng một người tặng, và không có cặp tặng qua lại.
-- [ ] Bảng quản trò chỉ mở được bằng tài khoản Google kientran317@gmail.com; tài khoản khác bị từ chối, và hiện đủ tên thật, nickname, thiệp, người nhận, tình trạng quà.
+- [ ] Bảng quản trò chỉ mở được bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL); tài khoản khác bị từ chối, và hiện đủ tên thật, nickname, thiệp, người nhận, tình trạng quà.
 - [ ] Gỡ một người chơi sau khi rút thăm thì vòng tặng nối lại đúng và chỉ một lá thăm thay đổi.
 - [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi lá thăm.
 - [ ] Màn công bố lật thiệp theo thứ tự ngẫu nhiên, khác thứ tự vòng tặng, và không hiện ai tặng ai.

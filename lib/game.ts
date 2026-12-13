@@ -21,7 +21,7 @@ export const MIN_PLAYERS = 3
 
 export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
   const rows = await q.query<GameRow>(
-    `select name, budget, phase, reveal_order, reveal_started_at from game where id = 1${lock ? ' for update' : ''}`,
+    `select name, budget, phase, reveal_order, reveal_started_at, admin_sub from game where id = 1${lock ? ' for update' : ''}`,
   )
   if (!rows[0]) throw new Error('Thiếu dòng game')
   return rows[0]
@@ -187,6 +187,17 @@ export async function redraw(db: Db) {
       throw new GameError('Đã mở màn công bố nên không rút lại được nữa.')
     await q.query('update players set recipient_id = null, gift_ready = false')
     await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null where id = 1`)
+  })
+}
+
+/**
+ * Ghi nhớ tài khoản Google (sub) của quản trò sau khi đã xác minh email ở trang quản trò,
+ * để lần sau, khi đăng nhập như người chơi (chỉ openid, không có email), app vẫn nhận ra
+ * và chỉ hiện lối vào trang quản trò cho đúng người đó.
+ */
+export async function rememberAdmin(db: Db, sub: string) {
+  await db.tx(async (q) => {
+    await q.query('update game set admin_sub = $1 where id = 1', [sub])
   })
 }
 

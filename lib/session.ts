@@ -1,6 +1,7 @@
 // Phiên đăng nhập: cookie httpOnly chứa JWT ký bằng SESSION_SECRET.
 // Chỉ lưu mã `sub` của tài khoản Google và mốc hết hạn quyền quản trò; không lưu email.
 
+import { createHmac } from 'node:crypto'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
@@ -15,14 +16,18 @@ export interface Session {
   adminUntil: number
 }
 
-function secret(): Uint8Array {
+/**
+ * Khoá ký phiên. Ưu tiên SESSION_SECRET; nếu không đặt, suy ra từ GOOGLE_CLIENT_SECRET
+ * (cũng là bí mật chỉ máy chủ biết), để người triển khai chỉ phải dán một mã bí mật.
+ */
+export function secret(): Uint8Array {
   const s = process.env.SESSION_SECRET
-  if (!s || s.length < 16) {
-    if (process.env.NODE_ENV === 'production')
-      throw new Error('Thiếu biến môi trường SESSION_SECRET (chuỗi ngẫu nhiên dài).')
-    return new TextEncoder().encode('chi-dung-khi-chay-thu-tren-may-khong-dung-that')
-  }
-  return new TextEncoder().encode(s)
+  if (s && s.length >= 16) return new TextEncoder().encode(s)
+  const g = process.env.GOOGLE_CLIENT_SECRET
+  if (g && g.length >= 16) return new Uint8Array(createHmac('sha256', g).update('ctdq-phien-v1').digest())
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('Thiếu SESSION_SECRET hoặc GOOGLE_CLIENT_SECRET để ký phiên đăng nhập.')
+  return new TextEncoder().encode('chi-dung-khi-chay-thu-tren-may-khong-dung-that')
 }
 
 export async function sign(payload: Record<string, unknown>, maxAgeSec: number) {

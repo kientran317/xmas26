@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { appOrigin, exchangeCode, googleConfig, isAdminEmail, type LoginMode } from '@/lib/google'
 import { FLOW_COOKIE, setSession, verify } from '@/lib/session'
 import { getDb } from '@/lib/db'
-import { findPlayer } from '@/lib/game'
+import { findPlayer, rememberAdmin } from '@/lib/game'
 
 export async function GET(req: NextRequest) {
   const origin = appOrigin(req.url)
@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
     // Email chỉ dùng để so sánh, không lưu.
     if (!isAdminEmail(identity)) return back('/quan-tro?loi=khong-phai-quan-tro')
     await setSession(identity.sub, true)
+    await rememberAdmin(await getDb(), identity.sub)
     return back('/quan-tro')
   }
 

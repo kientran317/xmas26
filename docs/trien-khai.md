@@ -1,12 +1,12 @@
 # Hướng dẫn đưa app lên mạng
 
-> Trạng thái ngày 13/12/2026: Phần 1, 2, 3 đã xong. Repo `kientran317/xmas26`, project Vercel `xmas26`, **ĐỊA_CHỈ_APP** là `xmas26-beryl.vercel.app`, cơ sở dữ liệu Neon `xmas26-db` (gói Free) đã nối, biến `ADMIN_EMAIL` đã khai. Còn lại: Phần 4, 5, 6 (ba biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`), 7, 8.
+> Trạng thái ngày 13/12/2026: Phần 1, 2, 3 đã xong. Repo `kientran317/xmas26`, project Vercel `xmas26`, **ĐỊA_CHỈ_APP** là `xmas26-beryl.vercel.app`, cơ sở dữ liệu Neon `xmas26-db` (gói Free) đã nối, biến `ADMIN_EMAIL` đã khai. Còn lại: Phần 4, 6 (hai biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), 7, 8. Phần 5 không bắt buộc.
 
 Làm lần lượt từ trên xuống. Mỗi bước chỉ một việc. Cả quá trình mất khoảng 30 phút.
 
 Bạn cần sẵn:
 
-- Tài khoản Google quản trò: kientran317@gmail.com
+- Tài khoản Google quản trò: email đã khai ở biến `ADMIN_EMAIL`
 - Một tài khoản GitHub
 - Một tài khoản Vercel (đăng nhập bằng GitHub là tiện nhất)
 
@@ -66,6 +66,8 @@ App chỉ xin quyền đăng nhập cơ bản (`openid`; riêng trang quản tr�
 
 ## Phần 5. Tạo chuỗi bí mật cho phiên đăng nhập
 
+Không bắt buộc: nếu bỏ qua phần này, app tự tạo khoá phiên từ Client secret ở Phần 4.
+
 1. Mở ứng dụng **Terminal** trên máy Mac.
 2. Dán lệnh sau rồi bấm Enter:
 
@@ -80,8 +82,8 @@ openssl rand -base64 32
 1. Trong project trên Vercel, bấm tab **Settings**, rồi **Environment Variables**.
 2. Thêm biến `GOOGLE_CLIENT_ID`, giá trị là Client ID ở Phần 4. Bấm **Save**.
 3. Thêm biến `GOOGLE_CLIENT_SECRET`, giá trị là Client secret ở Phần 4. Bấm **Save**.
-4. Thêm biến `ADMIN_EMAIL`, giá trị `kientran317@gmail.com`. Bấm **Save**.
-5. Thêm biến `SESSION_SECRET`, giá trị là CHUỖI_BÍ_MẬT ở Phần 5. Bấm **Save**.
+4. Thêm biến `ADMIN_EMAIL`, giá trị là email tài khoản Google quản trò. Bấm **Save**.
+5. Nếu đã làm Phần 5: thêm biến `SESSION_SECRET`, giá trị là CHUỖI_BÍ_MẬT. Bấm **Save**.
 
 Không thêm biến `DEV_LOGIN` trên Vercel.
 
@@ -94,7 +96,7 @@ Không thêm biến `DEV_LOGIN` trên Vercel.
 ## Phần 8. Mở cuộc chơi
 
 1. Mở `https://ĐỊA_CHỈ_APP/quan-tro`.
-2. Bấm **Đăng nhập Google (quản trò)**, chọn tài khoản kientran317@gmail.com.
+2. Bấm **Đăng nhập Google (quản trò)**, chọn tài khoản Google quản trò.
 3. Ở mục **Thiết lập**, sửa tên cuộc chơi và ngân sách nếu cần, bấm **Lưu thiết lập**.
 4. Bấm **Sao chép link app**, dán vào group chat của team.
 5. Bấm **Về cây thông**, tham gia và viết thiệp như mọi người.

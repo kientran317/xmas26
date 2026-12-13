@@ -14,7 +14,7 @@ import {
 
 export async function currentViewer(): Promise<Viewer> {
   const s = await getSession()
-  return s ? { kind: 'user', sub: s.sub } : { kind: 'guest' }
+  return s ? { kind: 'user', sub: s.sub, admin: isAdmin(s) } : { kind: 'guest' }
 }
 
 export async function getTree() {

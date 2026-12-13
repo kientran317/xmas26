@@ -12,7 +12,7 @@ Tài liệu đi kèm: giao diện ở canvas [Cây thông đổi quà: thiết k
 
 | Hạng mục | Thiết kế |
 | --- | --- |
-| Nền tảng | Web app host trên Vercel. Người chơi đăng nhập bằng Google và tự nhập tên; quản trò là tài khoản Google kientran317@gmail.com |
+| Nền tảng | Web app host trên Vercel. Người chơi đăng nhập bằng Google và tự nhập tên; quản trò là tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL) |
 | Hình thức | Một cây thông chung; mỗi người vào là viết wishlist và treo thiệp lên cây luôn, thiệp hiện ngay dưới nickname |
 | Danh tính | App gán cho mỗi người một nickname Giáng sinh ngẫu nhiên khi tham gia |
 | Rút thăm | Khi đủ thiệp, mỗi người được gán ngẫu nhiên một thiệp: nickname và wishlist của người nhận |
@@ -28,7 +28,7 @@ Tài liệu đi kèm: giao diện ở canvas [Cây thông đổi quà: thiết k
 
 1. App host trên Vercel, kèm một cơ sở dữ liệu cài từ Vercel Marketplace để lưu người chơi, thiệp và lá thăm.
 2. Người chơi đăng nhập bằng Google; ai có link cũng đăng nhập được. App chỉ dùng mã định danh của tài khoản để nhận ra người chơi, không xin thêm quyền nào; tên do người chơi tự nhập.
-3. Quản trò là tài khoản Google kientran317@gmail.com, khai báo trong biến môi trường. Riêng ở trang quản trò, app xin thêm quyền đọc email để kiểm tra đúng tài khoản này. Ai đăng nhập được tài khoản này, hoặc vào được project Vercel và cơ sở dữ liệu, đều đọc được mọi dữ liệu.
+3. Quản trò là tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL), khai báo trong biến môi trường. Riêng ở trang quản trò, app xin thêm quyền đọc email để kiểm tra đúng tài khoản này. Ai đăng nhập được tài khoản này, hoặc vào được project Vercel và cơ sở dữ liệu, đều đọc được mọi dữ liệu.
 4. Gói Vercel dùng để chạy app còn chờ chốt ở quyết định 7.
 
 ## Quyết định
@@ -58,7 +58,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 
 | Vai trò | Số lượng | Làm được gì |
 | --- | --- | --- |
-| Quản trò | 1 | Chơi như mọi người chơi. Mở trang quản trò bằng tài khoản Google kientran317@gmail.com để thiết lập cuộc chơi, soát danh sách, rút thăm, gỡ người chơi, gỡ thiệp, công bố |
+| Quản trò | 1 | Chơi như mọi người chơi. Mở trang quản trò bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL) để thiết lập cuộc chơi, soát danh sách, rút thăm, gỡ người chơi, gỡ thiệp, công bố |
 | Người chơi | Bao nhiêu người tham gia thì bấy nhiêu, gồm cả quản trò | Tham gia, viết và treo thiệp, mở lá thăm, báo đã chuẩn bị quà |
 
 ### Đối tượng
@@ -106,7 +106,7 @@ Cuộc chơi không tự chuyển giai đoạn, và nút Rút thăm chỉ bấm 
 
 | # | Giai đoạn | Ai | Làm gì | Thấy gì trên màn hình |
 | --- | --- | --- | --- | --- |
-| 1 | Tham gia và gửi thiệp | Quản trò | Mở trang quản trò bằng tài khoản Google kientran317@gmail.com; điền tên cuộc chơi, ngân sách (mặc định 350.000 đến 500.000 đ); dán link app vào group chat | Cây thông còn trống |
+| 1 | Tham gia và gửi thiệp | Quản trò | Mở trang quản trò bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL); điền tên cuộc chơi, ngân sách (mặc định 350.000 đến 500.000 đ); dán link app vào group chat | Cây thông còn trống |
 | 2 | Tham gia và gửi thiệp | Người chơi, gồm cả quản trò | Mở link, đăng nhập bằng Google, nhập tên, bấm Tham gia | Nickname app vừa gán, kèm lời nhắc giữ kín; app chuyển thẳng sang viết thiệp |
 | 3 | Tham gia và gửi thiệp | Người chơi | Viết 3 món quà mong muốn được nhận và lưu ý cho người tặng ngay trong lượt đó, bấm Treo lên cây | Thiệp hiện ngay trên cây dưới nickname, cả team đọc được. Dòng đếm số thiệp đã treo, không kèm tổng |
 | 4 | Rút thăm | Quản trò | Soát danh sách tên, gỡ tên lạ hoặc trùng, rồi bấm Rút thăm khi đã đủ thiệp | Thiệp khoá; app gán ngẫu nhiên cho mỗi người một thiệp |
@@ -179,7 +179,7 @@ Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần
 | Lộ qua thời điểm treo thiệp | Một người vừa báo đã tham gia thì cây có thiệp mới | Vị trí thiệp ngẫu nhiên; không hiện giờ treo; cả team chỉ thấy số đếm, không thấy tên ai đã tham gia cho tới khi rút thăm; nhắc mọi người đừng báo trong group chat lúc vừa gửi | Ai theo dõi cây đúng lúc vẫn đoán được. Rủi ro đã chấp nhận khi chọn hiện thiệp ngay |
 | Lộ qua nội dung thiệp | "Giày size 44", "đồ chơi cho mèo nhà mình" | Lời nhắc trên form; quản trò gỡ thiệp khi thấy | Thiệp hiện ngay nên có thể đã có người đọc |
 | Mạo danh khi tham gia | Một người nhập tên của người khác, hoặc người ngoài có link vào chơi | Quản trò soát danh sách tên rồi mới rút thăm | App không xác minh tên thật, vì không lấy tên hay email từ Google |
-| Lộ tài khoản quản trò | Ai có tài khoản quản trò thì xem được hết | Chỉ tài khoản Google kientran317@gmail.com mở được trang quản trò; bật xác minh hai bước cho tài khoản này | Không để tài khoản này đăng nhập sẵn trên máy dùng chung |
+| Lộ tài khoản quản trò | Ai có tài khoản quản trò thì xem được hết | Chỉ tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL) mở được trang quản trò; bật xác minh hai bước cho tài khoản này | Không để tài khoản này đăng nhập sẵn trên máy dùng chung |
 | Quản trò xem trước | Quản trò mở màn công bố trước buổi chia quà | App của mọi người hiện lúc quản trò mở màn công bố; sau đó không rút lại được | Người quản lý project Vercel hoặc cơ sở dữ liệu vẫn đọc được dữ liệu gốc |
 | Lộ lúc mang quà tới | Thấy ai ôm hộp quà nào | Điểm tập kết nhận quà trước giờ; nhãn chỉ ghi nickname | Phụ thuộc quy ước ngoài app |
 | Soi dữ liệu của app | Người rành kỹ thuật tìm cách đọc dữ liệu phía sau | Máy chủ chỉ trả cho mỗi người phần được xem; bảng quản trò chỉ trả cho tài khoản quản trò và không nối tên với nickname | Ai vào được project Vercel hoặc cơ sở dữ liệu thì đọc được hết |
@@ -196,7 +196,7 @@ App là một web app host trên Vercel; mọi dữ liệu bí mật nằm ở m
 | Web app trên Vercel | Giao diện cây thông và các màn hình; người chơi mở bằng một link và đăng nhập bằng Google |
 | Máy chủ của app, chạy trên Vercel | Gán nickname, rút thăm, và chỉ trả cho mỗi người phần họ được xem |
 | Cơ sở dữ liệu từ [Vercel Marketplace](https://vercel.com/docs/marketplace-storage) | Lưu cuộc chơi, người chơi, thiệp và lá thăm. Marketplace có Postgres (Neon, Supabase) và Redis (Upstash), dùng được trên mọi gói |
-| Tài khoản quản trò | Tài khoản Google kientran317@gmail.com, khai báo trong biến môi trường ADMIN\_EMAIL |
+| Tài khoản quản trò | Tài khoản Google của quản trò, khai báo trong biến môi trường ADMIN\_EMAIL |
 
 Các bước triển khai:
 
@@ -204,7 +204,7 @@ Các bước triển khai:
 2. Trên Vercel, bấm New Project, chọn repo đó và bấm Deploy. Từ đó mỗi lần code trên nhánh chính thay đổi, Vercel [tự deploy lại](https://vercel.com/docs/git).
 3. Cài một cơ sở dữ liệu từ Vercel Marketplace và nối vào project. Vercel tự nạp thông tin kết nối vào biến môi trường.
 4. Tạo một OAuth client loại Web application trên Google Cloud Console, chỉ dùng quyền đăng nhập cơ bản (openid, riêng trang quản trò thêm email), khai báo địa chỉ app làm đường dẫn chuyển hướng, và chuyển trạng thái sang In production. Nếu để Testing, chỉ những tài khoản được thêm vào danh sách thử mới đăng nhập được. Sau đó đặt mã client Google, email quản trò trong biến môi trường của project, rồi deploy lại để app nhận các biến mới.
-5. Mở link app, vào trang quản trò bằng tài khoản kientran317@gmail.com và tạo cuộc chơi.
+5. Mở link app, vào trang quản trò bằng tài khoản Google quản trò và tạo cuộc chơi.
 
 ## Nguồn
 

@@ -11,6 +11,8 @@ export interface GameRow {
   reveal_order: string[]
   /** Lúc quản trò mở màn công bố; null nếu chưa mở. */
   reveal_started_at?: Date | string | null
+  /** google_sub của quản trò, ghi khi quản trò đăng nhập trang quản trò. Không bao giờ trả ra ngoài. */
+  admin_sub?: string | null
 }
 
 export interface PlayerRow {
@@ -28,7 +30,7 @@ export interface PlayerRow {
 }
 
 /** Người xem: khách chưa đăng nhập, hoặc người đã đăng nhập Google (có thể chưa tham gia). */
-export type Viewer = { kind: 'guest' } | { kind: 'user'; sub: string }
+export type Viewer = { kind: 'guest' } | { kind: 'user'; sub: string; admin?: boolean }
 
 export interface TreeCard {
   slot: number
@@ -61,6 +63,8 @@ export interface TreeView {
   /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập. */
   names: string[] | null
   me: { nickname: string; hung: boolean; cardRemoved: boolean; giftReady: boolean } | null
+  /** Chỉ có (true) khi người xem là quản trò: lối vào trang quản trò ẩn với mọi người khác. */
+  adminLink?: true
 }
 
 export interface MyCardView {
@@ -145,7 +149,11 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
 
   const names = signedIn ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
 
+  const isAdminViewer =
+    viewer.kind === 'user' && (viewer.admin === true || (!!game.admin_sub && game.admin_sub === viewer.sub))
+
   return {
+    ...(isAdminViewer ? { adminLink: true as const } : {}),
     game: pubGame(game),
     signedIn,
     count: hung.length,
