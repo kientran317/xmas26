@@ -69,13 +69,14 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | --- | --- | --- | --- | --- |
 | Cây: nickname, wishes, note, slot của thiệp đã treo | Có | Có | Có, thêm real\_name | Có |
 | Số thiệp đã treo (không kèm tổng số người) | Có | Có | Có | Có |
-| Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Không | Có | Có | Có |
+| Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Có | Có | Có | Có |
 | Bản ghi của chính mình: tên, nickname, thiệp | Có | Có | Có | Có |
-| Lá thăm của mình: nickname và thiệp của người nhận | Không | Có | Có | Có |
-| Ai tặng mình | Không | Không | Không | Có |
-| Bảng bí mật: real\_name, nickname, người nhận, gift\_ready | Không | Không | Không | Có |
+| Lá thăm của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
+| Ai tặng mình | Không | Không | Không | Không |
+| Bảng quản trò: real\_name kèm gift\_ready, và riêng danh sách thiệp theo slot | Không | Không | Không | Có, không nối tên với nickname |
+| Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Mở màn công bố; mốc mở hiện cho mọi người |
 
-Danh sách tên và danh sách thiệp trả cho người chơi không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Thiệp trả về cũng không kèm giờ treo.
+Danh sách tên và danh sách thiệp trả cho người chơi và cho quản trò không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Gỡ thiệp dùng slot, gỡ người chơi dùng id. Thiệp trả về cũng không kèm giờ treo.
 
 ## Hành động
 
@@ -96,7 +97,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
 | Quản trò | Công bố cho cả team | phase drawn | phase = revealed |
 
-Màn công bố chạy trên máy quản trò bằng bảng bí mật và reveal\_order. Nó không đổi phase cho tới khi quản trò bấm Công bố cho cả team.
+Màn công bố chạy trên máy quản trò theo reveal\_order. Quản trò phải bấm Mở màn công bố (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại) thì máy chủ mới trả tên thật. Nó không đổi phase cho tới khi quản trò bấm Công bố cho cả team.
 
 ## Thuật toán
 
@@ -133,7 +134,7 @@ Bốn chỗ chưa có artboard riêng:
 - Form đăng nhập quản trò: dùng ô nhập và nút chính trong [10 Nền tảng thị giác](design/NenTang.dc.html).
 - Cây thông sau công bố: mỗi thiệp hiện thêm tên thật dưới nickname.
 - Bảng quản trò ở phase join: thẻ giai đoạn 2 hiện nút Rút thăm, bị khoá kèm lý do khi chưa đủ thiệp, như nút mẫu trong artboard 10.
-- Tấm xem thiệp của quản trò: mở từ “Xem thiệp” trong bảng bí mật, giống tấm đọc thiệp ở artboard 05 và có thêm nút Gỡ thiệp.
+- Tấm xem thiệp của quản trò: mở từ “Xem thiệp” trong danh sách thiệp của bảng quản trò, giống tấm đọc thiệp ở artboard 05 và có thêm nút Gỡ thiệp.
 
 ## Design tokens
 

@@ -21,7 +21,7 @@ export const MIN_PLAYERS = 3
 
 export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
   const rows = await q.query<GameRow>(
-    `select name, budget, phase, reveal_order from game where id = 1${lock ? ' for update' : ''}`,
+    `select name, budget, phase, reveal_order, reveal_started_at from game where id = 1${lock ? ' for update' : ''}`,
   )
   if (!rows[0]) throw new Error('Thiếu dòng game')
   return rows[0]
@@ -183,8 +183,22 @@ export async function redraw(db: Db) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'drawn')
+    if (game.reveal_started_at)
+      throw new GameError('Đã mở màn công bố nên không rút lại được nữa.')
     await q.query('update players set recipient_id = null, gift_ready = false')
-    await q.query(`update game set phase = 'join', reveal_order = '{}' where id = 1`)
+    await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null where id = 1`)
+  })
+}
+
+/**
+ * Mở màn công bố. Đây là lối duy nhất để quản trò thấy tên thật đi kèm nickname trước khi công bố,
+ * nên mốc này được ghi lại và hiện trên app của mọi người; sau đó không rút lại được nữa.
+ */
+export async function startReveal(db: Db) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn', 'revealed')
+    await q.query('update game set reveal_started_at = coalesce(reveal_started_at, now()) where id = 1')
   })
 }
 
@@ -225,15 +239,16 @@ export async function removePlayer(db: Db, playerId: string) {
   })
 }
 
-export async function removeCard(db: Db, playerId: string) {
+/** Gỡ thiệp theo slot trên cây: quản trò chỉ biết thiệp, không biết ai viết. */
+export async function removeCard(db: Db, slot: number) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'join')
     const rows = await q.query(
       `update players set wishes = null, note = null, card_hung_at = null, card_removed = true
-        where id = $1 returning id`,
-      [playerId],
+        where slot = $1 and card_hung_at is not null returning id`,
+      [slot],
     )
-    if (rows.length === 0) throw new GameError('Không tìm thấy người chơi này.')
+    if (rows.length === 0) throw new GameError('Không tìm thấy thiệp này.')
   })
 }

@@ -16,7 +16,7 @@ Tài liệu đi kèm: giao diện ở canvas [Cây thông đổi quà: thiết k
 | Hình thức | Một cây thông chung; mỗi người vào là viết wishlist và treo thiệp lên cây luôn, thiệp hiện ngay dưới nickname |
 | Danh tính | App gán cho mỗi người một nickname Giáng sinh ngẫu nhiên khi tham gia |
 | Rút thăm | Khi đủ thiệp, mỗi người được gán ngẫu nhiên một thiệp: nickname và wishlist của người nhận |
-| Bí mật | Chỉ quản trò xem được ai đứng sau nickname nào và ai tặng ai. Quản trò cũng tham gia chơi |
+| Bí mật | Không ai, kể cả quản trò, thấy trong app ai đứng sau nickname nào trước buổi công bố, hay ai tặng ai. Quản trò cũng tham gia chơi |
 | Công bố | Quản trò tự bấm trong buổi chia quà; chỉ công bố ai đứng sau nickname nào |
 | Giai đoạn | Tham gia và gửi thiệp, Rút thăm, Công bố |
 
@@ -38,7 +38,7 @@ Năm điểm đầu đã chốt theo nhận xét của quản trò. Hai điểm 
 | **#** | **Cần chốt** | **Phương án** | **Đề xuất** | **Lý do** | **Đã chốt** |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Cả team có đăng nhập được Claude trong tổ chức của quản trò không? | Có; Không | Phải là Có | Nếu Không, cây thông chung không chạy được trên nền này. Khi đó quản trò phải nhập thiệp hộ, hoặc app phải dựng trên hạ tầng riêng | Không. App host trên Vercel; người chơi đăng nhập bằng Google, tự nhập tên |
-| 2 | Quản trò có tham gia chơi không? | (a) Không chơi, chỉ điều hành; (b) Có chơi, bảng bí mật đóng mặc định; (c) Có chơi và xem hết | (b) | Có quyền xem không có nghĩa là buộc phải xem. Ở (c), quản trò biết trước mình tặng ai và ai tặng mình | (c) Có chơi và xem được hết, bằng tài khoản Google kientran317@gmail.com |
+| 2 | Quản trò có tham gia chơi không? | (a) Không chơi, chỉ điều hành; (b) Có chơi, bảng bí mật đóng mặc định; (c) Có chơi và xem hết | (b) | Có quyền xem không có nghĩa là buộc phải xem. Ở (c), quản trò biết trước mình tặng ai và ai tặng mình | Chốt lại ngày 13/12/2026: quản trò có chơi, nhưng bảng quản trò không nối tên thật với nickname và không có ai tặng ai |
 | 3 | Thiệp hiện trên cây lúc nào? | (a) Ngay khi treo; (b) Niêm phong tới lúc rút thăm, rồi mở đồng loạt | (b) | Ở (a), thấy ai vừa vào app là đoán được thiệp mới của ai. (b) còn tạo khoảnh khắc cả cây cùng sáng lên | (a) Ngay khi treo |
 | 4 | Sau khi rút thăm, ai đọc được nội dung thiệp? | (a) Cả team, dưới nickname; (b) Chỉ người rút trúng | (a) | Đúng tinh thần cây thông chung và cho cả team cùng đoán. Đổi lại, nội dung thiệp có thể làm lộ người viết | (a) Cả team đọc được, chỉ hiện nickname |
 | 5 | Buổi công bố lộ những gì? | (a) Chỉ ai đứng sau nickname nào; (b) Thêm cả ai tặng ai | (b) | Người nhận biết cần cảm ơn ai, và việc lật thiệp đi được theo vòng tặng quà | (a) Chỉ ai đứng sau nickname nào |
@@ -58,7 +58,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 
 | Vai trò | Số lượng | Làm được gì |
 | --- | --- | --- |
-| Quản trò | 1 | Chơi như mọi người chơi. Mở trang quản trò bằng tài khoản Google kientran317@gmail.com để thiết lập cuộc chơi, soát danh sách, rút thăm, gỡ người chơi, xem bảng bí mật, công bố |
+| Quản trò | 1 | Chơi như mọi người chơi. Mở trang quản trò bằng tài khoản Google kientran317@gmail.com để thiết lập cuộc chơi, soát danh sách, rút thăm, gỡ người chơi, gỡ thiệp, công bố |
 | Người chơi | Bao nhiêu người tham gia thì bấy nhiêu, gồm cả quản trò | Tham gia, viết và treo thiệp, mở lá thăm, báo đã chuẩn bị quà |
 
 ### Đối tượng
@@ -69,7 +69,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 | Người chơi | Mã định danh tài khoản Google, tên tự nhập, nickname, đã chuẩn bị quà hay chưa | App, khi một người bấm Tham gia | 1 mỗi người |
 | Thiệp | Nickname, 3 món quà mong muốn được nhận, lưu ý cho người tặng, vị trí trên cây | Người chơi | 1 mỗi người chơi |
 | Lá thăm | Một thiệp được gán ngẫu nhiên cho người tặng: nickname và wishlist của người nhận | App, khi quản trò rút thăm | 1 mỗi người chơi |
-| Bảng bí mật | Tên thật, nickname, thiệp và người nhận của từng người chơi | App | 1, chỉ tài khoản quản trò xem được |
+| Bảng quản trò | Danh sách tên (kèm tình trạng chuẩn bị quà) và danh sách thiệp, tách rời nhau | App | 1, chỉ tài khoản quản trò xem được |
 
 ### Trạng thái của cuộc chơi
 
@@ -83,18 +83,18 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 
 ## Ai thấy gì, khi nào
 
-Trước buổi công bố, mỗi người chơi chỉ biết ba điều về danh tính: nickname của mình, thiệp của mình và nickname mình phải tặng. Quản trò là ngoại lệ: tài khoản quản trò xem được hết ở mọi giai đoạn.
+Trước buổi công bố, mỗi người chơi chỉ biết ba điều về danh tính: nickname của mình, thiệp của mình và nickname mình phải tặng. Quản trò cũng vậy: bảng quản trò có danh sách tên và danh sách thiệp, nhưng không nối hai danh sách với nhau.
 
 | Thông tin | Tham gia và gửi thiệp | Đã rút thăm | Đã công bố |
 | --- | --- | --- | --- |
-| Ai đã tham gia (tên) | Quản trò; cả team chỉ thấy số đếm | Cả team | Cả team |
-| Nickname của một người | Người đó, quản trò | Người đó, quản trò | Cả team |
+| Ai đã tham gia (tên) | Cả team (đã đăng nhập) | Cả team | Cả team |
+| Nickname của một người | Người đó | Người đó | Cả team |
 | Nội dung thiệp | Ai đã đăng nhập, dưới nickname, ngay khi treo; chưa đăng nhập chỉ thấy nickname | Cả team, dưới nickname | Cả team, kèm tên thật |
-| Tôi tặng nickname nào | Chưa có | Người tặng, quản trò | Người tặng, quản trò |
-| Ai tặng tôi | Chưa có | Chỉ quản trò | Chỉ quản trò |
+| Tôi tặng nickname nào | Chưa có | Người tặng | Người tặng |
+| Ai tặng tôi | Chưa có | Không ai | Không ai |
 | Ai đã chuẩn bị quà (theo tên) | Chưa có | Quản trò | Quản trò |
 
-Trong giai đoạn đầu, cả team chỉ thấy số đếm chứ không thấy tên người vừa tham gia: tên và thiệp hiện cùng lúc sẽ làm lộ ai là ai. Sau buổi công bố, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
+Từ ngày 13/12/2026, danh sách tên hiện cho cả team ngay từ giai đoạn đầu, để ai cũng biết những ai đã tham gia. Đổi lại, ai theo dõi sát có thể đoán: một tên mới và một thiệp mới xuất hiện gần nhau. Màn công bố là chỗ duy nhất app hiện tên kèm nickname trước khi công bố; quản trò phải bấm mở, và app của mọi người hiện lúc mở. Sau buổi công bố, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
 
 ## User flow
 
@@ -126,7 +126,7 @@ App có một trang chính là cây thông và năm màn phụ mở từ trang �
 | Tham gia | Người chơi | Nút Đăng nhập bằng Google, rồi ô nhập tên. Sau khi bấm: nickname vừa được gán, rồi chuyển thẳng sang Thiệp của tôi | Đăng nhập bằng Google; Tham gia |
 | Thiệp của tôi | Người chơi | Nickname của mình; 3 món quà mong muốn được nhận (bắt buộc đủ 3); lưu ý cho người tặng (không bắt buộc, 1 dòng); lời nhắc đừng ghi chi tiết dễ lộ mình | Treo lên cây; sửa tới khi rút thăm |
 | Lá thăm của tôi | Người chơi | Thiệp được gán: nickname và wishlist của người nhận; ngân sách; mẫu nhãn quà "Gửi: nickname" | Đã chuẩn bị quà |
-| Bảng quản trò | Quản trò, sau khi đăng nhập | Thiết lập cuộc chơi; bảng bí mật gồm tên thật, nickname, thiệp, người nhận và tình trạng chuẩn bị quà | Rút thăm, Rút lại, Gỡ người chơi, Gỡ thiệp |
+| Bảng quản trò | Quản trò, sau khi đăng nhập | Thiết lập cuộc chơi; danh sách tên kèm tình trạng chuẩn bị quà; danh sách thiệp theo nickname. Hai danh sách không nối với nhau | Rút thăm, Rút lại, Gỡ người chơi, Gỡ thiệp |
 | Màn công bố | Quản trò, chiếu cho cả team | Từng thiệp một theo thứ tự ngẫu nhiên: nickname, rồi tên thật | Lật thiệp tiếp theo; Công bố cho cả team |
 
 ### Cây thông theo trạng thái
@@ -152,7 +152,7 @@ Rút thăm gán ngẫu nhiên cho mỗi người đúng một thiệp, và mỗi
 | Cách rút | App gán ngẫu nhiên cho mỗi người đúng một thiệp, không ai nhận thiệp của chính mình. Bên trong, app xáo thứ tự rồi nối thành một vòng tặng quà | Mỗi thiệp có đúng một người tặng và không có cặp tặng qua lại |
 | Nhãn quà | Ghi nickname người nhận, không ghi tên người tặng. Quà trong khoảng 350.000 đến 500.000 đ | Người tặng không biết tên thật của người nhận |
 | Công bố | Chỉ quản trò bấm được. Chỉ công bố ai đứng sau nickname nào, không công bố ai tặng ai. Thiệp được lật theo thứ tự ngẫu nhiên | Lật theo vòng tặng quà sẽ làm lộ ai tặng ai |
-| Quản trò | Chơi như mọi người chơi; tài khoản quản trò xem được hết ở mọi giai đoạn | Quản trò xử lý ngoại lệ và giữ quyền công bố |
+| Quản trò | Chơi như mọi người chơi; bảng quản trò không cho biết nickname nào của ai hay ai tặng ai | Cả team thoải mái hơn: chính quản trò cũng không biết |
 
 ### Ngoại lệ
 
@@ -172,7 +172,7 @@ Rút thăm gán ngẫu nhiên cho mỗi người đúng một thiệp, và mỗi
 
 ## Rủi ro và cách chặn
 
-Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần mình được xem. Ba lựa chọn đã chốt làm bí mật lỏng hơn mức tối đa: thiệp hiện ngay khi treo, ai có link cũng đăng nhập được, và quản trò vừa chơi vừa xem được hết.
+Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần mình được xem. Ba lựa chọn đã chốt làm bí mật lỏng hơn mức tối đa: thiệp hiện ngay khi treo, ai có link cũng đăng nhập được, và danh sách tên hiện từ giai đoạn đầu.
 
 | Rủi ro | Ví dụ | Cách chặn | Phần còn lại |
 | --- | --- | --- | --- |
@@ -180,11 +180,11 @@ Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần
 | Lộ qua nội dung thiệp | "Giày size 44", "đồ chơi cho mèo nhà mình" | Lời nhắc trên form; quản trò gỡ thiệp khi thấy | Thiệp hiện ngay nên có thể đã có người đọc |
 | Mạo danh khi tham gia | Một người nhập tên của người khác, hoặc người ngoài có link vào chơi | Quản trò soát danh sách tên rồi mới rút thăm | App không xác minh tên thật, vì không lấy tên hay email từ Google |
 | Lộ tài khoản quản trò | Ai có tài khoản quản trò thì xem được hết | Chỉ tài khoản Google kientran317@gmail.com mở được trang quản trò; bật xác minh hai bước cho tài khoản này | Không để tài khoản này đăng nhập sẵn trên máy dùng chung |
-| Quản trò biết hết | Quản trò cũng chơi nên biết trước mình tặng ai và ai tặng mình | Không chặn: đây là lựa chọn đã chốt | Cuộc chơi không còn bí mật với riêng quản trò, và cả team phải tin quản trò không tiết lộ |
+| Quản trò xem trước | Quản trò mở màn công bố trước buổi chia quà | App của mọi người hiện lúc quản trò mở màn công bố; sau đó không rút lại được | Người quản lý project Vercel hoặc cơ sở dữ liệu vẫn đọc được dữ liệu gốc |
 | Lộ lúc mang quà tới | Thấy ai ôm hộp quà nào | Điểm tập kết nhận quà trước giờ; nhãn chỉ ghi nickname | Phụ thuộc quy ước ngoài app |
-| Soi dữ liệu của app | Người rành kỹ thuật tìm cách đọc dữ liệu phía sau | Máy chủ chỉ trả cho mỗi người phần được xem; bảng bí mật chỉ trả cho tài khoản quản trò | Ai vào được project Vercel hoặc cơ sở dữ liệu thì đọc được hết |
+| Soi dữ liệu của app | Người rành kỹ thuật tìm cách đọc dữ liệu phía sau | Máy chủ chỉ trả cho mỗi người phần được xem; bảng quản trò chỉ trả cho tài khoản quản trò và không nối tên với nickname | Ai vào được project Vercel hoặc cơ sở dữ liệu thì đọc được hết |
 | Thiệp sơ sài, quà lệch | Thiệp chỉ ghi "gì cũng được" | Thiệp bắt buộc đủ 3 món quà, có gợi ý mẫu và ngân sách hiện ngay trên form; mọi người đọc được thiệp của nhau để tham khảo | Chất lượng thiệp vẫn do người viết |
-| Bỏ dở giữa chừng | Mỗi người phải vào app ít nhất hai lượt: tham gia kèm gửi thiệp, rồi mở lá thăm | Dòng đếm trên cây; quản trò thấy tên người chưa xong để nhắc | Cần quản trò nhắc trong group chat ở mỗi giai đoạn |
+| Bỏ dở giữa chừng | Mỗi người phải vào app ít nhất hai lượt: tham gia kèm gửi thiệp, rồi mở lá thăm | Dòng đếm trên cây; quản trò thấy tên người chưa chuẩn bị quà để nhắc | Cần quản trò nhắc trong group chat ở mỗi giai đoạn |
 | Có người không nhận được quà | Người tặng quên mua | Nút Đã chuẩn bị quà; quản trò nhắc theo tên thật | Quản trò nên có một món quà dự phòng |
 
 ## Nền tảng và triển khai

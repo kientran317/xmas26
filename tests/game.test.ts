@@ -14,10 +14,11 @@ import {
   removeCard,
   removePlayer,
   reveal,
+  startReveal,
   saveCard,
   updateSettings,
 } from '@/lib/game'
-import { assignmentView, treeView } from '@/lib/views'
+import { assignmentView, revealView, treeView } from '@/lib/views'
 import { freshDb, seededRng } from './helpers'
 
 let db: Db
@@ -68,14 +69,13 @@ describe('Tham gia', () => {
     await expect(joinGame(db, 'sub-new', 'Muộn')).rejects.toThrow(/rút thăm/)
   })
 
-  it('trước khi rút thăm người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia', async () => {
+  it('ngay từ giai đoạn tham gia, người chơi thấy danh sách tên nhưng tên không đi kèm thiệp', async () => {
     await joinAndHang(4)
     const { game, players } = await loadState(db)
     const v = treeView(game, players, { kind: 'user', sub: 'sub-0' })
     expect(v.count).toBe(4)
-    expect(v.names).toBeNull()
-    const json = JSON.stringify(v)
-    for (let i = 1; i < 4; i++) expect(json).not.toContain(`Người ${i}`)
+    expect(v.names).toEqual(['Người 0', 'Người 1', 'Người 2', 'Người 3'])
+    for (const c of v.cards) expect(c.realName).toBeUndefined()
   })
 })
 
@@ -106,7 +106,7 @@ describe('Thiệp', () => {
   it('quản trò gỡ thiệp: thiệp biến mất, người viết thấy lời nhắn viết lại', async () => {
     await joinAndHang(3)
     const me = (await findPlayer(db, 'sub-0'))!
-    await removeCard(db, me.id)
+    await removeCard(db, me.slot)
     const s = await loadState(db)
     const v = treeView(s.game, s.players, { kind: 'user', sub: 'sub-0' })
     expect(v.count).toBe(2)
@@ -232,6 +232,20 @@ describe('Công bố', () => {
     await expect(updateSettings(db, 'Tên', 'Ngân sách')).rejects.toThrow()
     await expect(removePlayer(db, s.players[0].id)).rejects.toThrow()
     await expect(redraw(db)).rejects.toThrow()
+  })
+
+  it('mở màn công bố: ghi mốc cho mọi người thấy, mới trả tên thật, và khoá Rút lại', async () => {
+    await joinAndHang(4)
+    await expect(startReveal(db)).rejects.toThrow()
+    await draw(db)
+    let s = await loadState(db)
+    expect(revealView(s.game, s.players)).toEqual([])
+    await startReveal(db)
+    s = await loadState(db)
+    expect(revealView(s.game, s.players)).toHaveLength(4)
+    const v = treeView(s.game, s.players, { kind: 'guest' })
+    expect(v.game.revealStartedAt).toMatch(/^\d{4}-/)
+    await expect(redraw(db)).rejects.toThrow(/màn công bố/)
   })
 
   it('sửa thiết lập trước khi công bố', async () => {

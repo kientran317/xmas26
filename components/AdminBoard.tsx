@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import type { AdminRow, AdminView } from '@/lib/views'
+import type { AdminCard, AdminView } from '@/lib/views'
 import {
   drawAction,
   redrawAction,
@@ -19,8 +19,8 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
   const router = useRouter()
   const [pending, start] = useTransition()
   const [toast, setToast] = useState<ActionState>()
-  const [open, setOpen] = useState<AdminRow | null>(null)
-  const { game, players } = board
+  const [open, setOpen] = useState<AdminCard | null>(null)
+  const { game, people, cards } = board
   const phase = game.phase
 
   // Tải lại định kỳ để thấy người mới tham gia và tình trạng chuẩn bị quà.
@@ -44,7 +44,8 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
     })
   }
 
-  const missing = players.filter((p) => !p.hung).length
+  const missing = Math.max(0, board.joined - board.hung)
+  const revealStarted = !!game.revealStartedAt
   const appUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
   return (
@@ -100,7 +101,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                 <div className="txt">
                   Thiệp đã khoá. Mỗi người đang giữ một lá thăm. {board.ready}/{board.joined} người đã chuẩn bị quà.
                 </div>
-                {phase === 'drawn' && (
+                {phase === 'drawn' && !revealStarted && (
                   <button
                     className="btn-small"
                     style={{ alignSelf: 'flex-start', marginTop: 'auto' }}
@@ -124,7 +125,9 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             <div className="txt">
               {phase === 'revealed'
                 ? 'Đã công bố cho cả team. App của mọi người đang hiện ai đứng sau nickname nào.'
-                : 'Lật từng thiệp trên màn hình chung, rồi mở kết quả cho cả team.'}
+                : revealStarted
+                  ? `Đã mở màn công bố lúc ${timeVN(game.revealStartedAt!)}. App của mọi người đều hiện mốc này.`
+                  : 'Lật từng thiệp trên màn hình chung, rồi mở kết quả cho cả team. Chỉ mở khi cả team đã tập trung: app của mọi người sẽ hiện lúc bạn mở.'}
             </div>
             <div className="row">
               {phase === 'join' ? (
@@ -152,93 +155,101 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
 
         <Settings name={game.name} budget={game.budget} disabled={phase === 'revealed'} />
 
-        <section aria-label="Bảng bí mật" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-            <h2 className="sec">Bảng bí mật</h2>
-            <div className="muted">
-              Chỉ tài khoản quản trò xem được.
-              {phase !== 'join' && ` ${board.ready}/${board.joined} người đã chuẩn bị quà.`}
+        <div className="admin-lists">
+          <section aria-label="Người chơi" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+              <h2 className="sec">{board.joined} người đã tham gia</h2>
+              {phase !== 'join' && <div className="muted">{board.ready}/{board.joined} người đã chuẩn bị quà.</div>}
             </div>
-          </div>
-          {players.length === 0 ? (
-            <div className="pcard"><div className="txt">Chưa ai tham gia. Dán link app vào group chat để mọi người vào.</div></div>
-          ) : (
-            <div className="tbl-wrap">
-              <table className="tbl">
-                <thead>
-                  <tr>
-                    <th scope="col" style={{ width: '16%' }}>Tên thật</th>
-                    <th scope="col" style={{ width: '20%' }}>Nickname</th>
-                    <th scope="col" style={{ width: '12%' }}>Thiệp</th>
-                    <th scope="col" style={{ width: '24%' }}>Tặng cho</th>
-                    <th scope="col" style={{ width: '12%' }}>Quà</th>
-                    <th scope="col" style={{ width: '16%' }}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {players.map((p) => (
-                    <tr key={p.id}>
-                      <th scope="row">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-                          {p.realName}
-                          {p.isAdmin && <span className="badge-admin">Quản trò</span>}
-                        </div>
-                      </th>
-                      <td><div className="nick">{p.nickname}</div></td>
-                      <td>
-                        {p.hung ? (
-                          <button className="linkbtn" style={{ fontSize: 14, fontWeight: 400 }} onClick={() => setOpen(p)}>
+            <div className="muted">
+              Danh sách này không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi công bố.
+            </div>
+            {people.length === 0 ? (
+              <div className="pcard"><div className="txt">Chưa ai tham gia. Dán link app vào group chat để mọi người vào.</div></div>
+            ) : (
+              <div className="tbl-wrap">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tên thật</th>
+                      {phase !== 'join' && <th scope="col" style={{ width: '30%' }}>Quà</th>}
+                      <th scope="col" style={{ width: '20%' }}>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {people.map((p) => (
+                      <tr key={p.id}>
+                        <th scope="row">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+                            {p.realName}
+                            {p.isAdmin && <span className="badge-admin">Quản trò</span>}
+                          </div>
+                        </th>
+                        {phase !== 'join' && (
+                          <td>
+                            {p.giftReady ? <span className="pill-ok">Đã chuẩn bị</span> : <span className="pill-no">Chưa xong</span>}
+                          </td>
+                        )}
+                        <td>
+                          <button
+                            className="btn-small"
+                            disabled={pending || phase === 'revealed'}
+                            onClick={() =>
+                              act(
+                                phase === 'join'
+                                  ? `Gỡ ${p.realName} cùng thiệp của họ khỏi cuộc chơi?`
+                                  : `Gỡ ${p.realName}? Người đang tặng cho ${p.realName} sẽ chuyển sang tặng thiệp mà ${p.realName} đang giữ.`,
+                                () => removePlayerAction(p.id),
+                              )
+                            }
+                          >
+                            Gỡ
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section aria-label="Thiệp trên cây" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <h2 className="sec">{board.hung} thiệp trên cây</h2>
+            <div className="muted">
+              {missing > 0 ? `Còn ${missing} người chưa treo thiệp. ` : ''}Thiệp chỉ có nickname, như mọi người thấy trên cây.
+            </div>
+            {cards.length > 0 && (
+              <div className="tbl-wrap">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nickname</th>
+                      <th scope="col" style={{ width: '30%' }}>Thiệp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cards.map((c) => (
+                      <tr key={c.slot}>
+                        <th scope="row"><div className="nick">{c.nickname}</div></th>
+                        <td>
+                          <button className="linkbtn" style={{ fontSize: 14, fontWeight: 400 }} onClick={() => setOpen(c)}>
                             Xem thiệp
                           </button>
-                        ) : (
-                          <span className="pill-no">Chưa treo</span>
-                        )}
-                      </td>
-                      <td>
-                        {p.recipient ? (
-                          <>{p.recipient.nickname} <span style={{ color: 'var(--ink-2)' }}>· {p.recipient.realName}</span></>
-                        ) : (
-                          <span style={{ color: 'var(--ink-2)' }}>Chưa rút thăm</span>
-                        )}
-                      </td>
-                      <td>
-                        {phase === 'join' ? (
-                          <span style={{ color: 'var(--ink-2)' }}>—</span>
-                        ) : p.giftReady ? (
-                          <span className="pill-ok">Đã chuẩn bị</span>
-                        ) : (
-                          <span className="pill-no">Chưa xong</span>
-                        )}
-                      </td>
-                      <td>
-                        <button
-                          className="btn-small"
-                          disabled={pending || phase === 'revealed'}
-                          onClick={() =>
-                            act(
-                              phase === 'join'
-                                ? `Gỡ ${p.realName} (${p.nickname}) cùng thiệp của họ khỏi cuộc chơi?`
-                                : `Gỡ ${p.realName} (${p.nickname})? Người đang tặng cho ${p.realName} sẽ chuyển sang tặng ${p.recipient?.nickname ?? 'người mà họ đang tặng'}.`,
-                              () => removePlayerAction(p.id),
-                            )
-                          }
-                        >
-                          Gỡ
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
       </main>
 
       {open && (
         <CardSheet
           title={open.nickname}
-          owner={open.realName}
           wishes={open.wishes}
           note={open.note}
           onClose={() => setOpen(null)}
@@ -248,11 +259,11 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                 className="btn-paper"
                 disabled={pending}
                 onClick={() => {
-                  const id = open.id
+                  const slot = open.slot
                   setOpen(null)
                   act(
-                    `Gỡ thiệp của ${open.nickname}? ${open.realName} sẽ thấy lời nhắn viết lại.`,
-                    () => removeCardAction(id),
+                    `Gỡ thiệp của ${open.nickname}? Người viết sẽ thấy lời nhắn viết lại.`,
+                    () => removeCardAction(slot),
                   )
                 }}
               >
@@ -318,4 +329,14 @@ function CopyLink({ url }: { url: string }) {
       {copied ? 'Đã sao chép link' : 'Sao chép link app'}
     </button>
   )
+}
+
+function timeVN(isoTime: string) {
+  return new Date(isoTime).toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  })
 }

@@ -16,6 +16,7 @@ import {
   removePlayer,
   reveal,
   saveCard,
+  startReveal,
   updateSettings,
 } from '@/lib/game'
 import { getSession, isAdmin } from '@/lib/session'
@@ -116,10 +117,17 @@ export async function removePlayerAction(playerId: string): Promise<ActionState>
   }, 'Đã gỡ người chơi.')
 }
 
-export async function removeCardAction(playerId: string): Promise<ActionState> {
+export async function removeCardAction(slot: number): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
-    if (typeof playerId !== 'string') throw new GameError('Thiếu người chơi.')
-    await removeCard(await getDb(), playerId)
+    if (!Number.isInteger(slot)) throw new GameError('Thiếu thiệp.')
+    await removeCard(await getDb(), slot)
   }, 'Đã gỡ thiệp. Người viết sẽ thấy lời nhắn viết lại.')
+}
+
+export async function startRevealAction(): Promise<ActionState> {
+  return run(async () => {
+    await requireAdmin()
+    await startReveal(await getDb())
+  })
 }

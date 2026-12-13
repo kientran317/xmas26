@@ -73,6 +73,11 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
           Đã treo thiệp lên cây. Bạn sửa được tới khi quản trò rút thăm.
         </div>
       )}
+      {game.phase === 'drawn' && game.revealStartedAt && (
+        <div className="flash" role="status">
+          Quản trò đã mở màn công bố lúc {new Date(game.revealStartedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}. Buổi công bố đang diễn ra.
+        </div>
+      )}
       {me?.cardRemoved && game.phase === 'join' && (
         <div className="warn" role="alert">
           Quản trò đã gỡ thiệp của bạn. Viết lại thiệp nhé, nhớ đừng ghi chi tiết dễ lộ bạn là ai.

@@ -9,6 +9,8 @@ export interface GameRow {
   budget: string
   phase: Phase
   reveal_order: string[]
+  /** Lúc quản trò mở màn công bố; null nếu chưa mở. */
+  reveal_started_at?: Date | string | null
 }
 
 export interface PlayerRow {
@@ -42,19 +44,27 @@ export interface TreeCard {
   assigned?: boolean
 }
 
+export interface PubGame {
+  name: string
+  budget: string
+  phase: Phase
+  /** Lúc quản trò mở màn công bố (ISO); ai cũng thấy, để biết quản trò không xem trước. */
+  revealStartedAt: string | null
+}
+
 export interface TreeView {
-  game: { name: string; budget: string; phase: Phase }
+  game: PubGame
   signedIn: boolean
   /** Số thiệp đã treo, không kèm tổng số người. */
   count: number
   cards: TreeCard[]
-  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ từ khi rút thăm. */
+  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập. */
   names: string[] | null
   me: { nickname: string; hung: boolean; cardRemoved: boolean; giftReady: boolean } | null
 }
 
 export interface MyCardView {
-  game: { name: string; budget: string; phase: Phase }
+  game: PubGame
   realName: string
   nickname: string
   wishes: string[]
@@ -64,29 +74,36 @@ export interface MyCardView {
 }
 
 export interface AssignmentView {
-  game: { name: string; budget: string; phase: Phase }
+  game: PubGame
   nickname: string
   wishes: string[]
   note: string
   giftReady: boolean
 }
 
-export interface AdminRow {
+/**
+ * Bảng quản trò không nối được tên thật với nickname: danh sách người chơi và danh sách thiệp
+ * là hai danh sách riêng, không chung id, không chung thứ tự, không kèm trạng thái treo thiệp theo tên.
+ */
+export interface AdminPerson {
   id: string
   realName: string
-  nickname: string
-  hung: boolean
-  wishes: string[]
-  note: string
-  recipient: { nickname: string; realName: string } | null
-  giver: { nickname: string; realName: string } | null
+  /** Chỉ có sau khi rút thăm. */
   giftReady: boolean
   isAdmin: boolean
 }
 
+export interface AdminCard {
+  slot: number
+  nickname: string
+  wishes: string[]
+  note: string
+}
+
 export interface AdminView {
-  game: { name: string; budget: string; phase: Phase }
-  players: AdminRow[]
+  game: PubGame
+  people: AdminPerson[]
+  cards: AdminCard[]
   joined: number
   hung: number
   ready: number
@@ -99,7 +116,14 @@ export interface RevealCard {
 }
 
 const isHung = (p: PlayerRow) => p.card_hung_at !== null && p.wishes !== null
-const pubGame = (g: GameRow) => ({ name: g.name, budget: g.budget, phase: g.phase })
+const iso = (d: Date | string | null | undefined) =>
+  d ? (d instanceof Date ? d : new Date(d)).toISOString() : null
+const pubGame = (g: GameRow): PubGame => ({
+  name: g.name,
+  budget: g.budget,
+  phase: g.phase,
+  revealStartedAt: iso(g.reveal_started_at),
+})
 const vnCollator = new Intl.Collator('vi', { sensitivity: 'base' })
 
 export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): TreeView {
@@ -119,8 +143,7 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     return card
   })
 
-  const names =
-    signedIn && afterDraw ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
+  const names = signedIn ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
 
   return {
     game: pubGame(game),
@@ -169,39 +192,44 @@ export function assignmentView(
   }
 }
 
-/** Bảng bí mật: chỉ gọi sau khi đã xác minh phiên quản trò. */
+/** Bảng quản trò: chỉ gọi sau khi đã xác minh phiên quản trò. Không có nickname đi kèm tên. */
 export function adminView(game: GameRow, players: PlayerRow[], adminSub: string | null): AdminView {
-  const byId = new Map(players.map((p) => [p.id, p]))
-  const rows = players
+  const afterDraw = game.phase !== 'join'
+  const people = players
     .slice()
     .sort((a, b) => vnCollator.compare(a.real_name, b.real_name))
-    .map((p): AdminRow => {
-      const r = p.recipient_id ? byId.get(p.recipient_id) : undefined
-      const giver = players.find((x) => x.recipient_id === p.id)
-      return {
-        id: p.id,
-        realName: p.real_name,
-        nickname: p.nickname,
-        hung: isHung(p),
-        wishes: p.wishes ? [...p.wishes] : [],
-        note: p.note ?? '',
-        recipient: r ? { nickname: r.nickname, realName: r.real_name } : null,
-        giver: giver ? { nickname: giver.nickname, realName: giver.real_name } : null,
-        giftReady: p.gift_ready,
-        isAdmin: adminSub !== null && p.google_sub === adminSub,
-      }
-    })
+    .map((p): AdminPerson => ({
+      id: p.id,
+      realName: p.real_name,
+      giftReady: afterDraw && p.gift_ready,
+      isAdmin: adminSub !== null && p.google_sub === adminSub,
+    }))
+  const cards = players
+    .filter(isHung)
+    .sort((a, b) => a.slot - b.slot)
+    .map((p): AdminCard => ({
+      slot: p.slot,
+      nickname: p.nickname,
+      wishes: [...(p.wishes ?? [])],
+      note: p.note ?? '',
+    }))
   return {
     game: pubGame(game),
-    players: rows,
+    people,
+    cards,
     joined: players.length,
-    hung: players.filter(isHung).length,
-    ready: players.filter((p) => p.gift_ready).length,
+    hung: cards.length,
+    ready: afterDraw ? players.filter((p) => p.gift_ready).length : 0,
   }
 }
 
-/** Màn công bố: theo reveal_order, chỉ nickname, tên thật và wishlist. Không có ai tặng ai. */
+/**
+ * Màn công bố: theo reveal_order, chỉ nickname, tên thật và wishlist. Không có ai tặng ai.
+ * Trước khi công bố, chỉ trả khi quản trò đã bấm mở màn công bố (mốc này ai cũng thấy).
+ */
 export function revealView(game: GameRow, players: PlayerRow[]): RevealCard[] {
+  if (game.phase === 'join') return []
+  if (game.phase === 'drawn' && !game.reveal_started_at) return []
   const byId = new Map(players.map((p) => [p.id, p]))
   return game.reveal_order
     .map((id) => byId.get(id))

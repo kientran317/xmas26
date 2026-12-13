@@ -20,6 +20,7 @@ create table if not exists game (
   reveal_order text[] not null default '{}'
 );
 insert into game (id) values (1) on conflict (id) do nothing;
+alter table game add column if not exists reveal_started_at timestamptz;
 create table if not exists players (
   id uuid primary key,
   google_sub text not null unique,
