@@ -71,12 +71,29 @@ function requirePhase(game: GameRow, ...phases: Phase[]) {
 
 export { DECOY_PREFIX, isDecoy }
 
+// Viết như người thật điền, món nào cũng trong khoảng 300.000 đến 500.000 đ,
+// và không có chi tiết nào gợi tới một người cụ thể trong team.
 const DECOY_CARDS: { wishes: string[]; note: string }[] = [
-  { wishes: ['Bình giữ nhiệt', 'Sổ tay bìa cứng', 'Nến thơm'], note: 'Mình thích màu xanh lá' },
-  { wishes: ['Cốc sứ vẽ tay', 'Hộp trà thảo mộc', 'Tất len ấm'], note: '' },
-  { wishes: ['Đèn ngủ mini', 'Bộ bút màu', 'Chậu sen đá'], note: 'Đồ gì dễ thương là được' },
-  { wishes: ['Gối tựa lưng', 'Khăn quàng cổ', 'Sách tranh'], note: '' },
-  { wishes: ['Tai nghe nhét tai', 'Bánh quy hộp thiếc', 'Móc khoá vui'], note: 'Không cần gói cầu kỳ' },
+  {
+    wishes: ['Bình giữ nhiệt Lock&Lock 500ml màu be', 'Sổ tay bìa da A5 kẻ chấm', 'Nến thơm mùi gỗ đàn hương'],
+    note: 'Mình thích đồ tông màu trung tính',
+  },
+  {
+    wishes: ['Tai nghe bluetooth nhét tai loại cơ bản', 'Hộp bánh quy bơ Danisa loại to', 'Sách Thói quen nguyên tử'],
+    note: 'Gì cũng được, miễn đừng là cốc nữa nha 😆',
+  },
+  {
+    wishes: ['Gối kê cổ chữ U êm êm', 'Đèn ngủ cảm ứng hình đám mây', 'Set trà gừng mật ong'],
+    note: 'Mình hay ngủ trưa ở văn phòng',
+  },
+  {
+    wishes: ['Khăn len quàng cổ màu đỏ đô', 'Ly sứ có nắp kèm muỗng', 'Móc khoá len handmade'],
+    note: '',
+  },
+  {
+    wishes: ['Chậu cây để bàn dễ sống (sen đá, xương rồng)', 'Lót chuột có đệm kê tay', 'Hộp socola Hàn Quốc'],
+    note: 'Bàn làm việc của mình hơi trống',
+  },
 ]
 
 export async function addDecoys(db: Db, n = 3, rng: Rng = cryptoRng) {

@@ -200,7 +200,11 @@ function Cta({ view }: { view: TreeView }) {
     return (
       <div className="cta">
         <a className="btn" href="/thiep">{me.hung ? 'Thiệp của tôi' : 'Viết thiệp'}</a>
-        <div className="hint">Nickname của bạn: {me.nickname}. Giữ kín nhé.</div>
+        <div className="hint">
+          <span>
+            Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
+          </span>
+        </div>
       </div>
     )
   }
@@ -209,7 +213,11 @@ function Cta({ view }: { view: TreeView }) {
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
         {game.phase === 'drawn' ? 'Mở lá thăm' : 'Lá thăm của tôi'}
       </a>
-      <div className="hint">Nickname của bạn: {me.nickname}</div>
+      <div className="hint">
+        <span>
+          Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
+        </span>
+      </div>
     </div>
   )
 }
