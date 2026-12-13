@@ -1,6 +1,6 @@
 # Hướng dẫn đưa app lên mạng
 
-> Trạng thái ngày 13/12/2026: Phần 1, 2, 3 đã xong. Repo `kientran317/xmas26`, project Vercel `xmas26`, **ĐỊA_CHỈ_APP** là `xmas26-beryl.vercel.app`, cơ sở dữ liệu Neon `xmas26-db` (gói Free) đã nối, biến `ADMIN_EMAIL` đã khai. Còn lại: Phần 4, 6 (hai biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), 7, 8. Phần 5 không bắt buộc.
+> Trạng thái ngày 13/12/2026: Phần 1 tới 7 đã xong. Repo `kientran317/xmas26`, project Vercel `xmas26`, **ĐỊA_CHỈ_APP** là `xmas26-beryl.vercel.app`, cơ sở dữ liệu Neon `xmas26-db` (gói Free). Đăng nhập Google: project Google Cloud `Cay thong doi qua` (tạo bằng Gmail cá nhân vì tài khoản công ty không được tạo project), client `Cay thong web`, trạng thái In production, trang quyền riêng tư `/rieng-tu`. Biến trên Vercel: `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (không dùng `SESSION_SECRET`). Còn lại: Phần 8.
 
 Làm lần lượt từ trên xuống. Mỗi bước chỉ một việc. Cả quá trình mất khoảng 30 phút.
 
