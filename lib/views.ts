@@ -60,7 +60,7 @@ export interface TreeView {
   /** Số thiệp đã treo, không kèm tổng số người. */
   count: number
   cards: TreeCard[]
-  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập. */
+  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập, từ khi rút thăm. */
   names: string[] | null
   me: { nickname: string; hung: boolean; cardRemoved: boolean; giftReady: boolean } | null
   /** Chỉ có (true) khi người xem là quản trò: lối vào trang quản trò ẩn với mọi người khác. */
@@ -147,7 +147,9 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     return card
   })
 
-  const names = signedIn ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
+  // Chỉ từ khi rút thăm: ở giai đoạn đầu, tên mới và thiệp mới hiện gần nhau sẽ làm lộ ai là ai.
+  const names =
+    signedIn && afterDraw ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
 
   const isAdminViewer =
     viewer.kind === 'user' && (viewer.admin === true || (!!game.admin_sub && game.admin_sub === viewer.sub))

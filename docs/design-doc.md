@@ -87,14 +87,14 @@ Trước buổi công bố, mỗi người chơi chỉ biết ba điều về da
 
 | Thông tin | Tham gia và gửi thiệp | Đã rút thăm | Đã công bố |
 | --- | --- | --- | --- |
-| Ai đã tham gia (tên) | Cả team (đã đăng nhập) | Cả team | Cả team |
+| Ai đã tham gia (tên) | Quản trò; cả team chỉ thấy số đếm | Cả team | Cả team |
 | Nickname của một người | Người đó | Người đó | Cả team |
 | Nội dung thiệp | Ai đã đăng nhập, dưới nickname, ngay khi treo; chưa đăng nhập chỉ thấy nickname | Cả team, dưới nickname | Cả team, kèm tên thật |
 | Tôi tặng nickname nào | Chưa có | Người tặng | Người tặng |
 | Ai tặng tôi | Chưa có | Không ai | Không ai |
 | Ai đã chuẩn bị quà (theo tên) | Chưa có | Quản trò | Quản trò |
 
-Từ ngày 13/12/2026, danh sách tên hiện cho cả team ngay từ giai đoạn đầu, để ai cũng biết những ai đã tham gia. Đổi lại, ai theo dõi sát có thể đoán: một tên mới và một thiệp mới xuất hiện gần nhau. Màn công bố là chỗ duy nhất app hiện tên kèm nickname trước khi công bố; quản trò phải bấm mở, và app của mọi người hiện lúc mở. Sau buổi công bố, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
+Trong giai đoạn đầu, cả team chỉ thấy số đếm chứ không thấy tên người vừa tham gia: tên và thiệp hiện cùng lúc sẽ làm lộ ai là ai. Quản trò thấy danh sách tên để soát tên lạ, nhưng không kèm nickname. Màn công bố là chỗ duy nhất app hiện tên kèm nickname trước khi công bố; quản trò phải bấm mở, và app của mọi người hiện lúc mở. Sau buổi công bố, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
 
 ## User flow
 
@@ -172,7 +172,7 @@ Rút thăm gán ngẫu nhiên cho mỗi người đúng một thiệp, và mỗi
 
 ## Rủi ro và cách chặn
 
-Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần mình được xem. Ba lựa chọn đã chốt làm bí mật lỏng hơn mức tối đa: thiệp hiện ngay khi treo, ai có link cũng đăng nhập được, và danh sách tên hiện từ giai đoạn đầu.
+Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần mình được xem. Ba lựa chọn đã chốt làm bí mật lỏng hơn mức tối đa: thiệp hiện ngay khi treo, ai có link cũng đăng nhập được, và quản trò thấy danh sách tên từ giai đoạn đầu để soát.
 
 | Rủi ro | Ví dụ | Cách chặn | Phần còn lại |
 | --- | --- | --- | --- |

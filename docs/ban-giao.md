@@ -69,7 +69,7 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | --- | --- | --- | --- | --- |
 | Cây: nickname, wishes, note, slot của thiệp đã treo | Có | Có | Có, thêm real\_name | Có |
 | Số thiệp đã treo (không kèm tổng số người) | Có | Có | Có | Có |
-| Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Có | Có | Có | Có |
+| Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Không | Có | Có | Có |
 | Bản ghi của chính mình: tên, nickname, thiệp | Có | Có | Có | Có |
 | Lá thăm của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
 | Ai tặng mình | Không | Không | Không | Không |

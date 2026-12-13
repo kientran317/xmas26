@@ -170,7 +170,13 @@ describe('Dòng 2: số thiệp đã treo, không kèm tổng số người', ()
 })
 
 describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nickname', () => {
-  it.each(PHASES)('người chơi, phase %s: có, theo bảng chữ cái', (phase) => {
+  it('người chơi, phase join: không (tên mới và thiệp mới hiện gần nhau sẽ lộ ai là ai)', () => {
+    const v = treeView(game('join'), makePlayers('join'), an)
+    expect(v.names).toBeNull()
+    for (const n of NAMES.slice(1)) expect(JSON.stringify(v)).not.toContain(`"${n}"`)
+  })
+
+  it.each(['drawn', 'revealed'] as Phase[])('người chơi, phase %s: có, theo bảng chữ cái', (phase) => {
     const v = treeView(game(phase), makePlayers(phase), an)
     expect(v.names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
   })
@@ -179,8 +185,9 @@ describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nick
     expect(treeView(game(phase), makePlayers(phase), guest).names).toBeNull()
   })
 
-  it('đã đăng nhập nhưng chưa tham gia: có', () => {
-    expect(treeView(game('join'), makePlayers('join'), outsider).names).toHaveLength(4)
+  it('đã đăng nhập nhưng chưa tham gia: không ở phase join, có từ khi rút thăm', () => {
+    expect(treeView(game('join'), makePlayers('join'), outsider).names).toBeNull()
+    expect(treeView(game('drawn'), makePlayers('drawn'), outsider).names).toHaveLength(4)
   })
 
   it('danh sách tên không cùng thứ tự với danh sách thiệp', () => {
