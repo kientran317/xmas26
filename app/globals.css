@@ -204,15 +204,7 @@ p { margin: 0; }
   margin-left: -1px; background: var(--star);
 }
 .tag:hover { color: var(--ink); background: #fff1cf; }
-.tag.mine { background: var(--star); }
-.tag.assigned { outline: 3px solid var(--berry); outline-offset: 2px; }
 .tag .rn { margin-top: 2px; font: 800 13px/1.1 var(--font-display); color: var(--berry); }
-.tag.mine .rn { color: var(--ink); }
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; font-size: 13px; color: var(--sage-100); }
-.legend span { display: flex; align-items: center; gap: 8px; }
-.legend i { display: inline-block; width: 18px; height: 14px; border-radius: 4px; background: var(--paper); }
-.legend i.mine { background: var(--star); }
-.legend i.assigned { width: 14px; height: 10px; outline: 3px solid var(--berry); outline-offset: 2px; }
 
 .count { display: flex; align-items: baseline; justify-content: center; gap: 8px; text-align: center; }
 .count b { font: 800 28px/1 var(--font-display); color: var(--star); }

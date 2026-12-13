@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { TreeCard, TreeView } from '@/lib/views'
-import { GiftReady } from './GiftReady'
 import { Schedule, PHASE_LABEL } from './Schedule'
 import { Tree } from './Tree'
 import { CardSheet } from './CardSheet'
@@ -45,7 +44,6 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
   }, [justHung])
 
   const { game, me, signedIn } = view
-  const assigned = view.cards.find((c) => c.assigned)
 
   const hrefFor = (c: TreeCard) => {
     if (!signedIn) return '/tham-gia'
@@ -88,14 +86,10 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
         <section className="home-tree" aria-label="Cây thông">
           <Tree cards={view.cards} hrefFor={hrefFor} onOpen={setOpen} />
           <CountLine view={view} />
-          {signedIn && game.phase !== 'join' && view.cards.length > 0 && <Legend view={view} />}
         </section>
 
         <aside className="home-aside">
           <Cta view={view} />
-          {assigned && game.phase !== 'join' && (
-            <AssignedCard card={assigned} giftReady={!!me?.giftReady} />
-          )}
           {view.names && (
             <div className="names-panel">
               <h2>{view.names.length} người đã tham gia</h2>
@@ -152,19 +146,6 @@ function CountLine({ view }: { view: TreeView }) {
   )
 }
 
-function Legend({ view }: { view: TreeView }) {
-  return (
-    <div className="legend">
-      {view.me?.hung && (
-        <span><i className="mine" aria-hidden />Thiệp của bạn</span>
-      )}
-      {view.cards.some((c) => c.assigned) && (
-        <span><i className="assigned" aria-hidden />Thiệp bạn rút được</span>
-      )}
-    </div>
-  )
-}
-
 function Cta({ view }: { view: TreeView }) {
   const { game, me, signedIn } = view
   if (!signedIn) {
@@ -209,7 +190,7 @@ function Cta({ view }: { view: TreeView }) {
     )
   }
   return (
-    <div className={`cta${game.phase === 'drawn' ? ' mob-only' : ''}`}>
+    <div className="cta">
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
         {game.phase === 'drawn' ? 'Mở lá thăm' : 'Lá thăm của tôi'}
       </a>
@@ -218,32 +199,6 @@ function Cta({ view }: { view: TreeView }) {
           Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
         </span>
       </div>
-    </div>
-  )
-}
-
-function AssignedCard({ card, giftReady }: { card: TreeCard; giftReady: boolean }) {
-  return (
-    <div className="paper desk-only" style={{ padding: 24, flexDirection: 'column', gap: 14 }}>
-      <div className="label">Lá thăm của bạn, giữ bí mật nhé</div>
-      <h2 style={{ font: '800 32px/1.1 var(--font-display)' }}>{card.nickname}</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div className="label">3 món quà mong muốn</div>
-        {card.wishes?.map((w, i) => <div className="wish" key={i}>{w}</div>)}
-      </div>
-      {card.note ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div className="label">Lưu ý cho người tặng</div>
-          <div className="wish note">{card.note}</div>
-        </div>
-      ) : null}
-      <div className="muted" style={{ paddingTop: 12, borderTop: '1px solid var(--line)' }}>
-        Ghi nhãn quà “Gửi: {card.nickname}”. Không ghi tên bạn lên quà.
-      </div>
-      <div className="muted">
-        <strong style={{ color: 'var(--ink)' }}>Viết thêm vài dòng kèm quà:</strong> một lời chúc Giáng sinh, hay một điều vui về món quà. Nhớ không ký tên.
-      </div>
-      <GiftReady key={String(giftReady)} initial={giftReady} />
     </div>
   )
 }

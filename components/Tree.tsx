@@ -28,7 +28,9 @@ export function Tree({
             <div className="tree-row" key={i}>
               {row.map((c) => {
                 const [a, b] = splitNick(c.nickname)
-                const cls = `tag${c.mine ? ' mine' : ''}${c.assigned ? ' assigned' : ''}`
+                // Không tô sáng thiệp của mình hay thiệp được gán: ảnh chụp màn hình cây sẽ lộ ai là ai.
+                // Chỉ trình đọc màn hình đọc nhãn này.
+                const cls = 'tag'
                 const extra = c.mine ? ', thiệp của bạn' : c.assigned ? ', thiệp bạn rút được' : ''
                 const label = `${c.nickname}${c.realName ? `, của ${c.realName}` : ''}${extra}`
                 const inner = (
