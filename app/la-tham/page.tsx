@@ -54,8 +54,8 @@ export default async function Page() {
           </div>
         )}
       </section>
-      <div className="warn">
-        <Alert />
+      <div className="info info-tips">
+        <Alert color="#F2B84B" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
           <ul className="warn-list">
             <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
@@ -64,9 +64,12 @@ export default async function Page() {
           <div className="gift-label" style={{ alignSelf: 'flex-start' }}>Gửi:<br />{assignment.nickname}</div>
         </div>
       </div>
-      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="warn" role="note">
+          <Alert />
+          <span>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</span>
+        </div>
         <GiftReady initial={assignment.giftReady} />
-        <div className="muted-d" style={{ textAlign: 'center' }}>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</div>
       </div>
     </main>
   )

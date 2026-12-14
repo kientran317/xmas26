@@ -334,6 +334,8 @@ p { margin: 0; }
 }
 .gift-notes { margin: 4px 0 0; padding: 10px 0 0 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .gift-notes strong { color: var(--ink); }
+.info-tips { flex-direction: row; gap: 10px; font-size: 13px; line-height: 1.45; color: var(--sage-100); }
+.info-tips svg { flex: none; margin-top: 1px; }
 
 /* ---------- Trang quản trò ---------- */
 .admin-lists { display: grid; gap: 28px; align-items: start; }
