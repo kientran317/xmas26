@@ -59,7 +59,7 @@ function requirePhase(game: GameRow, ...phases: Phase[]) {
     const msg: Record<Phase, string> = {
       join: 'Cuộc chơi chưa rút thiệp.',
       drawn: 'Quản trò đã rút thiệp, thiệp đã khoá.',
-      revealed: 'Cuộc chơi đã công bố.',
+      revealed: 'Đã hiện tên cho cả team, không đổi được nữa.',
     }
     throw new GameError(msg[game.phase])
   }
@@ -254,7 +254,7 @@ export async function redraw(db: Db) {
     const game = await loadGame(q, true)
     requirePhase(game, 'drawn')
     if (game.reveal_started_at)
-      throw new GameError('Đã mở màn công bố nên không rút lại được nữa.')
+      throw new GameError('Đã bắt đầu tặng quà nên không rút lại được nữa.')
     await q.query('update players set recipient_id = null, gift_ready = false')
     await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null where id = 1`)
   })

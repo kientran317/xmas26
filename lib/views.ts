@@ -122,6 +122,7 @@ export interface RevealCard {
   nickname: string
   realName: string
   wishes: string[]
+  note: string
 }
 
 const isHung = (p: PlayerRow) => p.card_hung_at !== null && p.wishes !== null
@@ -257,5 +258,5 @@ export function revealView(game: GameRow, players: PlayerRow[]): RevealCard[] {
   return game.reveal_order
     .map((id) => byId.get(id))
     .filter((p): p is PlayerRow => !!p)
-    .map((p) => ({ nickname: p.nickname, realName: p.real_name, wishes: [...(p.wishes ?? [])] }))
+    .map((p) => ({ nickname: p.nickname, realName: p.real_name, wishes: [...(p.wishes ?? [])], note: p.note ?? '' }))
 }

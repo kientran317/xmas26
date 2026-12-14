@@ -113,8 +113,8 @@ Luôn gửi link dạng `https://ĐỊA_CHỈ_APP`. Các link dạng `cay-thong-
 | Rút thiệp | Thẻ Giai đoạn 2. Nút chỉ bấm được khi ai cũng đã treo thiệp và có từ 3 người |
 | Thêm người sau khi đã rút thiệp | **Rút lại từ đầu** (chỉ nên làm khi chưa ai mua quà) |
 | Nhắc người chưa chuẩn bị quà | Cột **Quà** trong danh sách người đã tham gia |
-| Buổi chia quà | **Mở màn công bố**, lật từng thiệp, cuối cùng bấm **Công bố cho cả team** |
+| Buổi chia quà | **Bắt đầu tặng quà**, lật từng thiệp, cuối cùng bấm **Hiện tên cho cả team** |
 
-Chỉ bấm **Mở màn công bố** khi cả team đã tập trung: app của mọi người sẽ hiện lúc bạn mở, và sau đó không rút thiệp lại được nữa.
+Chỉ bấm **Bắt đầu tặng quà** khi cả team đã tập trung: app của mọi người sẽ hiện lúc bạn mở, và sau đó không rút thiệp lại được nữa.
 
 Bật xác minh hai bước cho tài khoản Google quản trò, và đừng để tài khoản này đăng nhập sẵn trên máy dùng chung: ai vào được tài khoản này là điều khiển được cuộc chơi và mở được màn công bố.

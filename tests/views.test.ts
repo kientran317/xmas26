@@ -352,6 +352,8 @@ describe('Quy tắc không được vi phạm', () => {
     const cards = revealView(game('drawn', true), makePlayers('drawn'))
     expect(cards.map((c) => c.realName)).toEqual(['Dũng', 'An', 'Bình', 'Chi'])
     expect(JSON.stringify(cards)).not.toMatch(/giver|recipient|id-/)
+    // Mỗi thiệp chỉ có nickname, tên chủ thiệp, 3 món quà và lưu ý: không có người tặng
+    for (const c of cards) expect(Object.keys(c).sort()).toEqual(['nickname', 'note', 'realName', 'wishes'])
   })
 })
 

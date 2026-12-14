@@ -45,5 +45,5 @@ export function Schedule({ phase, budget }: { phase: Phase; budget: string }) {
 export const PHASE_LABEL: Record<Phase, string> = {
   join: 'Giai đoạn 1 · Tham gia và gửi thiệp',
   drawn: 'Giai đoạn 2 · Rút thiệp',
-  revealed: 'Giai đoạn 3 · Công bố',
+  revealed: 'Giai đoạn 3 · Tặng quà',
 }

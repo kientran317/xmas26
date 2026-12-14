@@ -74,7 +74,7 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | Thiệp bạn tặng của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
 | Ai tặng mình | Không | Không | Không | Không |
 | Bảng quản trò: real\_name kèm gift\_ready, và riêng danh sách thiệp theo slot | Không | Không | Không | Có, không nối tên với nickname |
-| Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Mở màn công bố; mốc mở hiện cho mọi người |
+| Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Bắt đầu tặng quà; mốc mở hiện cho mọi người |
 
 Danh sách tên và danh sách thiệp trả cho người chơi và cho quản trò không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Danh sách tên của quản trò không có id và không có thao tác; gỡ người chơi làm từ danh sách nickname, theo slot. Thiệp trả về cũng không kèm giờ treo.
 
@@ -94,9 +94,9 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Quản trò | Gỡ người chơi (theo slot, từ danh sách nickname) | Trước khi công bố | Phase join: xoá người chơi và thiệp; họ tham gia lại được bằng link và nhận nickname mới. Phase drawn: người tặng của họ nhận người nhận của họ, rồi xoá |
 | Quản trò | Rút thiệp | phase join; mọi người chơi đã treo thiệp; tối thiểu 3 người | Trong một transaction: gán recipient\_id, tạo reveal\_order, phase = drawn |
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
-| Quản trò | Công bố cho cả team | phase drawn | phase = revealed |
+| Quản trò | Hiện tên cho cả team | phase drawn | phase = revealed |
 
-Màn công bố chạy trên máy quản trò theo reveal\_order. Quản trò phải bấm Mở màn công bố (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại) thì máy chủ mới trả tên thật. Nó không đổi phase cho tới khi quản trò bấm Công bố cho cả team.
+Màn công bố chạy trên máy quản trò theo reveal\_order. Quản trò phải bấm Bắt đầu tặng quà (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại) thì máy chủ mới trả tên thật. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.
 
 ## Thuật toán
 
@@ -196,7 +196,7 @@ App đạt khi mọi mục dưới đây đều kiểm tra được trên bản 
 - [ ] Gỡ một người chơi sau khi rút thiệp thì vòng tặng nối lại đúng và chỉ một thiệp bạn tặng thay đổi.
 - [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi thiệp bạn tặng.
 - [ ] Màn công bố lật thiệp theo thứ tự ngẫu nhiên, khác thứ tự vòng tặng, và không hiện ai tặng ai.
-- [ ] Sau khi bấm Công bố cho cả team, thiệp trên cây của mọi người hiện thêm tên thật; người chơi vẫn không thấy ai tặng mình.
+- [ ] Sau khi bấm Hiện tên cho cả team, thiệp trên cây của mọi người hiện thêm tên thật; người chơi vẫn không thấy ai tặng mình.
 - [ ] Giao diện dùng đúng token và phông, chữ tiếng Việt đủ dấu, vùng chạm tối thiểu 44px, dùng được ở chiều rộng 360px.
 - [ ] Có test tự động cho thuật toán rút thiệp và cho từng dòng của bảng quyền xem.
 

@@ -107,7 +107,7 @@ export async function revealAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await reveal(await getDb())
-  }, 'Đã công bố cho cả team.')
+  }, 'Đã hiện tên cho cả team.')
 }
 
 export async function removePlayerAtSlotAction(slot: number): Promise<ActionState> {

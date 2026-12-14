@@ -273,7 +273,7 @@ describe('Công bố', () => {
     expect(revealView(s.game, s.players)).toHaveLength(4)
     const v = treeView(s.game, s.players, { kind: 'guest' })
     expect(v.game.revealStartedAt).toMatch(/^\d{4}-/)
-    await expect(redraw(db)).rejects.toThrow(/màn công bố/)
+    await expect(redraw(db)).rejects.toThrow(/bắt đầu tặng quà/)
   })
 
   it('sửa thiết lập trước khi công bố', async () => {

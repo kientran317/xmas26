@@ -73,7 +73,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
       )}
       {game.phase === 'drawn' && game.revealStartedAt && (
         <div className="flash" role="status">
-          Quản trò đã mở màn công bố lúc {new Date(game.revealStartedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}. Buổi công bố đang diễn ra.
+          Buổi tặng quà đã bắt đầu lúc {new Date(game.revealStartedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}. Cả team đang cùng lật thiệp.
         </div>
       )}
       {me?.cardRemoved && game.phase === 'join' && (
@@ -101,7 +101,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
               <p className="muted-d">
                 {game.phase === 'revealed'
                   ? 'Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.'
-                  : 'Tên xếp theo bảng chữ cái. Nickname nào của ai vẫn được giữ kín tới buổi công bố.'}
+                  : 'Tên xếp theo bảng chữ cái. Nickname nào của ai vẫn được giữ kín tới buổi tặng quà.'}
               </p>
             </div>
           )}
@@ -126,7 +126,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
 function sheetFooter(c: TreeCard, phase: TreeView['game']['phase']) {
   if (c.assigned) return `Đây là thiệp bạn rút được. Ghi nhãn quà “Gửi: ${c.nickname}”.`
   if (phase === 'revealed') return 'Cả team đã biết ai đứng sau nickname này.'
-  return 'Chưa ai biết thiệp này của ai. Tên thật chỉ hiện sau buổi công bố.'
+  return 'Chưa ai biết thiệp này của ai. Tên thật chỉ hiện sau buổi tặng quà.'
 }
 
 function CountLine({ view }: { view: TreeView }) {
@@ -134,7 +134,7 @@ function CountLine({ view }: { view: TreeView }) {
   let text: string
   if (!signedIn) text = count > 0 ? 'thiệp đã treo · đăng nhập để đọc' : 'thiệp đã treo'
   else if (game.phase === 'drawn') text = 'thiệp, đã khoá'
-  else if (game.phase === 'revealed') text = 'thiệp · đã công bố'
+  else if (game.phase === 'revealed') text = 'thiệp · đã hiện tên'
   else if (me?.hung) text = 'thiệp đã treo, trong đó có thiệp của bạn'
   else text = count > 0 ? 'thiệp đã treo · chạm để đọc' : 'thiệp đã treo'
   return (

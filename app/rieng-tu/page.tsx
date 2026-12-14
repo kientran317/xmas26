@@ -26,7 +26,7 @@ export default function Page() {
       <div className="info">
         <strong>Ai xem được</strong>
         <span className="muted-d">
-          Mỗi người chỉ nhận phần mình được xem. Trước buổi công bố, không ai (kể cả quản trò) thấy trong app
+          Mỗi người chỉ nhận phần mình được xem. Trước buổi tặng quà, không ai (kể cả quản trò) thấy trong app
           nickname nào là của ai. App không bao giờ cho biết ai tặng ai. Dữ liệu không được bán hay chia sẻ cho bên nào khác.
         </span>
       </div>

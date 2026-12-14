@@ -13,12 +13,12 @@ export function StartReveal() {
   return (
     <main className="screen" style={{ justifyContent: 'center', gap: 16 }}>
       <div className="info">
-        <strong>Mở màn công bố?</strong>
+        <strong>Bắt đầu tặng quà?</strong>
         <span className="muted-d">
-          Màn này lật từng thiệp để hiện tên thật, nên chỉ mở khi cả team đã tập trung trước màn hình chung.
+          Cả team cùng lật từng thiệp trên màn hình chung để biết ai đứng sau mỗi nickname, nên chỉ bắt đầu khi mọi người đã tập trung đủ.
         </span>
         <span className="muted-d">
-          Khi bạn mở, app của mọi người sẽ hiện dòng “Quản trò đã mở màn công bố lúc…”. Sau đó không rút thiệp lại được nữa.
+          Khi bắt đầu, app của mọi người sẽ hiện dòng “Buổi tặng quà đã bắt đầu lúc…”. Sau đó không rút thiệp lại được nữa.
         </span>
       </div>
       {error && <div className="err" role="alert">{error}</div>}
@@ -33,7 +33,7 @@ export function StartReveal() {
           })
         }
       >
-        Mở màn công bố
+        Bắt đầu tặng quà
       </button>
       <a className="btn-ghost" href="/quan-tro" style={{ textAlign: 'center' }}>Về bảng quản trò</a>
     </main>

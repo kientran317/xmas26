@@ -120,19 +120,19 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
           </div>
 
           <div className="pcard dark">
-            <div className="label">Giai đoạn 3 · Công bố</div>
+            <div className="label">Giai đoạn 3 · Tặng quà</div>
             <div className="txt">
               {phase === 'revealed'
-                ? 'Đã công bố cho cả team. App của mọi người đang hiện ai đứng sau nickname nào.'
+                ? 'Đã hiện tên cho cả team. App của mọi người đang hiện ai đứng sau nickname nào.'
                 : revealStarted
-                  ? `Đã mở màn công bố lúc ${timeVN(game.revealStartedAt!)}. App của mọi người đều hiện mốc này.`
-                  : 'Lật từng thiệp trên màn hình chung, rồi mở kết quả cho cả team. Chỉ mở khi cả team đã tập trung: app của mọi người sẽ hiện lúc bạn mở.'}
+                  ? `Đã bắt đầu tặng quà lúc ${timeVN(game.revealStartedAt!)}. App của mọi người đều hiện mốc này.`
+                  : 'Chiếu lên màn hình chung, cả team cùng lật từng thiệp, rồi hiện tên cho cả team. Chỉ bắt đầu khi mọi người đã tập trung: app của mọi người sẽ hiện lúc bạn bắt đầu.'}
             </div>
             <div className="row">
               {phase === 'join' ? (
-                <button className="btn-md" disabled>Mở màn công bố</button>
+                <button className="btn-md" disabled>Bắt đầu tặng quà</button>
               ) : (
-                <a className="btn-md" href="/quan-tro/cong-bo">Mở màn công bố</a>
+                <a className="btn-md" href="/quan-tro/cong-bo">{revealStarted || phase === 'revealed' ? 'Mở màn tặng quà' : 'Bắt đầu tặng quà'}</a>
               )}
               {phase !== 'revealed' && (
                 <button
@@ -140,12 +140,12 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                   disabled={phase !== 'drawn' || pending}
                   onClick={() =>
                     act(
-                      'Công bố cho cả team? Mọi người sẽ thấy ai đứng sau nickname nào. Không hoàn tác được.',
+                      'Hiện tên cho cả team? App của mọi người sẽ thấy ai đứng sau nickname nào. Không hoàn tác được.',
                       revealAction,
                     )
                   }
                 >
-                  Công bố cho cả team
+                  Hiện tên cho cả team
                 </button>
               )}
             </div>
@@ -161,7 +161,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
               {phase !== 'join' && <div className="muted">{board.ready}/{board.joined} người đã chuẩn bị quà.</div>}
             </div>
             <div className="muted">
-              Xếp theo tên, không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi công bố.
+              Xếp theo tên, không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi tặng quà.
             </div>
             {people.length === 0 ? (
               <div className="pcard"><div className="txt">Chưa ai tham gia. Dán link app vào group chat để mọi người vào.</div></div>

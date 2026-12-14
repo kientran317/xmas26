@@ -47,7 +47,7 @@ export function RevealScreen({ cards, revealed }: { cards: RevealCard[]; reveale
   }, [next, prev])
 
   const publish = () => {
-    if (!window.confirm('Công bố cho cả team? App của mọi người sẽ hiện ai đứng sau nickname nào. Không hoàn tác được.')) return
+    if (!window.confirm('Hiện tên cho cả team? App của mọi người sẽ hiện ai đứng sau nickname nào. Không hoàn tác được.')) return
     start(async () => {
       const r = await revealAction()
       if (r?.error) setError(r.error)
@@ -63,7 +63,7 @@ export function RevealScreen({ cards, revealed }: { cards: RevealCard[]; reveale
       <header className="reveal-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <StarFill size={36} />
-          <h1>Màn công bố</h1>
+          <h1>Bắt đầu tặng quà</h1>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, fontSize: 15, color: 'var(--sage-100)' }}>
           <span>
@@ -81,6 +81,12 @@ export function RevealScreen({ cards, revealed }: { cards: RevealCard[]; reveale
             <div className="label" style={{ fontSize: 14 }}>3 món quà mong muốn</div>
             {c.wishes.map((w, k) => <div className="wish" key={k}>{w}</div>)}
           </div>
+          {c.note && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="label" style={{ fontSize: 14 }}>Lưu ý cho người tặng</div>
+              <div className="wish note">{c.note}</div>
+            </div>
+          )}
         </div>
         <div className="reveal-side" aria-live="polite">
           <div style={{ fontSize: 22, fontWeight: 500, color: 'var(--sage-100)' }}>Đó là</div>
@@ -102,10 +108,10 @@ export function RevealScreen({ cards, revealed }: { cards: RevealCard[]; reveale
               {!shown ? 'Lật thiệp này' : last ? 'Đã lật hết' : 'Thiệp tiếp theo'}
             </button>
             {published ? (
-              <span className="btn-ghost btn-lg" style={{ opacity: 0.8 }}>Đã công bố cho cả team</span>
+              <span className="btn-ghost btn-lg" style={{ opacity: 0.8 }}>Đã hiện tên cho cả team</span>
             ) : (
               <button className="btn-ghost btn-lg" onClick={publish} disabled={pending}>
-                Công bố cho cả team
+                Hiện tên cho cả team
               </button>
             )}
           </div>

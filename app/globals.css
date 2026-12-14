@@ -407,7 +407,7 @@ p { margin: 0; }
 .login-card { width: min(440px, calc(100% - 32px)); margin: 48px auto; padding: 28px; display: flex; flex-direction: column; gap: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
 .login-card .btn { width: 100%; }
 
-/* ---------- Màn công bố ---------- */
+/* ---------- Bắt đầu tặng quà (lật thiệp) ---------- */
 .reveal { min-height: 100dvh; padding: 28px clamp(16px, 4vw, 56px) 32px; display: flex; flex-direction: column; gap: 28px; }
 .reveal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .reveal-head h1 { font: 800 34px/1.1 var(--font-display); }
