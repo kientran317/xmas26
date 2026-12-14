@@ -193,7 +193,7 @@ export function myCardView(game: GameRow, me: PlayerRow): MyCardView {
   }
 }
 
-/** Lá thiệp: chỉ nickname và thiệp của người nhận, không bao giờ kèm tên thật. */
+/** Thiệp bạn tặng: chỉ nickname và thiệp của người nhận, không bao giờ kèm tên thật. */
 export function assignmentView(
   game: GameRow,
   me: PlayerRow,

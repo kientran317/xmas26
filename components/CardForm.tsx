@@ -75,7 +75,7 @@ export function CardForm({
       </div>
       {state?.error && <div className="err" role="alert">{state.error}</div>}
       {locked ? (
-        <a className="btn" href="/la-tham" style={{ marginTop: 'auto' }}>Mở lá thiệp</a>
+        <a className="btn" href="/la-tham" style={{ marginTop: 'auto' }}>Xem thiệp bạn tặng</a>
       ) : (
         <button className="btn" type="submit" disabled={pending} style={{ marginTop: 'auto' }}>
           {pending ? 'Đang treo...' : hung ? 'Lưu thiệp' : 'Treo lên cây'}

@@ -84,7 +84,7 @@ describe('Thứ tự công bố', () => {
 })
 
 describe('Gỡ người sau khi rút thiệp', () => {
-  it('người tặng của người bị gỡ nhận người nhận của họ; chỉ một lá thiệp đổi', () => {
+  it('người tặng của người bị gỡ nhận người nhận của họ; chỉ một người đổi thiệp tặng', () => {
     for (let n = 4; n <= 20; n++) {
       const ring = drawRing(ids(n), seededRng(n))
       const removed = `p${n % 4}`

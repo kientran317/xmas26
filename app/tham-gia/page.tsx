@@ -93,7 +93,7 @@ function NicknameScreen({ nickname, budget, hung, phase }: { nickname: string; b
           </a>
         </>
       ) : (
-        <a className="btn" href="/la-tham" style={{ marginTop: 'auto', width: '100%' }}>Mở lá thiệp</a>
+        <a className="btn" href="/la-tham" style={{ marginTop: 'auto', width: '100%' }}>Xem thiệp bạn tặng</a>
       )}
       <a className="back" href="/" style={{ alignSelf: 'center' }}>Về cây thông</a>
     </main>

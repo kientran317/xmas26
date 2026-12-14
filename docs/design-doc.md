@@ -20,13 +20,13 @@ Tài liệu đi kèm: giao diện ở canvas [Cây thông đổi quà: thiết k
 | Công bố | Quản trò tự bấm trong buổi chia quà; chỉ công bố ai đứng sau nickname nào |
 | Giai đoạn | Tham gia và gửi thiệp, Rút thiệp, Công bố |
 
-**Có trong bản đầu:** tham gia và nhận nickname, đăng nhập bằng Google, viết và treo thiệp, cây thông chung, rút thiệp một nút, lá thiệp, tài khoản và bảng quản trò, màn công bố.
+**Có trong bản đầu:** tham gia và nhận nickname, đăng nhập bằng Google, viết và treo thiệp, cây thông chung, rút thiệp một nút, thiệp bạn tặng, tài khoản và bảng quản trò, màn công bố.
 
 **Không có trong bản đầu:** xin thêm quyền từ tài khoản Google, mã cá nhân, loại trừ cặp, mời qua email, hỏi đáp ẩn danh giữa người tặng và người nhận, sửa thiệp sau khi rút thiệp, nhiều cuộc chơi trong một app, gợi ý mua quà.
 
 ### Tiền đề
 
-1. App host trên Vercel, kèm một cơ sở dữ liệu cài từ Vercel Marketplace để lưu người chơi, thiệp và lá thiệp.
+1. App host trên Vercel, kèm một cơ sở dữ liệu cài từ Vercel Marketplace để lưu người chơi, thiệp và thiệp bạn tặng.
 2. Người chơi đăng nhập bằng Google; ai có link cũng đăng nhập được. App chỉ dùng mã định danh của tài khoản để nhận ra người chơi, không xin thêm quyền nào; tên do người chơi tự nhập.
 3. Quản trò là tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL), khai báo trong biến môi trường. Riêng ở trang quản trò, app xin thêm quyền đọc email để kiểm tra đúng tài khoản này. Ai đăng nhập được tài khoản này, hoặc vào được project Vercel và cơ sở dữ liệu, đều đọc được mọi dữ liệu.
 4. Gói Vercel dùng để chạy app còn chờ chốt ở quyết định 7.
@@ -59,7 +59,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 | Vai trò | Số lượng | Làm được gì |
 | --- | --- | --- |
 | Quản trò | 1 | Chơi như mọi người chơi. Mở trang quản trò bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL) để thiết lập cuộc chơi, soát danh sách, rút thiệp, gỡ người chơi (theo nickname), công bố |
-| Người chơi | Bao nhiêu người tham gia thì bấy nhiêu, gồm cả quản trò | Tham gia, viết và treo thiệp, mở lá thiệp, báo đã chuẩn bị quà |
+| Người chơi | Bao nhiêu người tham gia thì bấy nhiêu, gồm cả quản trò | Tham gia, viết và treo thiệp, mở thiệp bạn tặng, báo đã chuẩn bị quà |
 
 ### Đối tượng
 
@@ -68,7 +68,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 | Cuộc chơi | Tên, ngân sách (350.000 đến 500.000 đ), trạng thái | Quản trò | 1 mỗi app |
 | Người chơi | Mã định danh tài khoản Google, tên tự nhập, nickname, đã chuẩn bị quà hay chưa | App, khi một người bấm Tham gia | 1 mỗi người |
 | Thiệp | Nickname, 3 món quà mong muốn được nhận, lưu ý cho người tặng, vị trí trên cây | Người chơi | 1 mỗi người chơi |
-| Lá thiệp | Một thiệp được gán ngẫu nhiên cho người tặng: nickname và wishlist của người nhận | App, khi quản trò rút thiệp | 1 mỗi người chơi |
+| Thiệp bạn tặng | Một thiệp được gán ngẫu nhiên cho người tặng: nickname và wishlist của người nhận | App, khi quản trò rút thiệp | 1 mỗi người chơi |
 | Bảng quản trò | Danh sách tên (kèm tình trạng chuẩn bị quà) và danh sách thiệp, tách rời nhau | App | 1, chỉ tài khoản quản trò xem được |
 
 ### Trạng thái của cuộc chơi
@@ -76,7 +76,7 @@ Cuộc chơi có hai vai trò, năm đối tượng và ba trạng thái.
 | Trạng thái | Bắt đầu khi | Người chơi làm được | Kết thúc khi |
 | --- | --- | --- | --- |
 | Tham gia và gửi thiệp | Quản trò tạo cuộc chơi | Đăng nhập Google, nhập tên, nhận nickname, rồi viết và treo thiệp ngay; sửa thiệp; đọc thiệp của người khác dưới nickname | Đủ thiệp và quản trò bấm Rút thiệp |
-| Đã rút thiệp | Quản trò bấm Rút thiệp | Mở lá thiệp, báo đã chuẩn bị quà | Quản trò bấm Công bố cho cả team |
+| Đã rút thiệp | Quản trò bấm Rút thiệp | Xem thiệp bạn tặng, báo đã chuẩn bị quà | Quản trò bấm Công bố cho cả team |
 | Đã công bố | Quản trò bấm Công bố cho cả team | Xem ai đứng sau nickname nào | Không kết thúc |
 
 Đủ thiệp nghĩa là mọi người đã tham gia đều đã treo thiệp; không có số người cố định. Nút Rút lại của quản trò đưa cuộc chơi từ Đã rút thiệp về Tham gia và gửi thiệp.
@@ -110,7 +110,7 @@ Cuộc chơi không tự chuyển giai đoạn, và nút Rút thiệp chỉ bấ
 | 2 | Tham gia và gửi thiệp | Người chơi, gồm cả quản trò | Mở link, đăng nhập bằng Google, nhập tên, bấm Tham gia | Nickname app vừa gán, kèm lời nhắc giữ kín; app chuyển thẳng sang viết thiệp |
 | 3 | Tham gia và gửi thiệp | Người chơi | Viết 3 món quà mong muốn được nhận và lưu ý cho người tặng ngay trong lượt đó, bấm Treo lên cây | Thiệp hiện ngay trên cây dưới nickname, cả team đọc được. Dòng đếm số thiệp đã treo, không kèm tổng |
 | 4 | Rút thiệp | Quản trò | Soát danh sách tên và danh sách nickname, gỡ thiệp lạ hoặc người chưa treo thiệp, rồi bấm Rút thiệp khi đã đủ thiệp | Thiệp khoá; app gán ngẫu nhiên cho mỗi người một thiệp |
-| 5 | Rút thiệp | Người chơi | Bấm Mở lá thiệp | Thiệp được gán: nickname và wishlist của người nhận, kèm ngân sách, mẫu nhãn quà |
+| 5 | Rút thiệp | Người chơi | Bấm Xem thiệp bạn tặng | Thiệp được gán: nickname và wishlist của người nhận, kèm ngân sách, mẫu nhãn quà |
 | 6 | Rút thiệp | Người chơi | Mua quà, ghi nhãn "Gửi: nickname", bấm Đã chuẩn bị quà, đặt quà ở điểm tập kết trước giờ chia quà | Dấu xác nhận của mình. Quản trò thấy ai chưa xong |
 | 7 | Công bố | Quản trò | Mở Màn công bố trên màn hình chung, lật từng thiệp theo thứ tự ngẫu nhiên | Nickname, rồi tên thật của chủ thiệp |
 | 8 | Công bố | Người chơi | Lên nhận món quà mang nhãn nickname của mình khi thiệp được lật | Ngoài app |
@@ -122,10 +122,10 @@ App có một trang chính là cây thông và năm màn phụ mở từ trang �
 
 | Màn hình | Ai dùng | Thành phần chính | Hành động |
 | --- | --- | --- | --- |
-| Cây thông | Cả team | Cây thông ở giữa, thiệp treo trên cây dưới nickname. Phía trên là tên cuộc chơi và lịch trình 3 giai đoạn: mỗi giai đoạn có trạng thái (đã xong, đang diễn ra, tiếp theo), tên mở đầu bằng icon thay cho số thứ tự (🎄, 🎁, 🎅🏻), ngày dự kiến (giai đoạn 2: Thứ Ba 15/12; giai đoạn 3: Thứ Sáu 25/12, Giáng sinh; ghi cứng trong components/Schedule.tsx) và một dòng mọi người sẽ làm gì. Ngày chỉ để mọi người biết trước, quản trò vẫn tự chuyển giai đoạn bằng nút; giai đoạn hiện tại được tô vàng. Ngân sách nằm trong dòng mô tả giai đoạn 2 và số thiệp đã treo, không kèm tổng vì số người không giới hạn | Nút chính đổi theo giai đoạn: Tham gia, Viết thiệp hoặc Sửa thiệp của tôi, Mở lá thiệp. Chạm một thiệp để đọc, kể cả thiệp của mình (mở giống hệt thiệp người khác, không có dòng đánh dấu); muốn sửa thiệp thì bấm nút Sửa thiệp của tôi; chưa đăng nhập thì chạm vào thiệp sẽ đưa tới đăng nhập Google |
+| Cây thông | Cả team | Cây thông ở giữa, thiệp treo trên cây dưới nickname. Phía trên là tên cuộc chơi và lịch trình 3 giai đoạn: mỗi giai đoạn có trạng thái (đã xong, đang diễn ra, tiếp theo), tên mở đầu bằng icon thay cho số thứ tự (🎄, 🎁, 🎅🏻), ngày dự kiến (giai đoạn 2: Thứ Ba 15/12; giai đoạn 3: Thứ Sáu 25/12, Giáng sinh; ghi cứng trong components/Schedule.tsx) và một dòng mọi người sẽ làm gì. Ngày chỉ để mọi người biết trước, quản trò vẫn tự chuyển giai đoạn bằng nút; giai đoạn hiện tại được tô vàng. Ngân sách nằm trong dòng mô tả giai đoạn 2 và số thiệp đã treo, không kèm tổng vì số người không giới hạn | Nút chính đổi theo giai đoạn: Tham gia, Viết thiệp hoặc Sửa thiệp của tôi, Xem thiệp bạn tặng. Chạm một thiệp để đọc, kể cả thiệp của mình (mở giống hệt thiệp người khác, không có dòng đánh dấu); muốn sửa thiệp thì bấm nút Sửa thiệp của tôi; chưa đăng nhập thì chạm vào thiệp sẽ đưa tới đăng nhập Google |
 | Tham gia | Người chơi | Nút Đăng nhập bằng Google, rồi ô nhập tên. Sau khi bấm: nickname vừa được gán, rồi chuyển thẳng sang Thiệp của tôi | Đăng nhập bằng Google; Tham gia |
 | Thiệp của tôi | Người chơi | Nickname của mình; 3 món quà mong muốn được nhận (bắt buộc đủ 3); lưu ý cho người tặng (không bắt buộc, 1 dòng); lời nhắc đừng ghi chi tiết dễ lộ mình | Treo lên cây; sửa tới khi rút thiệp |
-| Lá thiệp của tôi | Người chơi | Thiệp được gán: nickname và wishlist của người nhận, kèm lời nhắc chỉ cần mua 1 trong 3 món (ngân sách còn dư thì mua thêm tuỳ ý); ngân sách; mẫu nhãn quà "Gửi: nickname" | Đã chuẩn bị quà |
+| Thiệp bạn tặng | Người chơi | Thiệp được gán: nickname và wishlist của người nhận, kèm lời nhắc chỉ cần mua 1 trong 3 món (ngân sách còn dư thì mua thêm tuỳ ý); ngân sách; mẫu nhãn quà "Gửi: nickname" | Đã chuẩn bị quà |
 | Bảng quản trò | Quản trò, sau khi đăng nhập | Thiết lập cuộc chơi; danh sách tên (chỉ tên, sau khi rút thiệp kèm tình trạng chuẩn bị quà, không có thao tác); danh sách nickname kèm đủ nội dung thiệp và nút Gỡ. Hai danh sách không nối với nhau | Rút thiệp, Rút lại, Gỡ người chơi theo nickname |
 | Màn công bố | Quản trò, chiếu cho cả team | Từng thiệp một theo thứ tự ngẫu nhiên: nickname, rồi tên thật | Lật thiệp tiếp theo; Công bố cho cả team |
 
@@ -147,7 +147,7 @@ Rút thiệp gán ngẫu nhiên cho mỗi người đúng một thiệp, và m�
 | --- | --- | --- |
 | Danh tính | Người chơi đăng nhập bằng Google, tự nhập tên và viết thiệp ngay trong lượt đó. Ai có link cũng đăng nhập được; app không xin thêm quyền nào từ Google | Đăng nhập lại trên máy nào cũng vào đúng người chơi, không cần nhớ mã |
 | Nickname | App gán ngẫu nhiên khi bấm Tham gia, bằng tiếng Anh, ghép một tính từ với một nhân vật Giáng sinh: "Sleepy Santa", "Grumpy Gingerbread", "Sunburnt Snowman". Không trùng nhau, không tự chọn, không đổi | Tự chọn dễ lộ gu của từng người |
-| Thiệp | Mỗi người một thiệp gồm 3 món quà mong muốn được nhận (bắt buộc; chưa chắc thì ghi chung một chủ đề cũng được) và một lưu ý cho người tặng (không bắt buộc), ví dụ màu yêu thích hay cỡ áo. Người tặng chỉ cần mua 1 trong 3 món; ngân sách còn dư thì mua thêm món khác tuỳ ý. Lời nhắc này hiện ở form viết thiệp, màn nhận nickname, lịch trình trên cây và lá thiệp. Thiệp hiện trên cây ngay khi treo; sửa được tới khi rút thiệp, sau đó khoá | Người tặng không hỏi được ai, nên thiệp là nguồn tin duy nhất |
+| Thiệp | Mỗi người một thiệp gồm 3 món quà mong muốn được nhận (bắt buộc; chưa chắc thì ghi chung một chủ đề cũng được) và một lưu ý cho người tặng (không bắt buộc), ví dụ màu yêu thích hay cỡ áo. Người tặng chỉ cần mua 1 trong 3 món; ngân sách còn dư thì mua thêm món khác tuỳ ý. Lời nhắc này hiện ở form viết thiệp, màn nhận nickname, lịch trình trên cây và thiệp bạn tặng. Thiệp hiện trên cây ngay khi treo; sửa được tới khi rút thiệp, sau đó khoá | Người tặng không hỏi được ai, nên thiệp là nguồn tin duy nhất |
 | Điều kiện rút thiệp | Đủ thiệp: mọi người đã tham gia đều đã treo thiệp. Tối thiểu 3 người | Mỗi người phải có đúng một thiệp để gán cho người khác |
 | Cách rút | App gán ngẫu nhiên cho mỗi người đúng một thiệp, không ai nhận thiệp của chính mình. Bên trong, app xáo thứ tự rồi nối thành một vòng tặng quà | Mỗi thiệp có đúng một người tặng và không có cặp tặng qua lại |
 | Nhãn quà | Ghi nickname người nhận, không ghi tên người tặng. Quà trong khoảng 350.000 đến 500.000 đ | Người tặng không biết tên thật của người nhận |
@@ -164,7 +164,7 @@ Rút thiệp gán ngẫu nhiên cho mỗi người đúng một thiệp, và m�
 | Có thêm người muốn chơi trước khi rút thiệp | Người đó đăng nhập và tham gia như bình thường | Không ai |
 | Thiệp phản cảm hoặc tự làm lộ người viết | Quản trò gỡ người đó theo nickname; họ tham gia lại bằng link, nhận nickname mới và viết thiệp mới | Người viết. Thiệp đã hiện từ lúc treo nên có thể đã có người đọc |
 | Đổi máy hoặc mất dữ liệu trình duyệt | Đăng nhập lại bằng cùng tài khoản Google | Một người |
-| Muốn thêm người sau khi rút thiệp | Quản trò bấm Rút lại: huỷ mọi lá thiệp, quay về Tham gia và gửi thiệp. Chỉ nên làm khi chưa ai mua quà | Cả team |
+| Muốn thêm người sau khi rút thiệp | Quản trò bấm Rút lại: huỷ mọi thiệp bạn tặng, quay về Tham gia và gửi thiệp. Chỉ nên làm khi chưa ai mua quà | Cả team |
 | Có người rút lui sau khi rút thiệp | Quản trò bấm Gỡ người chơi: người đang tặng cho người rút lui được gán sang thiệp mà người rút lui đang giữ | Một người |
 | Quên nickname của mình | Nickname luôn hiện ở màn Thiệp của tôi | Không ai |
 | Sát ngày mà có người chưa chuẩn bị quà | Quản trò thấy theo tên thật và nhắc riêng | Không ai lộ bí mật |
@@ -184,7 +184,7 @@ Bí mật được giữ ở máy chủ: mỗi người chỉ nhận về phần
 | Lộ lúc mang quà tới | Thấy ai ôm hộp quà nào | Điểm tập kết nhận quà trước giờ; nhãn chỉ ghi nickname | Phụ thuộc quy ước ngoài app |
 | Soi dữ liệu của app | Người rành kỹ thuật tìm cách đọc dữ liệu phía sau | Máy chủ chỉ trả cho mỗi người phần được xem; bảng quản trò chỉ trả cho tài khoản quản trò và không nối tên với nickname | Ai vào được project Vercel hoặc cơ sở dữ liệu thì đọc được hết |
 | Thiệp sơ sài, quà lệch | Thiệp chỉ ghi "gì cũng được" | Thiệp bắt buộc đủ 3 món quà, có gợi ý mẫu và ngân sách hiện ngay trên form; mọi người đọc được thiệp của nhau để tham khảo | Chất lượng thiệp vẫn do người viết |
-| Bỏ dở giữa chừng | Mỗi người phải vào app ít nhất hai lượt: tham gia kèm gửi thiệp, rồi mở lá thiệp | Dòng đếm trên cây; quản trò thấy tên người chưa chuẩn bị quà để nhắc | Cần quản trò nhắc trong group chat ở mỗi giai đoạn |
+| Bỏ dở giữa chừng | Mỗi người phải vào app ít nhất hai lượt: tham gia kèm gửi thiệp, rồi mở thiệp bạn tặng | Dòng đếm trên cây; quản trò thấy tên người chưa chuẩn bị quà để nhắc | Cần quản trò nhắc trong group chat ở mỗi giai đoạn |
 | Có người không nhận được quà | Người tặng quên mua | Nút Đã chuẩn bị quà; quản trò nhắc theo tên thật | Quản trò nên có một món quà dự phòng |
 
 ## Nền tảng và triển khai
@@ -195,7 +195,7 @@ App là một web app host trên Vercel; mọi dữ liệu bí mật nằm ở m
 | --- | --- |
 | Web app trên Vercel | Giao diện cây thông và các màn hình; người chơi mở bằng một link và đăng nhập bằng Google |
 | Máy chủ của app, chạy trên Vercel | Gán nickname, rút thiệp, và chỉ trả cho mỗi người phần họ được xem |
-| Cơ sở dữ liệu từ [Vercel Marketplace](https://vercel.com/docs/marketplace-storage) | Lưu cuộc chơi, người chơi, thiệp và lá thiệp. Marketplace có Postgres (Neon, Supabase) và Redis (Upstash), dùng được trên mọi gói |
+| Cơ sở dữ liệu từ [Vercel Marketplace](https://vercel.com/docs/marketplace-storage) | Lưu cuộc chơi, người chơi, thiệp và thiệp bạn tặng. Marketplace có Postgres (Neon, Supabase) và Redis (Upstash), dùng được trên mọi gói |
 | Tài khoản quản trò | Tài khoản Google của quản trò, khai báo trong biến môi trường ADMIN\_EMAIL |
 
 Các bước triển khai:

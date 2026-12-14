@@ -81,7 +81,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             {phase === 'join' ? (
               <>
                 <div className="txt">
-                  Rút thiệp khi mọi người đã treo thiệp (tối thiểu 3 người). Sau khi rút, thiệp khoá và mỗi người nhận một lá thiệp.
+                  Rút thiệp khi mọi người đã treo thiệp (tối thiểu 3 người). Sau khi rút, thiệp khoá và mỗi người nhận một thiệp để tặng.
                 </div>
                 <button
                   className="btn-md"
@@ -98,7 +98,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
               <>
                 <div className="mid"><Check size={24} color="#1F6A52" /> Đã rút thiệp</div>
                 <div className="txt">
-                  Thiệp đã khoá. Mỗi người đang giữ một lá thiệp. {board.ready}/{board.joined} người đã chuẩn bị quà.
+                  Thiệp đã khoá. Mỗi người đã có một thiệp để tặng. {board.ready}/{board.joined} người đã chuẩn bị quà.
                 </div>
                 {phase === 'drawn' && !revealStarted && (
                   <button
@@ -107,7 +107,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                     disabled={pending}
                     onClick={() =>
                       act(
-                        'Rút lại từ đầu? Mọi lá thiệp sẽ bị huỷ và cuộc chơi quay về giai đoạn 1. Chỉ nên làm khi chưa ai mua quà.',
+                        'Rút lại từ đầu? Kết quả rút thiệp sẽ bị huỷ và cuộc chơi quay về giai đoạn 1. Chỉ nên làm khi chưa ai mua quà.',
                         redrawAction,
                       )
                     }

@@ -165,7 +165,7 @@ describe('Rút thiệp', () => {
     expect((await findPlayer(db, 'sub-0'))?.gift_ready).toBe(true)
   })
 
-  it('Rút lại đưa về giai đoạn đầu và xoá mọi lá thiệp', async () => {
+  it('Rút lại đưa về giai đoạn đầu và xoá mọi kết quả rút thiệp', async () => {
     await joinAndHang(4)
     await draw(db)
     await markGiftReady(db, 'sub-1')
@@ -196,7 +196,7 @@ describe('Gỡ người chơi', () => {
     expect(await findPlayer(db, 'sub-1')).toBeNull()
   })
 
-  it('sau khi rút thiệp: vòng nối lại đúng và chỉ một lá thiệp thay đổi', async () => {
+  it('sau khi rút thiệp: vòng nối lại đúng và chỉ một người đổi thiệp tặng', async () => {
     await joinAndHang(6)
     await draw(db, seededRng(9))
     const before = await ring()

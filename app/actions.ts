@@ -93,14 +93,14 @@ export async function drawAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await draw(await getDb())
-  }, 'Đã rút thiệp. Mỗi người đã có một lá thiệp.')
+  }, 'Đã rút thiệp. Mỗi người đã có một thiệp để tặng.')
 }
 
 export async function redrawAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await redraw(await getDb())
-  }, 'Đã huỷ mọi lá thiệp, cuộc chơi quay về giai đoạn 1.')
+  }, 'Đã huỷ kết quả rút thiệp, cuộc chơi quay về giai đoạn 1.')
 }
 
 export async function revealAction(): Promise<ActionState> {

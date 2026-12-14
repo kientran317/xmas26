@@ -245,7 +245,7 @@ describe('Dòng 4: bản ghi của chính mình (tên, nickname, thiệp)', () =
   })
 })
 
-describe('Dòng 5: lá thiệp của mình (nickname và thiệp người nhận)', () => {
+describe('Dòng 5: thiệp mình tặng (nickname và thiệp người nhận)', () => {
   it('người chơi, phase join: không', () => {
     const ps = makePlayers('join')
     expect(assignmentView(game('join'), ps[0], ps)).toBeNull()
@@ -263,7 +263,7 @@ describe('Dòng 5: lá thiệp của mình (nickname và thiệp người nhận
     expect(t.cards.filter((c) => c.assigned).map((c) => c.nickname)).toEqual(['Chatty Candy Cane'])
   })
 
-  it('quản trò: chỉ lá thiệp của chính mình, bảng quản trò không có ai tặng ai', () => {
+  it('quản trò: chỉ thiệp chính mình tặng, bảng quản trò không có ai tặng ai', () => {
     const v = adminView(game('drawn'), makePlayers('drawn'), 'sub-0')
     expect(JSON.stringify(v)).not.toMatch(/recipient|giver/)
   })
@@ -277,7 +277,7 @@ describe('Dòng 6: ai tặng mình', () => {
       expect(p).not.toContain('id-1')
       expect(p).not.toContain('sub-1')
     }
-    // Lá thiệp chỉ nói An tặng ai, không nói ai tặng An
+    // Thiệp bạn tặng chỉ nói An tặng ai, không nói ai tặng An
     const ps = makePlayers(phase)
     const a = assignmentView(game(phase), ps[0], ps)
     if (a) expect(a.nickname).not.toBe('Sunburnt Snowman')

@@ -35,14 +35,14 @@ App là một dự án Next.js chạy trên Vercel, và mọi quy tắc bí mậ
 
 ## Mô hình dữ liệu
 
-Hai bảng là đủ: một dòng cho cuộc chơi và một dòng cho mỗi người chơi. Thiệp và lá thiệp là các cột của người chơi.
+Hai bảng là đủ: một dòng cho cuộc chơi và một dòng cho mỗi người chơi. Thiệp và thiệp bạn tặng là các cột của người chơi.
 
 ### Bảng game, đúng một dòng
 
 | Cột | Kiểu | Ý nghĩa |
 | --- | --- | --- |
 | name | text | Tên cuộc chơi |
-| budget | text | Mặc định "350.000 đến 500.000 đ"; hiện trên cây, form viết thiệp và lá thiệp |
+| budget | text | Mặc định "350.000 đến 500.000 đ"; hiện trên cây, form viết thiệp và thiệp bạn tặng |
 | phase | join, drawn hoặc revealed | Ba trạng thái trong design doc |
 | reveal\_order | mảng id người chơi | Thứ tự lật thiệp, xáo riêng khi rút thiệp |
 
@@ -71,7 +71,7 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | Số thiệp đã treo (không kèm tổng số người) | Có | Có | Có | Có |
 | Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Không | Có | Có | Có |
 | Bản ghi của chính mình: tên, nickname, thiệp | Có | Có | Có | Có |
-| Lá thiệp của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
+| Thiệp bạn tặng của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
 | Ai tặng mình | Không | Không | Không | Không |
 | Bảng quản trò: real\_name kèm gift\_ready, và riêng danh sách thiệp theo slot | Không | Không | Không | Có, không nối tên với nickname |
 | Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Mở màn công bố; mốc mở hiện cho mọi người |
@@ -87,7 +87,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Bất kỳ ai có link | Đăng nhập bằng Google | Mọi lúc | Đặt cookie phiên; nếu google\_sub đã là người chơi thì vào đúng người đó |
 | Người đã đăng nhập | Tham gia bằng tên | phase join; google\_sub chưa tham gia | Tạo người chơi; gán nickname và slot |
 | Người chơi | Lưu thiệp | phase join; đủ 3 dòng wishes | Lần đầu thì ghi card\_hung\_at; thiệp hiện ngay trên cây |
-| Người chơi | Xem lá thiệp | phase drawn hoặc revealed | Trả nickname và thiệp của người nhận |
+| Người chơi | Xem thiệp bạn tặng | phase drawn hoặc revealed | Trả nickname và thiệp của người nhận |
 | Người chơi | Báo đã chuẩn bị quà | phase drawn hoặc revealed | gift\_ready = true |
 | Quản trò | Mở trang quản trò | Email Google đã xác minh trùng ADMIN\_EMAIL | Đánh dấu phiên là quản trò; email chỉ dùng để so sánh, không lưu |
 | Quản trò | Sửa thiết lập | Mọi lúc trước khi công bố | Cập nhật game |
@@ -124,7 +124,7 @@ App có sáu đường dẫn; mỗi đường dẫn ứng với một hoặc và
 | / | Cây thông; chạm một thiệp mở tấm đọc thiệp | [01 Cây thông](design/Main.dc.html), [05 Đọc thiệp](design/DocThiep.dc.html), [07 Màn hình lớn](design/Desktop.dc.html) |
 | /tham-gia | Đăng nhập Google, nhập tên, nhận nickname | [02 Tham gia](design/ThamGia.dc.html), [03 Nhận nickname](design/Nickname.dc.html) |
 | /thiep | Thiệp của tôi | [04 Thiệp của tôi](design/VietThiep.dc.html) |
-| /la-tham | Lá thiệp của tôi | [06 Lá thiệp của tôi](design/LaTham.dc.html) |
+| /la-tham | Thiệp bạn tặng | [06 Thiệp bạn tặng](design/LaTham.dc.html) |
 | /quan-tro | Đăng nhập quản trò và bảng quản trò | [08 Bảng quản trò](design/QuanTro.dc.html) |
 | /quan-tro/cong-bo | Màn công bố | [09 Màn công bố](design/CongBo.dc.html) |
 
@@ -190,11 +190,11 @@ App đạt khi mọi mục dưới đây đều kiểm tra được trên bản 
 - [ ] Thiệp hiện trên cây ngay sau khi treo, ở vị trí ngẫu nhiên; sửa được trước khi rút thiệp và bị khoá sau đó.
 - [ ] Trước khi rút thiệp, người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia.
 - [ ] Không phản hồi nào của máy chủ gửi cho người chơi chứa tên thật kèm nickname trước khi công bố, hay chứa ai tặng ai ở bất kỳ giai đoạn nào.
-- [ ] Nút Rút thiệp bị khoá khi còn người đã tham gia chưa treo thiệp hoặc dưới 3 người, và nói rõ còn thiếu bao nhiêu thiệp. Thiệp chỉ lưu được khi đủ 3 món quà; ngân sách 350.000 đến 500.000 đ hiện trên form viết thiệp và lá thiệp.
+- [ ] Nút Rút thiệp bị khoá khi còn người đã tham gia chưa treo thiệp hoặc dưới 3 người, và nói rõ còn thiếu bao nhiêu thiệp. Thiệp chỉ lưu được khi đủ 3 món quà; ngân sách 350.000 đến 500.000 đ hiện trên form viết thiệp và thiệp bạn tặng.
 - [ ] Sau khi rút thiệp, mỗi người thấy đúng một thiệp không phải của mình, mỗi thiệp có đúng một người tặng, và không có cặp tặng qua lại.
 - [ ] Bảng quản trò chỉ mở được bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL); tài khoản khác bị từ chối, và hiện đủ tên thật, nickname, thiệp, người nhận, tình trạng quà.
-- [ ] Gỡ một người chơi sau khi rút thiệp thì vòng tặng nối lại đúng và chỉ một lá thiệp thay đổi.
-- [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi lá thiệp.
+- [ ] Gỡ một người chơi sau khi rút thiệp thì vòng tặng nối lại đúng và chỉ một thiệp bạn tặng thay đổi.
+- [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi thiệp bạn tặng.
 - [ ] Màn công bố lật thiệp theo thứ tự ngẫu nhiên, khác thứ tự vòng tặng, và không hiện ai tặng ai.
 - [ ] Sau khi bấm Công bố cho cả team, thiệp trên cây của mọi người hiện thêm tên thật; người chơi vẫn không thấy ai tặng mình.
 - [ ] Giao diện dùng đúng token và phông, chữ tiếng Việt đủ dấu, vùng chạm tối thiểu 44px, dùng được ở chiều rộng 360px.

@@ -156,7 +156,7 @@ function Cta({ view }: { view: TreeView }) {
     ) : (
       <div className="cta">
         <a className="btn" href="/tham-gia">Đăng nhập Google</a>
-        <div className="hint">Người đã tham gia đăng nhập để xem lá thiệp của mình.</div>
+        <div className="hint">Người đã tham gia đăng nhập để xem thiệp mình tặng.</div>
       </div>
     )
   }
@@ -169,7 +169,7 @@ function Cta({ view }: { view: TreeView }) {
     ) : (
       <div className="info">
         <strong>Cuộc chơi đã rút thiệp</strong>
-        <span className="muted-d">Tài khoản này chưa tham gia nên không có lá thiệp. Nếu bạn đã tham gia bằng tài khoản Google khác, hãy đổi tài khoản.</span>
+        <span className="muted-d">Tài khoản này chưa tham gia nên không có thiệp để tặng. Nếu bạn đã tham gia bằng tài khoản Google khác, hãy đổi tài khoản.</span>
         <form action="/auth/dang-xuat?sau=/tham-gia" method="post">
           <button className="linkbtn" style={{ color: 'var(--star)' }}>Đổi tài khoản</button>
         </form>
@@ -191,7 +191,7 @@ function Cta({ view }: { view: TreeView }) {
   return (
     <div className="cta">
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
-        {game.phase === 'drawn' ? 'Mở lá thiệp' : 'Lá thiệp của tôi'}
+        Xem thiệp bạn tặng
       </a>
       <div className="hint">
         <span>
