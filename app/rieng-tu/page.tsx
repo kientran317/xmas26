@@ -1,4 +1,4 @@
-export const metadata = { title: 'Quyền riêng tư · 🎅🏿 Secret Santa' }
+export const metadata = { title: 'Quyền riêng tư · Secret Santa' }
 
 // Trang chính sách quyền riêng tư: Google yêu cầu có link này để mở đăng nhập cho mọi tài khoản.
 export default function Page() {

@@ -4,7 +4,7 @@ import { AdminBoard } from '@/components/AdminBoard'
 import { DevLogin } from '@/components/DevLogin'
 import { Google } from '@/components/icons'
 
-export const metadata = { title: 'Bảng quản trò · 🎅🏿 Secret Santa' }
+export const metadata = { title: 'Bảng quản trò · Secret Santa' }
 
 const ERRORS: Record<string, string> = {
   'khong-phai-quan-tro': 'Tài khoản Google này không phải tài khoản quản trò, hoặc email chưa được Google xác minh.',

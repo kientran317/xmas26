@@ -3,7 +3,7 @@ import { getAdminData } from '@/lib/data'
 import { RevealScreen } from '@/components/RevealScreen'
 import { StartReveal } from '@/components/StartReveal'
 
-export const metadata = { title: 'Màn công bố · 🎅🏿 Secret Santa' }
+export const metadata = { title: 'Màn công bố · Secret Santa' }
 
 export default async function Page() {
   const data = await getAdminData()

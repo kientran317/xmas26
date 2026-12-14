@@ -3,7 +3,7 @@ import { getMe } from '@/lib/data'
 import { Back } from '@/components/icons'
 import { CardForm } from '@/components/CardForm'
 
-export const metadata = { title: 'Thiệp của tôi · 🎅🏿 Secret Santa' }
+export const metadata = { title: 'Thiệp của tôi · Secret Santa' }
 
 export default async function Page() {
   const { me, game } = await getMe()

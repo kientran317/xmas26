@@ -4,7 +4,7 @@ import { Back } from '@/components/icons'
 import { GiftReady } from '@/components/GiftReady'
 import { PHASE_LABEL } from '@/components/Schedule'
 
-export const metadata = { title: 'Lá thăm của tôi · 🎅🏿 Secret Santa' }
+export const metadata = { title: 'Lá thăm của tôi · Secret Santa' }
 
 export default async function Page() {
   const { me, game, assignment } = await getMe()
