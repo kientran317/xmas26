@@ -42,6 +42,9 @@ export default async function Page() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="label">3 món quà mong muốn</div>
           {assignment.wishes.map((w, i) => <div className="wish" key={i}>{w}</div>)}
+          <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
+            Bạn chỉ cần chọn 1 trong 3 món. Ngân sách còn dư thì mua thêm món khác cũng được, tuỳ bạn.
+          </div>
         </div>
         {assignment.note && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

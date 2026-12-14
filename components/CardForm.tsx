@@ -32,7 +32,7 @@ export function CardForm({
       <div className="paper pin card-form">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <h2>3 món quà mình mong được nhận</h2>
-          <div className="muted">Ghi đủ 3 món. Chưa chắc thì ghi chung một chủ đề bạn thích cũng được.</div>
+          <div className="muted">Ghi đủ 3 món. Người tặng sẽ chọn 1 món, hoặc nhiều hơn nếu ngân sách cho phép, nên món nào cũng nên là món bạn thật sự thích. Chưa chắc thì ghi chung một chủ đề cũng được.</div>
           {[0, 1, 2].map((i) => (
             <div className="line-row" key={i}>
               <span className="num" aria-hidden>{i + 1}</span>

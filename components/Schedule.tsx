@@ -2,7 +2,7 @@ import type { Phase } from '@/lib/views'
 
 const STEPS = (budget: string) => [
   { t: '1. Tham gia, viết thiệp', d: 'Nhận nickname, ghi 3 món quà mong muốn' },
-  { t: '2. Rút thăm, mua quà', d: `Nhận 1 thiệp bí mật, mua quà ${budget}` },
+  { t: '2. Rút thăm, mua quà', d: `Nhận 1 thiệp bí mật, mua 1 trong 3 món (hoặc hơn), quà ${budget}` },
   { t: '3. Chia quà, công bố', d: 'Mang quà tới, quản trò lật từng thiệp xem ai là ai' },
 ]
 

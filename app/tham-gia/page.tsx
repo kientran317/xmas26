@@ -85,7 +85,7 @@ function NicknameScreen({ nickname, budget, hung, phase }: { nickname: string; b
           <div className="info" style={{ width: '100%' }}>
             <strong>{hung ? 'Thiệp của bạn đã treo trên cây' : 'Bước tiếp theo: viết thiệp'}</strong>
             <span className="muted-d">
-              Ghi 3 món quà bạn mong muốn được nhận, quà khoảng {budget}. Lần sau chỉ cần đăng nhập Google là vào lại đúng thiệp.
+              Ghi 3 món quà bạn mong muốn được nhận, quà khoảng {budget}. Người tặng sẽ chọn 1 món, hoặc hơn nếu ngân sách cho phép. Lần sau chỉ cần đăng nhập Google là vào lại đúng thiệp.
             </span>
           </div>
           <a className="btn" href="/thiep" style={{ marginTop: 'auto', width: '100%' }}>
