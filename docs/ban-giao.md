@@ -76,7 +76,7 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | Bảng quản trò: real\_name kèm gift\_ready, và riêng danh sách thiệp theo slot | Không | Không | Không | Có, không nối tên với nickname |
 | Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Mở màn công bố; mốc mở hiện cho mọi người |
 
-Danh sách tên và danh sách thiệp trả cho người chơi và cho quản trò không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Gỡ thiệp dùng slot, gỡ người chơi dùng id. Thiệp trả về cũng không kèm giờ treo.
+Danh sách tên và danh sách thiệp trả cho người chơi và cho quản trò không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Danh sách tên của quản trò không có id và không có thao tác; gỡ người chơi làm từ danh sách nickname, theo slot. Thiệp trả về cũng không kèm giờ treo.
 
 ## Hành động
 
@@ -91,8 +91,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Người chơi | Báo đã chuẩn bị quà | phase drawn hoặc revealed | gift\_ready = true |
 | Quản trò | Mở trang quản trò | Email Google đã xác minh trùng ADMIN\_EMAIL | Đánh dấu phiên là quản trò; email chỉ dùng để so sánh, không lưu |
 | Quản trò | Sửa thiết lập | Mọi lúc trước khi công bố | Cập nhật game |
-| Quản trò | Gỡ người chơi | Trước khi công bố | Phase join: xoá người chơi và thiệp. Phase drawn: người tặng của họ nhận người nhận của họ, rồi xoá |
-| Quản trò | Gỡ thiệp | phase join | Xoá wishes, note, card\_hung\_at; người chơi thấy lời nhắn viết lại |
+| Quản trò | Gỡ người chơi (theo slot, từ danh sách nickname) | Trước khi công bố | Phase join: xoá người chơi và thiệp; họ tham gia lại được bằng link và nhận nickname mới. Phase drawn: người tặng của họ nhận người nhận của họ, rồi xoá |
 | Quản trò | Rút thăm | phase join; mọi người chơi đã treo thiệp; tối thiểu 3 người | Trong một transaction: gán recipient\_id, tạo reveal\_order, phase = drawn |
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
 | Quản trò | Công bố cho cả team | phase drawn | phase = revealed |
@@ -134,7 +133,7 @@ Bốn chỗ chưa có artboard riêng:
 - Form đăng nhập quản trò: dùng ô nhập và nút chính trong [10 Nền tảng thị giác](design/NenTang.dc.html).
 - Cây thông sau công bố: mỗi thiệp hiện thêm tên thật dưới nickname.
 - Bảng quản trò ở phase join: thẻ giai đoạn 2 hiện nút Rút thăm, bị khoá kèm lý do khi chưa đủ thiệp, như nút mẫu trong artboard 10.
-- Tấm xem thiệp của quản trò: mở từ “Xem thiệp” trong danh sách thiệp của bảng quản trò, giống tấm đọc thiệp ở artboard 05 và có thêm nút Gỡ thiệp.
+- Danh sách nickname của bảng quản trò hiện đủ nội dung thiệp ngay trong bảng (3 món quà, lưu ý), kể cả người chưa treo thiệp (ghi Chưa treo thiệp), mỗi dòng có nút Gỡ. Danh sách tên chỉ có tên, sau khi rút thăm kèm tình trạng chuẩn bị quà, không có thao tác.
 
 ## Design tokens
 

@@ -338,7 +338,14 @@ p { margin: 0; }
 
 /* ---------- Trang quản trò ---------- */
 .admin-lists { display: grid; gap: 28px; align-items: start; }
-@media (min-width: 1024px) { .admin-lists { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .admin-lists { grid-template-columns: minmax(240px, 1fr) 2.6fr; } }
+.people-list {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font-size: 14px; overflow: clip;
+}
+.people-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.people-list li:last-child { border-bottom: 0; }
+.people-list .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .admin { min-height: 100dvh; display: flex; flex-direction: column; background: var(--paper-2); color: var(--ink); }
 .admin a { color: var(--ink); }
 .admin a:hover { color: var(--berry); }
@@ -380,6 +387,11 @@ p { margin: 0; }
 .tbl thead th { padding: 12px 14px; background: var(--paper-2); font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .tbl tbody tr:last-child th, .tbl tbody tr:last-child td { border-bottom: 0; }
 .tbl .nick { font: 700 16px/1.2 var(--font-display); }
+.tbl-cards { min-width: 640px; }
+.tbl-cards th, .tbl-cards td { vertical-align: top; padding-top: 12px; padding-bottom: 12px; }
+.tbl-cards th[scope=row] { display: table-cell; }
+.tbl-cards th[scope=row] .badge-admin { display: inline-block; margin-top: 6px; }
+.wish-cell { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 .badge-admin { padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow); }
 .toast.ok { background: var(--mint-100); color: var(--pine-900); }

@@ -90,7 +90,6 @@ export interface AssignmentView {
  * là hai danh sách riêng, không chung id, không chung thứ tự, không kèm trạng thái treo thiệp theo tên.
  */
 export interface AdminPerson {
-  id: string
   realName: string
   /** Chỉ có sau khi rút thăm. */
   giftReady: boolean
@@ -100,6 +99,9 @@ export interface AdminPerson {
 export interface AdminCard {
   slot: number
   nickname: string
+  /** Đã treo thiệp chưa; chưa treo thì wishes rỗng. */
+  hung: boolean
+  decoy: boolean
   wishes: string[]
   note: string
 }
@@ -217,19 +219,21 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
     .slice()
     .sort((a, b) => vnCollator.compare(a.real_name, b.real_name))
     .map((p): AdminPerson => ({
-      id: p.id,
       realName: p.real_name,
       giftReady: afterDraw && p.gift_ready,
       isAdmin: adminSub !== null && p.google_sub === adminSub,
     }))
+  // Mọi nickname (kể cả người chưa treo thiệp) để quản trò gỡ được; thiệp đã treo xếp trước.
   const cards = players
-    .filter(isHung)
-    .sort((a, b) => a.slot - b.slot)
+    .slice()
+    .sort((a, b) => Number(isHung(b)) - Number(isHung(a)) || a.slot - b.slot)
     .map((p): AdminCard => ({
       slot: p.slot,
       nickname: p.nickname,
-      wishes: [...(p.wishes ?? [])],
-      note: p.note ?? '',
+      hung: isHung(p),
+      decoy: isDecoy(p),
+      wishes: isHung(p) ? [...(p.wishes ?? [])] : [],
+      note: isHung(p) ? (p.note ?? '') : '',
     }))
   return {
     game: pubGame(game),

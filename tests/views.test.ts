@@ -110,8 +110,9 @@ describe('Dòng 1: cây (nickname, wishes, note, slot của thiệp đã treo)',
     const v = adminView(game('drawn'), makePlayers('drawn'), 'sub-0')
     expect(v.cards.map((c) => c.slot)).toEqual([0, 1, 3, 5])
     for (const c of v.cards) {
-      expect(Object.keys(c).sort()).toEqual(['nickname', 'note', 'slot', 'wishes'])
+      expect(Object.keys(c).sort()).toEqual(['decoy', 'hung', 'nickname', 'note', 'slot', 'wishes'])
       expect(c.wishes).toHaveLength(3)
+      expect(JSON.stringify(c)).not.toMatch(/An|Bình|Chi|Dũng/)
     }
   })
 
@@ -200,14 +201,26 @@ describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nick
   it('quản trò: có, chỉ tên, không kèm nickname hay trạng thái treo thiệp', () => {
     const v = adminView(game('join'), makePlayers('join'), null)
     expect(v.people.map((p) => p.realName)).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
-    for (const p of v.people) expect(Object.keys(p).sort()).toEqual(['giftReady', 'id', 'isAdmin', 'realName'])
+    for (const p of v.people) expect(Object.keys(p).sort()).toEqual(['giftReady', 'isAdmin', 'realName'])
   })
 
   it('quản trò: danh sách tên và danh sách thiệp không chung id, không chung thứ tự', () => {
     const v = adminView(game('drawn'), makePlayers('drawn'), null)
     expect(v.people.map((p) => p.realName)).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
     expect(v.cards.map((c) => c.nickname)).toEqual([NICKS[1], NICKS[3], NICKS[0], NICKS[2]])
-    expect(JSON.stringify(v.cards)).not.toContain('id-')
+    expect(JSON.stringify(v)).not.toContain('id-')
+  })
+
+  it('quản trò: danh sách nickname có cả người chưa treo thiệp (để gỡ được), thiệp đã treo xếp trước', () => {
+    const ps = makePlayers('join')
+    ps[1].card_hung_at = null
+    ps[1].wishes = null
+    const v = adminView(game('join'), ps, null)
+    expect(v.cards).toHaveLength(4)
+    const last = v.cards[v.cards.length - 1]
+    expect(last).toMatchObject({ nickname: ps[1].nickname, hung: false, wishes: [], note: '' })
+    expect(v.cards.slice(0, 3).every((c) => c.hung && c.wishes.length === 3)).toBe(true)
+    for (const c of v.cards) expect(Object.keys(c).sort()).toEqual(['decoy', 'hung', 'nickname', 'note', 'slot', 'wishes'])
   })
 })
 

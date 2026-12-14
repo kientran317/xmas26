@@ -13,6 +13,7 @@ import {
   redraw,
   removeCard,
   removePlayer,
+  removePlayerAtSlot,
   reveal,
   startReveal,
   addDecoys,
@@ -210,6 +211,30 @@ describe('Gỡ người chơi', () => {
     const s = await loadState(db)
     expect(s.game.reveal_order).not.toContain(target.id)
     expect(s.game.reveal_order).toHaveLength(5)
+  })
+
+  it('theo vị trí thiệp (slot): gỡ được cả người chưa treo thiệp và thiệp mẫu', async () => {
+    await joinAndHang(3)
+    await joinGame(db, 'sub-chua-treo', 'Chưa Treo')
+    const p = (await findPlayer(db, 'sub-chua-treo'))!
+    await removePlayerAtSlot(db, p.slot)
+    expect(await findPlayer(db, 'sub-chua-treo')).toBeNull()
+    await addDecoys(db, 1)
+    const decoy = (await loadState(db)).players.find((x) => x.google_sub.startsWith('mau:'))!
+    await removePlayerAtSlot(db, decoy.slot)
+    const s = await loadState(db)
+    expect(s.players).toHaveLength(3)
+    await expect(removePlayerAtSlot(db, 99999)).rejects.toThrow(/Không tìm thấy/)
+  })
+
+  it('sau khi rút thăm, theo slot: vòng vẫn liền', async () => {
+    await joinAndHang(5)
+    await draw(db, seededRng(4))
+    const target = (await findPlayer(db, 'sub-3'))!
+    await removePlayerAtSlot(db, target.slot)
+    const after = await ring()
+    expect(after.size).toBe(4)
+    expect(isSingleRing(after)).toBe(true)
   })
 
   it('sau khi rút thăm: không gỡ được nếu còn dưới 3 người', async () => {

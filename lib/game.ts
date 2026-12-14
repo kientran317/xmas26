@@ -292,12 +292,22 @@ export async function reveal(db: Db) {
 }
 
 export async function removePlayer(db: Db, playerId: string) {
+  await removeWhere(db, (p) => p.id === playerId)
+}
+
+/** Gỡ người chơi theo vị trí thiệp (slot): quản trò chỉ thấy nickname, không thấy tên thật. */
+export async function removePlayerAtSlot(db: Db, slot: number) {
+  await removeWhere(db, (p) => p.slot === slot)
+}
+
+async function removeWhere(db: Db, match: (p: PlayerRow) => boolean) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'join', 'drawn')
     const players = await loadPlayers(q)
-    const target = players.find((p) => p.id === playerId)
+    const target = players.find(match)
     if (!target) throw new GameError('Không tìm thấy người chơi này.')
+    const playerId = target.id
     if (game.phase === 'drawn') {
       if (players.length - 1 < MIN_PLAYERS)
         throw new GameError(

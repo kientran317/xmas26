@@ -7,21 +7,18 @@ import {
   addDecoysAction,
   drawAction,
   redrawAction,
-  removeCardAction,
   removeDecoysAction,
-  removePlayerAction,
+  removePlayerAtSlotAction,
   revealAction,
   settingsAction,
   type ActionState,
 } from '@/app/actions'
-import { CardSheet } from './CardSheet'
 import { Check } from './icons'
 
 export function AdminBoard({ board, blocker }: { board: AdminView; blocker: string | null }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [toast, setToast] = useState<ActionState>()
-  const [open, setOpen] = useState<AdminCard | null>(null)
   const { game, people, cards } = board
   const phase = game.phase
 
@@ -158,68 +155,36 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
         <Settings name={game.name} budget={game.budget} disabled={phase === 'revealed'} />
 
         <div className="admin-lists">
-          <section aria-label="Người chơi" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <section aria-label="Người đã tham gia" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
               <h2 className="sec">{board.joined} người đã tham gia</h2>
               {phase !== 'join' && <div className="muted">{board.ready}/{board.joined} người đã chuẩn bị quà.</div>}
             </div>
             <div className="muted">
-              Danh sách này không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi công bố.
+              Xếp theo tên, không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi công bố.
             </div>
             {people.length === 0 ? (
               <div className="pcard"><div className="txt">Chưa ai tham gia. Dán link app vào group chat để mọi người vào.</div></div>
             ) : (
-              <div className="tbl-wrap">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th scope="col">Tên thật</th>
-                      {phase !== 'join' && <th scope="col" style={{ width: '30%' }}>Quà</th>}
-                      <th scope="col" style={{ width: '20%' }}>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {people.map((p) => (
-                      <tr key={p.id}>
-                        <th scope="row">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-                            {p.realName}
-                            {p.isAdmin && <span className="badge-admin">Quản trò</span>}
-                          </div>
-                        </th>
-                        {phase !== 'join' && (
-                          <td>
-                            {p.giftReady ? <span className="pill-ok">Đã chuẩn bị</span> : <span className="pill-no">Chưa xong</span>}
-                          </td>
-                        )}
-                        <td>
-                          <button
-                            className="btn-small"
-                            disabled={pending || phase === 'revealed'}
-                            onClick={() =>
-                              act(
-                                phase === 'join'
-                                  ? `Gỡ ${p.realName} cùng thiệp của họ khỏi cuộc chơi?`
-                                  : `Gỡ ${p.realName}? Người đang tặng cho ${p.realName} sẽ chuyển sang tặng thiệp mà ${p.realName} đang giữ.`,
-                                () => removePlayerAction(p.id),
-                              )
-                            }
-                          >
-                            Gỡ
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="people-list">
+                {people.map((p, i) => (
+                  <li key={i}>
+                    <span className="nm">
+                      {p.realName}
+                      {p.isAdmin && <span className="badge-admin">Quản trò</span>}
+                    </span>
+                    {phase !== 'join' &&
+                      (p.giftReady ? <span className="pill-ok">Đã chuẩn bị quà</span> : <span className="pill-no">Chưa chuẩn bị quà</span>)}
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 
-          <section aria-label="Thiệp trên cây" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <section aria-label="Nickname và thiệp" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 className="sec">{board.hung} thiệp trên cây</h2>
             <div className="muted">
-              {missing > 0 ? `Còn ${missing} người chưa treo thiệp. ` : ''}Thiệp chỉ có nickname, như mọi người thấy trên cây.
+              {missing > 0 ? `Còn ${missing} người chưa treo thiệp. ` : ''}Chỉ có nickname, như mọi người thấy trên cây. Gỡ khi thiệp phản cảm, tự làm lộ người viết, hoặc người đó không chơi nữa.
             </div>
             {phase === 'join' && (
               <div className="pcard" style={{ gap: 10 }}>
@@ -248,20 +213,41 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             )}
             {cards.length > 0 && (
               <div className="tbl-wrap">
-                <table className="tbl">
+                <table className="tbl tbl-cards">
                   <thead>
                     <tr>
                       <th scope="col">Nickname</th>
-                      <th scope="col" style={{ width: '30%' }}>Thiệp</th>
+                      <th scope="col">3 món quà mong muốn</th>
+                      <th scope="col">Lưu ý cho người tặng</th>
+                      <th scope="col">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
                     {cards.map((c) => (
                       <tr key={c.slot}>
-                        <th scope="row"><div className="nick">{c.nickname}</div></th>
+                        <th scope="row">
+                          <div className="nick">{c.nickname}</div>
+                          {c.decoy && <span className="badge-admin">Thiệp mẫu</span>}
+                        </th>
+                        {c.hung ? (
+                          <>
+                            <td>
+                              <ol className="wish-cell">
+                                {c.wishes.map((w, i) => <li key={i}>{w}</li>)}
+                              </ol>
+                            </td>
+                            <td>{c.note || <span className="muted">Không có</span>}</td>
+                          </>
+                        ) : (
+                          <td colSpan={2}><span className="pill-no">Chưa treo thiệp</span></td>
+                        )}
                         <td>
-                          <button className="linkbtn" style={{ fontSize: 14, fontWeight: 400 }} onClick={() => setOpen(c)}>
-                            Xem thiệp
+                          <button
+                            className="btn-small"
+                            disabled={pending || phase === 'revealed'}
+                            onClick={() => act(removeConfirm(c, phase), () => removePlayerAtSlotAction(c.slot))}
+                          >
+                            Gỡ
                           </button>
                         </td>
                       </tr>
@@ -274,43 +260,18 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
         </div>
       </main>
 
-      {open && (
-        <CardSheet
-          title={open.nickname}
-          wishes={open.wishes}
-          note={open.note}
-          onClose={() => setOpen(null)}
-          actions={
-            phase === 'join' ? (
-              <button
-                className="btn-paper"
-                disabled={pending}
-                onClick={() => {
-                  const slot = open.slot
-                  setOpen(null)
-                  act(
-                    `Gỡ thiệp của ${open.nickname}? Người viết sẽ thấy lời nhắn viết lại.`,
-                    () => removeCardAction(slot),
-                  )
-                }}
-              >
-                Gỡ thiệp
-              </button>
-            ) : null
-          }
-          footer={
-            phase === 'join'
-              ? 'Gỡ thiệp khi thiệp phản cảm hoặc tự làm lộ người viết.'
-              : 'Thiệp đã khoá sau khi rút thăm.'
-          }
-        />
-      )}
-
       {toast && (toast.error || toast.ok) && (
         <div className={`toast ${toast.error ? 'bad' : 'ok'}`} role="status">{toast.error ?? toast.ok}</div>
       )}
     </div>
   )
+}
+
+function removeConfirm(c: AdminCard, phase: AdminView['game']['phase']) {
+  if (c.decoy) return `Gỡ thiệp mẫu ${c.nickname}?`
+  if (phase === 'join')
+    return `Gỡ người giữ nickname ${c.nickname} cùng thiệp của họ khỏi cuộc chơi? Nếu muốn, họ vẫn tham gia lại được bằng link và sẽ nhận nickname mới.`
+  return `Gỡ người giữ nickname ${c.nickname}? Người đang tặng cho ${c.nickname} sẽ chuyển sang tặng thiệp mà người này đang giữ. Không hoàn tác được.`
 }
 
 function Settings({ name, budget, disabled }: { name: string; budget: string; disabled: boolean }) {
