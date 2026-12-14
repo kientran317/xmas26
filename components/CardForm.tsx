@@ -32,7 +32,6 @@ export function CardForm({
       <div className="paper pin card-form">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <h2>3 món quà mình mong được nhận</h2>
-          <div className="muted">Ghi đủ 3 món. Người tặng sẽ chọn 1 món, hoặc nhiều hơn nếu ngân sách cho phép, nên món nào cũng nên là món bạn thật sự thích. Chưa chắc thì ghi chung một chủ đề cũng được.</div>
           {[0, 1, 2].map((i) => (
             <div className="line-row" key={i}>
               <span className="num" aria-hidden>{i + 1}</span>
@@ -63,15 +62,18 @@ export function CardForm({
         </div>
         <div className="warn">
           <Alert />
-          <span>Đừng ghi chi tiết dễ lộ bạn là ai, cho mọi người bất ngờ nhé.</span>
+          {locked ? (
+            <span>Quản trò đã rút thăm nên thiệp đã khoá, không sửa được nữa.</span>
+          ) : (
+            <ul className="warn-list">
+              <li>Người tặng mua 1 trong 3 món (hoặc hơn), nên ghi món bạn thật sự thích.</li>
+              <li>Cả team đọc được thiệp, đừng ghi gì dễ lộ bạn là ai.</li>
+              <li>Sửa được tới khi quản trò rút thăm.</li>
+            </ul>
+          )}
         </div>
       </div>
       {state?.error && <div className="err" role="alert">{state.error}</div>}
-      <p className="muted-d">
-        {locked
-          ? 'Quản trò đã rút thăm nên thiệp đã khoá, không sửa được nữa.'
-          : 'Thiệp hiện ngay trên cây dưới nickname của bạn, cả team đọc được. Bạn sửa được tới khi quản trò rút thăm.'}
-      </p>
       {locked ? (
         <a className="btn" href="/la-tham" style={{ marginTop: 'auto' }}>Mở lá thăm</a>
       ) : (

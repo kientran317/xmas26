@@ -131,6 +131,7 @@ p { margin: 0; }
   display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: var(--berry-100);
   font-size: 13px; line-height: 1.45; color: var(--berry-ink);
 }
+.warn-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 .ok-box {
   display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 12px;
   background: var(--mint-100); color: var(--pine-900); font-size: 14px; font-weight: 600;
