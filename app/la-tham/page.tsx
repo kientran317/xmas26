@@ -63,7 +63,7 @@ export default async function Page() {
           <div className="sign" aria-hidden>Ký tên (tuỳ bạn)</div>
         </div>
         <ul className="warn-list">
-          <li>Ghi nhãn quà đúng như mẫu bên cạnh.</li>
+          <li>Ghi nhãn quà như mẫu bên cạnh.</li>
           <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
           <li>Bạn có thể ký tên mình hoặc không, nhưng lưu ý bạn tặng ai là bí mật, đừng để lộ nhé.</li>
         </ul>
