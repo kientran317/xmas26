@@ -31,9 +31,8 @@ export function Schedule({ phase, budget }: { phase: Phase; budget: string }) {
         const st = i < cur ? 'Đã xong' : i === cur ? 'Đang diễn ra' : i === cur + 1 ? 'Tiếp theo' : 'Cuối cùng'
         return (
           <li key={i} className={cls} aria-current={i === cur ? 'step' : undefined}>
-            <span className="ic" aria-hidden>{s.icon}</span>
             <span className="st">{st}</span>
-            <span className="tt">{i + 1}. {s.t}</span>
+            <span className="tt"><span aria-hidden>{s.icon} </span>{s.t}</span>
             {s.when && <span className="when">{s.when}</span>}
             <span className="ds">{s.d}</span>
           </li>
