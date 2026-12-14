@@ -55,14 +55,18 @@ export default async function Page() {
         </ul>
       </section>
       <div className="info info-tips">
-        <Alert color="#F2B84B" />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-          <ul className="warn-list">
-            <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
-            <li>Ghi nhãn quà đúng như mẫu bên dưới. Bạn có thể ký tên mình hoặc không, nhưng lưu ý bạn tặng ai là bí mật, đừng để lộ nhé.</li>
-          </ul>
-          <div className="gift-label" style={{ alignSelf: 'flex-start' }}>Gửi:<br />{assignment.nickname}</div>
+        <div className="gift-tag">
+          <div>Gửi:<br />{assignment.nickname}</div>
+          <span className="ln" aria-hidden />
+          <span className="ln" aria-hidden />
+          <span className="ln" aria-hidden />
+          <div className="sign" aria-hidden>Ký tên (tuỳ bạn)</div>
         </div>
+        <ul className="warn-list">
+          <li>Ghi nhãn quà đúng như mẫu bên cạnh.</li>
+          <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
+          <li>Bạn có thể ký tên mình hoặc không, nhưng lưu ý bạn tặng ai là bí mật, đừng để lộ nhé.</li>
+        </ul>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="warn" role="note">

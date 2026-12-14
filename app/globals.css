@@ -334,8 +334,15 @@ p { margin: 0; }
 }
 .gift-notes { margin: 0; padding: 10px 0 0 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .gift-notes strong { color: var(--ink); }
-.info-tips { flex-direction: row; gap: 10px; font-size: 13px; line-height: 1.45; color: var(--sage-100); }
-.info-tips svg { flex: none; margin-top: 1px; }
+.info-tips { flex-direction: row; align-items: flex-start; gap: 16px; font-size: 13px; line-height: 1.45; color: var(--sage-100); }
+.info-tips .warn-list { flex: 1 1 auto; min-width: 0; }
+.gift-tag {
+  flex: 0 0 132px; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px; margin: 4px 0 6px 2px;
+  border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .25);
+  font: 600 15px/1.3 var(--font-hand); transform: rotate(-3deg); overflow-wrap: anywhere;
+}
+.gift-tag .ln { display: block; height: 16px; border-bottom: 1px dashed #C9C2AC; }
+.gift-tag .sign { margin-top: 6px; font: 400 11px/1.2 var(--font-ui); color: var(--ink-2); text-align: right; }
 
 /* ---------- Trang quản trò ---------- */
 .admin-lists { display: grid; gap: 28px; align-items: start; }
