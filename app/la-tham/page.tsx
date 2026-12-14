@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/lib/data'
-import { Back } from '@/components/icons'
+import { Alert, Back } from '@/components/icons'
 import { GiftReady } from '@/components/GiftReady'
 import { PHASE_LABEL } from '@/components/Schedule'
 
@@ -42,9 +42,10 @@ export default async function Page() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="label">3 món quà mong muốn</div>
           {assignment.wishes.map((w, i) => <div className="wish" key={i}>{w}</div>)}
-          <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
-            Bạn chỉ cần chọn 1 trong 3 món. Ngân sách còn dư thì mua thêm món khác cũng được, tuỳ bạn.
-          </div>
+          <ul className="gift-notes">
+            <li>Bạn chọn mua 1, 2 hay cả 3 món tuỳ theo bạn cân đối trong ngân sách nhé!</li>
+            <li>Ngân sách: <strong>{game.budget}</strong></li>
+          </ul>
         </div>
         {assignment.note && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -52,19 +53,16 @@ export default async function Page() {
             <div className="wish note">{assignment.note}</div>
           </div>
         )}
-        <div className="facts">
-          <span>Ngân sách<br /><strong>{game.budget}</strong></span>
-          <span>Chia quà<br /><strong>Quản trò báo trong group</strong></span>
-        </div>
       </section>
-      <div className="info" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: '14px 16px' }}>
-        <div className="gift-label">Gửi:<br />{assignment.nickname}</div>
-        <div className="muted-d">Ghi nhãn quà đúng như thế này. Không ghi tên bạn lên quà.</div>
-      </div>
-      <div className="info">
-        <strong>Viết thêm vài dòng kèm quà</strong>
-        <div className="muted-d">Một lời chúc Giáng sinh, hay một điều vui về món quà: vì sao bạn chọn nó, bạn mong người nhận dùng nó thế nào. Nhớ không ký tên.</div>
-        <div className="tip-sample">“Giáng sinh an lành nha! Mong món quà nhỏ này làm bạn cười mỗi lần nhìn thấy.”</div>
+      <div className="warn">
+        <Alert />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <ul className="warn-list">
+            <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
+            <li>Ghi nhãn quà đúng như mẫu bên dưới. Bạn có thể ký tên mình hoặc không, nhưng lưu ý bạn tặng ai là bí mật, đừng để lộ nhé.</li>
+          </ul>
+          <div className="gift-label" style={{ alignSelf: 'flex-start' }}>Gửi:<br />{assignment.nickname}</div>
+        </div>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <GiftReady initial={assignment.giftReady} />
