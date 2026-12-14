@@ -1,9 +1,23 @@
 import type { Phase } from '@/lib/views'
 
 const STEPS = (budget: string) => [
-  { t: '1. Tham gia, viết thiệp', d: 'Nhận nickname, ghi 3 món quà mong muốn' },
-  { t: '2. Rút thăm, mua quà', d: `Nhận 1 thiệp bí mật, mua 1 trong 3 món (hoặc hơn), quà ${budget}` },
-  { t: '3. Chia quà, công bố', d: 'Mang quà tới, quản trò lật từng thiệp xem ai là ai' },
+  {
+    icon: '🎄',
+    t: 'Viết thiệp điều ước',
+    d: 'Nhận nickname bí mật, ghi 3 điều ước vào thiệp rồi treo lên cây thông.',
+  },
+  {
+    icon: '🎁',
+    when: 'Thứ Ba, 15/12',
+    t: 'Rút thăm, đi mua quà',
+    d: `Mỗi người nhận 1 thiệp bí mật. Mua 1, 2 hay cả 3 món tuỳ bạn, quà ${budget}.`,
+  },
+  {
+    icon: '🎅',
+    when: 'Thứ Sáu, 25/12 · Giáng sinh',
+    t: 'Tặng quà, lật thiệp',
+    d: 'Mọi người mang quà tới, cùng lật thiệp xem ai tặng ai.',
+  },
 ]
 
 const INDEX: Record<Phase, number> = { join: 0, drawn: 1, revealed: 2 }
@@ -17,8 +31,10 @@ export function Schedule({ phase, budget }: { phase: Phase; budget: string }) {
         const st = i < cur ? 'Đã xong' : i === cur ? 'Đang diễn ra' : i === cur + 1 ? 'Tiếp theo' : 'Cuối cùng'
         return (
           <li key={i} className={cls} aria-current={i === cur ? 'step' : undefined}>
+            <span className="ic" aria-hidden>{s.icon}</span>
             <span className="st">{st}</span>
-            <span className="tt">{s.t}</span>
+            <span className="tt">{i + 1}. {s.t}</span>
+            {s.when && <span className="when">{s.when}</span>}
             <span className="ds">{s.d}</span>
           </li>
         )
