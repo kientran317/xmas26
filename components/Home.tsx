@@ -179,7 +179,7 @@ function Cta({ view }: { view: TreeView }) {
   if (game.phase === 'join') {
     return (
       <div className="cta">
-        <a className="btn" href="/thiep">{me.hung ? 'Thiệp của tôi' : 'Viết thiệp'}</a>
+        <a className="btn" href="/thiep">{me.hung ? 'Sửa thiệp của tôi' : 'Viết thiệp'}</a>
         <div className="hint">
           <span>
             Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
