@@ -56,7 +56,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
       <header className="home-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="sub">{game.name}</div>
-          <h1 className="h-xl">Cây thông đổi quà</h1>
+          <h1 className="h-xl">🎅🏿 Secret Santa</h1>
         </div>
         <div className="meta">
           <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>

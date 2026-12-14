@@ -4,7 +4,7 @@ import { AdminBoard } from '@/components/AdminBoard'
 import { DevLogin } from '@/components/DevLogin'
 import { Google } from '@/components/icons'
 
-export const metadata = { title: 'Bảng quản trò · Cây thông đổi quà' }
+export const metadata = { title: 'Bảng quản trò · 🎅🏿 Secret Santa' }
 
 const ERRORS: Record<string, string> = {
   'khong-phai-quan-tro': 'Tài khoản Google này không phải tài khoản quản trò, hoặc email chưa được Google xác minh.',
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
       <div className="admin">
         <header className="admin-head">
           <div>
-            <div className="sub">Cây thông đổi quà</div>
+            <div className="sub">🎅🏿 Secret Santa</div>
             <h1>Bảng quản trò</h1>
           </div>
           <div className="links"><a className="star" href="/">Về cây thông</a></div>

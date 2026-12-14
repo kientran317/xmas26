@@ -11,7 +11,7 @@ const vietnam = Be_Vietnam_Pro({
 const mali = Mali({ weight: ['500', '600'], subsets: ['latin', 'vietnamese'], variable: '--f-mali' })
 
 export const metadata: Metadata = {
-  title: 'Cây thông đổi quà',
+  title: '🎅🏿 Secret Santa',
   description: 'Đổi quà Giáng sinh ẩn danh cho team.',
   robots: { index: false, follow: false },
 }

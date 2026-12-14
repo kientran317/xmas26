@@ -1,4 +1,4 @@
-export const metadata = { title: 'Quyền riêng tư · Cây thông đổi quà' }
+export const metadata = { title: 'Quyền riêng tư · 🎅🏿 Secret Santa' }
 
 // Trang chính sách quyền riêng tư: Google yêu cầu có link này để mở đăng nhập cho mọi tài khoản.
 export default function Page() {
@@ -7,7 +7,7 @@ export default function Page() {
       <a className="back" href="/">Cây thông</a>
       <h1 className="h-lg">Quyền riêng tư</h1>
       <p className="muted-d" style={{ fontSize: 15 }}>
-        Cây thông đổi quà là app nội bộ để một nhóm nhỏ chơi đổi quà Giáng sinh ẩn danh.
+        Secret Santa là app nội bộ để một nhóm nhỏ chơi đổi quà Giáng sinh ẩn danh.
       </p>
       <div className="info">
         <strong>App lưu những gì</strong>

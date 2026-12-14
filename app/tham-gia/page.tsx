@@ -3,7 +3,7 @@ import { Back, Check, Google, StarLine } from '@/components/icons'
 import { JoinForm, Gets } from '@/components/JoinForm'
 import { DevLogin } from '@/components/DevLogin'
 
-export const metadata = { title: 'Tham gia · Cây thông đổi quà' }
+export const metadata = { title: 'Tham gia · 🎅🏿 Secret Santa' }
 
 const ERRORS: Record<string, string> = {
   'dang-nhap': 'Đăng nhập Google chưa thành công. Thử lại nhé.',
