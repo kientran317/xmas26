@@ -42,10 +42,6 @@ export default async function Page() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="label">3 món quà mong muốn</div>
           {assignment.wishes.map((w, i) => <div className="wish" key={i}>{w}</div>)}
-          <ul className="gift-notes">
-            <li>Bạn chọn mua 1, 2 hay cả 3 món tuỳ theo bạn cân đối trong ngân sách nhé!</li>
-            <li>Ngân sách: <strong>{game.budget}</strong></li>
-          </ul>
         </div>
         {assignment.note && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -53,6 +49,10 @@ export default async function Page() {
             <div className="wish note">{assignment.note}</div>
           </div>
         )}
+        <ul className="gift-notes">
+          <li>Bạn chọn mua 1, 2 hay cả 3 món tuỳ theo bạn cân đối trong ngân sách nhé!</li>
+          <li>Ngân sách: <strong>{game.budget}</strong></li>
+        </ul>
       </section>
       <div className="info info-tips">
         <Alert color="#F2B84B" />
