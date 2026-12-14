@@ -47,7 +47,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
 
   const hrefFor = (c: TreeCard) => {
     if (!signedIn) return '/tham-gia'
-    if (c.mine && game.phase === 'join') return '/thiep'
+    // Thiệp của mình mở giống thiệp người khác; muốn sửa thì bấm nút Thiệp của tôi.
     return null
   }
 
@@ -124,7 +124,6 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
 }
 
 function sheetFooter(c: TreeCard, phase: TreeView['game']['phase']) {
-  if (c.mine) return 'Đây là thiệp của bạn.'
   if (c.assigned) return `Đây là thiệp bạn rút được. Ghi nhãn quà “Gửi: ${c.nickname}”.`
   if (phase === 'revealed') return 'Cả team đã biết ai đứng sau nickname này.'
   return 'Chưa ai biết thiệp này của ai. Tên thật chỉ hiện sau buổi công bố.'
