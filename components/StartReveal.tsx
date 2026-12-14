@@ -18,7 +18,7 @@ export function StartReveal() {
           Màn này lật từng thiệp để hiện tên thật, nên chỉ mở khi cả team đã tập trung trước màn hình chung.
         </span>
         <span className="muted-d">
-          Khi bạn mở, app của mọi người sẽ hiện dòng “Quản trò đã mở màn công bố lúc…”. Sau đó không rút thăm lại được nữa.
+          Khi bạn mở, app của mọi người sẽ hiện dòng “Quản trò đã mở màn công bố lúc…”. Sau đó không rút thiệp lại được nữa.
         </span>
       </div>
       {error && <div className="err" role="alert">{error}</div>}

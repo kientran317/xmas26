@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
           <JoinForm />
         ) : (
           <div className="warn" role="status">
-            Quản trò đã rút thăm nên không tham gia thêm được. Nếu bạn đã tham gia bằng tài khoản Google khác, bấm Đổi tài khoản.
+            Quản trò đã rút thiệp nên không tham gia thêm được. Nếu bạn đã tham gia bằng tài khoản Google khác, bấm Đổi tài khoản.
           </div>
         )}
       </main>
@@ -93,7 +93,7 @@ function NicknameScreen({ nickname, budget, hung, phase }: { nickname: string; b
           </a>
         </>
       ) : (
-        <a className="btn" href="/la-tham" style={{ marginTop: 'auto', width: '100%' }}>Mở lá thăm</a>
+        <a className="btn" href="/la-tham" style={{ marginTop: 'auto', width: '100%' }}>Mở lá thiệp</a>
       )}
       <a className="back" href="/" style={{ alignSelf: 'center' }}>Về cây thông</a>
     </main>

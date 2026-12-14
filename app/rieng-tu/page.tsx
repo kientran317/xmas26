@@ -13,7 +13,7 @@ export default function Page() {
         <strong>App lưu những gì</strong>
         <span className="muted-d">
           Mã định danh tài khoản Google (một dãy số Google cấp, không phải email), tên bạn tự nhập,
-          nickname app gán, thiệp bạn viết, lá thăm bạn được gán và việc bạn đã chuẩn bị quà hay chưa.
+          nickname app gán, thiệp bạn viết, lá thiệp bạn được gán và việc bạn đã chuẩn bị quà hay chưa.
         </span>
       </div>
       <div className="info">

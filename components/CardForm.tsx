@@ -63,19 +63,19 @@ export function CardForm({
         <div className="warn">
           <Alert />
           {locked ? (
-            <span>Quản trò đã rút thăm nên thiệp đã khoá, không sửa được nữa.</span>
+            <span>Quản trò đã rút thiệp nên thiệp đã khoá, không sửa được nữa.</span>
           ) : (
             <ul className="warn-list">
               <li>Người tặng mua 1 trong 3 món (hoặc hơn), nên ghi món bạn thật sự thích.</li>
               <li>Cả team đọc được thiệp, đừng ghi gì dễ lộ bạn là ai.</li>
-              <li>Sửa được tới khi quản trò rút thăm.</li>
+              <li>Sửa được tới khi quản trò rút thiệp.</li>
             </ul>
           )}
         </div>
       </div>
       {state?.error && <div className="err" role="alert">{state.error}</div>}
       {locked ? (
-        <a className="btn" href="/la-tham" style={{ marginTop: 'auto' }}>Mở lá thăm</a>
+        <a className="btn" href="/la-tham" style={{ marginTop: 'auto' }}>Mở lá thiệp</a>
       ) : (
         <button className="btn" type="submit" disabled={pending} style={{ marginTop: 'auto' }}>
           {pending ? 'Đang treo...' : hung ? 'Lưu thiệp' : 'Treo lên cây'}

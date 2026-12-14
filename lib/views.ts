@@ -60,7 +60,7 @@ export interface TreeView {
   /** Số thiệp đã treo, không kèm tổng số người. */
   count: number
   cards: TreeCard[]
-  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập, từ khi rút thăm. */
+  /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập, từ khi rút thiệp. */
   names: string[] | null
   me: { nickname: string; hung: boolean; cardRemoved: boolean; giftReady: boolean } | null
   /** Chỉ có (true) khi người xem là quản trò: lối vào trang quản trò ẩn với mọi người khác. */
@@ -91,7 +91,7 @@ export interface AssignmentView {
  */
 export interface AdminPerson {
   realName: string
-  /** Chỉ có sau khi rút thăm. */
+  /** Chỉ có sau khi rút thiệp. */
   giftReady: boolean
   isAdmin: boolean
 }
@@ -156,7 +156,7 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     return card
   })
 
-  // Chỉ từ khi rút thăm: ở giai đoạn đầu, tên mới và thiệp mới hiện gần nhau sẽ làm lộ ai là ai.
+  // Chỉ từ khi rút thiệp: ở giai đoạn đầu, tên mới và thiệp mới hiện gần nhau sẽ làm lộ ai là ai.
   const names =
     signedIn && afterDraw ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
 
@@ -193,7 +193,7 @@ export function myCardView(game: GameRow, me: PlayerRow): MyCardView {
   }
 }
 
-/** Lá thăm: chỉ nickname và thiệp của người nhận, không bao giờ kèm tên thật. */
+/** Lá thiệp: chỉ nickname và thiệp của người nhận, không bao giờ kèm tên thật. */
 export function assignmentView(
   game: GameRow,
   me: PlayerRow,

@@ -66,13 +66,13 @@ describe('Tham gia', () => {
     await expect(joinGame(db, 'sub-a', '   ')).rejects.toThrow(/nhập tên/)
   })
 
-  it('không tham gia được sau khi rút thăm', async () => {
+  it('không tham gia được sau khi rút thiệp', async () => {
     await joinAndHang(3)
     await draw(db)
-    await expect(joinGame(db, 'sub-new', 'Muộn')).rejects.toThrow(/rút thăm/)
+    await expect(joinGame(db, 'sub-new', 'Muộn')).rejects.toThrow(/rút thiệp/)
   })
 
-  it('trước khi rút thăm người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia', async () => {
+  it('trước khi rút thiệp người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia', async () => {
     await joinAndHang(4)
     const { game, players } = await loadState(db)
     const v = treeView(game, players, { kind: 'user', sub: 'sub-0' })
@@ -93,7 +93,7 @@ describe('Thiệp', () => {
     await saveCard(db, 'sub-a', WISHES, '')
   })
 
-  it('hiện trên cây ngay sau khi treo; sửa được trước khi rút thăm, khoá sau đó', async () => {
+  it('hiện trên cây ngay sau khi treo; sửa được trước khi rút thiệp, khoá sau đó', async () => {
     await joinAndHang(3)
     let s = await loadState(db)
     expect(treeView(s.game, s.players, { kind: 'user', sub: 'sub-1' }).count).toBe(3)
@@ -121,13 +121,13 @@ describe('Thiệp', () => {
   })
 })
 
-describe('Rút thăm', () => {
+describe('Rút thiệp', () => {
   it('khoá khi còn người chưa treo thiệp, nói rõ thiếu bao nhiêu thiệp', async () => {
     await joinAndHang(3)
     await joinGame(db, 'sub-x', 'X')
     await joinGame(db, 'sub-y', 'Y')
     const { players } = await loadState(db)
-    expect(drawBlocker(players)).toBe('Rút thăm, còn thiếu 2 thiệp')
+    expect(drawBlocker(players)).toBe('Rút thiệp, còn thiếu 2 thiệp')
     await expect(draw(db)).rejects.toThrow('còn thiếu 2 thiệp')
   })
 
@@ -157,15 +157,15 @@ describe('Rút thăm', () => {
     }
   })
 
-  it('báo đã chuẩn bị quà chỉ sau khi rút thăm', async () => {
+  it('báo đã chuẩn bị quà chỉ sau khi rút thiệp', async () => {
     await joinAndHang(3)
-    await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/chưa rút thăm/)
+    await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/chưa rút thiệp/)
     await draw(db)
     await markGiftReady(db, 'sub-0')
     expect((await findPlayer(db, 'sub-0'))?.gift_ready).toBe(true)
   })
 
-  it('Rút lại đưa về giai đoạn đầu và xoá mọi lá thăm', async () => {
+  it('Rút lại đưa về giai đoạn đầu và xoá mọi lá thiệp', async () => {
     await joinAndHang(4)
     await draw(db)
     await markGiftReady(db, 'sub-1')
@@ -196,7 +196,7 @@ describe('Gỡ người chơi', () => {
     expect(await findPlayer(db, 'sub-1')).toBeNull()
   })
 
-  it('sau khi rút thăm: vòng nối lại đúng và chỉ một lá thăm thay đổi', async () => {
+  it('sau khi rút thiệp: vòng nối lại đúng và chỉ một lá thiệp thay đổi', async () => {
     await joinAndHang(6)
     await draw(db, seededRng(9))
     const before = await ring()
@@ -227,7 +227,7 @@ describe('Gỡ người chơi', () => {
     await expect(removePlayerAtSlot(db, 99999)).rejects.toThrow(/Không tìm thấy/)
   })
 
-  it('sau khi rút thăm, theo slot: vòng vẫn liền', async () => {
+  it('sau khi rút thiệp, theo slot: vòng vẫn liền', async () => {
     await joinAndHang(5)
     await draw(db, seededRng(4))
     const target = (await findPlayer(db, 'sub-3'))!
@@ -237,7 +237,7 @@ describe('Gỡ người chơi', () => {
     expect(isSingleRing(after)).toBe(true)
   })
 
-  it('sau khi rút thăm: không gỡ được nếu còn dưới 3 người', async () => {
+  it('sau khi rút thiệp: không gỡ được nếu còn dưới 3 người', async () => {
     await joinAndHang(3)
     await draw(db)
     const p = (await findPlayer(db, 'sub-0'))!
@@ -246,7 +246,7 @@ describe('Gỡ người chơi', () => {
 })
 
 describe('Công bố', () => {
-  it('chỉ công bố được sau khi rút thăm; sau đó cây hiện tên thật', async () => {
+  it('chỉ công bố được sau khi rút thiệp; sau đó cây hiện tên thật', async () => {
     await joinAndHang(4)
     await expect(reveal(db)).rejects.toThrow()
     await draw(db)
@@ -285,13 +285,13 @@ describe('Công bố', () => {
 })
 
 describe('Thiệp mẫu', () => {
-  it('treo trên cây như thiệp thật, không tính là người chơi, tự gỡ hết khi rút thăm', async () => {
+  it('treo trên cây như thiệp thật, không tính là người chơi, tự gỡ hết khi rút thiệp', async () => {
     await addDecoys(db, 3, seededRng(7))
     let s = await loadState(db)
     const guest = treeView(s.game, s.players, { kind: 'guest' })
     expect(guest.count).toBe(3)
     expect(JSON.stringify(guest)).not.toMatch(/mẫu|mau:/i)
-    // Chỉ thiệp mẫu thì chưa rút thăm được
+    // Chỉ thiệp mẫu thì chưa rút thiệp được
     await expect(draw(db)).rejects.toThrow(/tối thiểu 3/)
     let board = adminView(s.game, s.players, null)
     expect(board.joined).toBe(0)

@@ -93,14 +93,14 @@ export async function drawAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await draw(await getDb())
-  }, 'Đã rút thăm. Mỗi người đã có một lá thăm.')
+  }, 'Đã rút thiệp. Mỗi người đã có một lá thiệp.')
 }
 
 export async function redrawAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await redraw(await getDb())
-  }, 'Đã huỷ mọi lá thăm, cuộc chơi quay về giai đoạn 1.')
+  }, 'Đã huỷ mọi lá thiệp, cuộc chơi quay về giai đoạn 1.')
 }
 
 export async function revealAction(): Promise<ActionState> {
@@ -122,7 +122,7 @@ export async function addDecoysAction(): Promise<ActionState> {
   return run(async () => {
     await requireAdmin()
     await addDecoys(await getDb(), 3)
-  }, 'Đã treo 3 thiệp mẫu. Chúng tự biến mất khi bạn rút thăm.')
+  }, 'Đã treo 3 thiệp mẫu. Chúng tự biến mất khi bạn rút thiệp.')
 }
 
 export async function removeDecoysAction(): Promise<ActionState> {

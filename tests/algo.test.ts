@@ -18,7 +18,7 @@ import { seededRng } from './helpers'
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`)
 
-describe('Rút thăm: một vòng duy nhất', () => {
+describe('Rút thiệp: một vòng duy nhất', () => {
   it('mỗi người tặng đúng một người, mỗi thiệp có đúng một người tặng', () => {
     for (let n = 3; n <= 40; n++) {
       for (let seed = 0; seed < 25; seed++) {
@@ -83,8 +83,8 @@ describe('Thứ tự công bố', () => {
   })
 })
 
-describe('Gỡ người sau khi rút thăm', () => {
-  it('người tặng của người bị gỡ nhận người nhận của họ; chỉ một lá thăm đổi', () => {
+describe('Gỡ người sau khi rút thiệp', () => {
+  it('người tặng của người bị gỡ nhận người nhận của họ; chỉ một lá thiệp đổi', () => {
     for (let n = 4; n <= 20; n++) {
       const ring = drawRing(ids(n), seededRng(n))
       const removed = `p${n % 4}`

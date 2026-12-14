@@ -1,4 +1,4 @@
-// Các thuật toán thuần: nickname, vị trí trên cây, rút thăm, thứ tự công bố.
+// Các thuật toán thuần: nickname, vị trí trên cây, rút thiệp, thứ tự công bố.
 // Mọi hàm nhận một nguồn ngẫu nhiên `rng(n)` trả số nguyên trong [0, n),
 // mặc định là nguồn ngẫu nhiên mật mã của Node.
 
@@ -78,12 +78,12 @@ export function shuffle<T>(items: readonly T[], rng: Rng = cryptoRng): T[] {
 }
 
 /**
- * Rút thăm: xáo danh sách rồi nối thành một vòng duy nhất.
+ * Rút thiệp: xáo danh sách rồi nối thành một vòng duy nhất.
  * Người thứ i tặng người thứ i+1, người cuối tặng người đầu.
  * Trả về Map người tặng -> người nhận.
  */
 export function drawRing(ids: readonly string[], rng: Rng = cryptoRng): Map<string, string> {
-  if (ids.length < 3) throw new Error('Cần tối thiểu 3 người để rút thăm')
+  if (ids.length < 3) throw new Error('Cần tối thiểu 3 người để rút thiệp')
   if (new Set(ids).size !== ids.length) throw new Error('Danh sách người chơi bị trùng')
   const order = shuffle(ids, rng)
   const ring = new Map<string, string>()
@@ -125,7 +125,7 @@ export function makeRevealOrder(
 }
 
 /**
- * Gỡ một người sau khi đã rút thăm: người đang tặng cho họ nhận người họ đang tặng.
+ * Gỡ một người sau khi đã rút thiệp: người đang tặng cho họ nhận người họ đang tặng.
  * Trả về vòng mới (không chứa người bị gỡ).
  */
 export function removeFromRing(ring: ReadonlyMap<string, string>, removed: string): Map<string, string> {

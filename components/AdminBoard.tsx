@@ -71,34 +71,34 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             <div className="txt" style={{ marginTop: 'auto' }}>
               {board.joined} người đã tham gia
               {board.joined === 0 ? '.' : missing === 0 ? ', ai cũng đã treo thiệp.' : `, còn ${missing} người chưa treo thiệp.`}{' '}
-              Ai có link cũng vào được, nên soát tên trước khi rút thăm.
+              Ai có link cũng vào được, nên soát tên trước khi rút thiệp.
             </div>
             {phase === 'join' && <CopyLink url={appUrl} />}
           </div>
 
           <div className="pcard">
-            <div className="label">Giai đoạn 2 · Rút thăm</div>
+            <div className="label">Giai đoạn 2 · Rút thiệp</div>
             {phase === 'join' ? (
               <>
                 <div className="txt">
-                  Rút thăm khi mọi người đã treo thiệp (tối thiểu 3 người). Sau khi rút, thiệp khoá và mỗi người nhận một lá thăm.
+                  Rút thiệp khi mọi người đã treo thiệp (tối thiểu 3 người). Sau khi rút, thiệp khoá và mỗi người nhận một lá thiệp.
                 </div>
                 <button
                   className="btn-md"
                   style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
                   disabled={!!blocker || pending}
                   onClick={() =>
-                    act(`Rút thăm cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá.${board.decoys ? ` ${board.decoys} thiệp mẫu sẽ được gỡ khỏi cây.` : ''}`, drawAction)
+                    act(`Rút thiệp cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá.${board.decoys ? ` ${board.decoys} thiệp mẫu sẽ được gỡ khỏi cây.` : ''}`, drawAction)
                   }
                 >
-                  {blocker ?? 'Rút thăm'}
+                  {blocker ?? 'Rút thiệp'}
                 </button>
               </>
             ) : (
               <>
-                <div className="mid"><Check size={24} color="#1F6A52" /> Đã rút thăm</div>
+                <div className="mid"><Check size={24} color="#1F6A52" /> Đã rút thiệp</div>
                 <div className="txt">
-                  Thiệp đã khoá. Mỗi người đang giữ một lá thăm. {board.ready}/{board.joined} người đã chuẩn bị quà.
+                  Thiệp đã khoá. Mỗi người đang giữ một lá thiệp. {board.ready}/{board.joined} người đã chuẩn bị quà.
                 </div>
                 {phase === 'drawn' && !revealStarted && (
                   <button
@@ -107,7 +107,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                     disabled={pending}
                     onClick={() =>
                       act(
-                        'Rút lại từ đầu? Mọi lá thăm sẽ bị huỷ và cuộc chơi quay về giai đoạn 1. Chỉ nên làm khi chưa ai mua quà.',
+                        'Rút lại từ đầu? Mọi lá thiệp sẽ bị huỷ và cuộc chơi quay về giai đoạn 1. Chỉ nên làm khi chưa ai mua quà.',
                         redrawAction,
                       )
                     }
@@ -190,8 +190,8 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
               <div className="pcard" style={{ gap: 10 }}>
                 <div className="txt">
                   {board.decoys > 0
-                    ? `Đang có ${board.decoys} thiệp mẫu trên cây, lẫn với thiệp thật để người đầu tiên đỡ ngại. Chúng tự biến mất khi bạn bấm Rút thăm, không bao giờ vào vòng tặng quà.`
-                    : 'Treo vài thiệp mẫu để cây không trống và người đầu tiên đỡ ngại. Thiệp mẫu tự biến mất khi bạn bấm Rút thăm.'}
+                    ? `Đang có ${board.decoys} thiệp mẫu trên cây, lẫn với thiệp thật để người đầu tiên đỡ ngại. Chúng tự biến mất khi bạn bấm Rút thiệp, không bao giờ vào vòng tặng quà.`
+                    : 'Treo vài thiệp mẫu để cây không trống và người đầu tiên đỡ ngại. Thiệp mẫu tự biến mất khi bạn bấm Rút thiệp.'}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {board.decoys === 0 && (

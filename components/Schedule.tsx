@@ -9,7 +9,7 @@ const STEPS = (budget: string) => [
   {
     icon: '🎁',
     when: 'Thứ Ba, 15/12',
-    t: 'Rút thăm, đi mua quà',
+    t: 'Rút thiệp, đi mua quà',
     d: `Mỗi người nhận 1 thiệp bí mật. Mua 1, 2 hay cả 3 món tuỳ bạn, quà ${budget}.`,
   },
   {
@@ -44,6 +44,6 @@ export function Schedule({ phase, budget }: { phase: Phase; budget: string }) {
 
 export const PHASE_LABEL: Record<Phase, string> = {
   join: 'Giai đoạn 1 · Tham gia và gửi thiệp',
-  drawn: 'Giai đoạn 2 · Rút thăm',
+  drawn: 'Giai đoạn 2 · Rút thiệp',
   revealed: 'Giai đoạn 3 · Công bố',
 }

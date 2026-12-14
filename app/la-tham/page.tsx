@@ -4,7 +4,7 @@ import { Back } from '@/components/icons'
 import { GiftReady } from '@/components/GiftReady'
 import { PHASE_LABEL } from '@/components/Schedule'
 
-export const metadata = { title: 'Lá thăm của tôi · Secret Santa' }
+export const metadata = { title: 'Lá thiệp của tôi · Secret Santa' }
 
 export default async function Page() {
   const { me, game, assignment } = await getMe()
@@ -16,7 +16,7 @@ export default async function Page() {
         <a className="back" href="/"><Back /> Cây thông</a>
         <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>
       </div>
-      <h1 className="h-lg">Lá thăm của bạn</h1>
+      <h1 className="h-lg">Lá thiệp của bạn</h1>
     </header>
   )
 
@@ -25,8 +25,8 @@ export default async function Page() {
       <main className="screen">
         {head}
         <div className="info">
-          <strong>Chưa rút thăm</strong>
-          <span className="muted-d">Khi mọi người đã treo thiệp, quản trò sẽ rút thăm. Lúc đó bạn mở lại trang này để xem mình tặng quà cho ai.</span>
+          <strong>Chưa rút thiệp</strong>
+          <span className="muted-d">Khi mọi người đã treo thiệp, quản trò sẽ rút thiệp. Lúc đó bạn mở lại trang này để xem mình tặng quà cho ai.</span>
         </div>
         <a className="btn" href="/thiep" style={{ marginTop: 'auto' }}>Xem thiệp của tôi</a>
       </main>
@@ -68,7 +68,7 @@ export default async function Page() {
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <GiftReady initial={assignment.giftReady} />
-        <div className="muted-d" style={{ textAlign: 'center' }}>Lá thăm này là bí mật, đừng để ai nhìn thấy nhé.</div>
+        <div className="muted-d" style={{ textAlign: 'center' }}>Lá thiệp này là bí mật, đừng để ai nhìn thấy nhé.</div>
       </div>
     </main>
   )

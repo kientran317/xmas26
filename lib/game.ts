@@ -57,8 +57,8 @@ function clean(s: unknown): string {
 function requirePhase(game: GameRow, ...phases: Phase[]) {
   if (!phases.includes(game.phase)) {
     const msg: Record<Phase, string> = {
-      join: 'Cuộc chơi chưa rút thăm.',
-      drawn: 'Quản trò đã rút thăm, thiệp đã khoá.',
+      join: 'Cuộc chơi chưa rút thiệp.',
+      drawn: 'Quản trò đã rút thiệp, thiệp đã khoá.',
       revealed: 'Cuộc chơi đã công bố.',
     }
     throw new GameError(msg[game.phase])
@@ -67,7 +67,7 @@ function requirePhase(game: GameRow, ...phases: Phase[]) {
 
 // ---------- Thiệp mẫu ----------
 // Vài thiệp treo sẵn để cây không trống, cho người đầu tiên đỡ ngại. Thiệp mẫu không phải người chơi:
-// không tính vào điều kiện rút thăm, và bị xoá hẳn ngay lúc rút thăm nên không bao giờ vào vòng tặng quà.
+// không tính vào điều kiện rút thiệp, và bị xoá hẳn ngay lúc rút thiệp nên không bao giờ vào vòng tặng quà.
 
 export { DECOY_PREFIX, isDecoy }
 
@@ -197,7 +197,7 @@ export async function markGiftReady(db: Db, sub: string, ready = true) {
     const game = await loadGame(q, true)
     const me = await findPlayer(q, sub)
     if (!me) throw new GameError('Bạn chưa tham gia cuộc chơi.')
-    if (game.phase === 'join') throw new GameError('Cuộc chơi chưa rút thăm.')
+    if (game.phase === 'join') throw new GameError('Cuộc chơi chưa rút thiệp.')
     await q.query('update players set gift_ready = $2 where id = $1', [me.id, ready])
   })
 }
@@ -217,13 +217,13 @@ export async function updateSettings(db: Db, rawName: unknown, rawBudget: unknow
   })
 }
 
-/** Lý do chưa rút thăm được, hoặc null nếu đã sẵn sàng. */
+/** Lý do chưa rút thiệp được, hoặc null nếu đã sẵn sàng. */
 export function drawBlocker(allPlayers: PlayerRow[]): string | null {
   const players = allPlayers.filter((p) => !isDecoy(p))
   const missing = players.filter((p) => !p.card_hung_at || !p.wishes).length
-  if (missing > 0) return `Rút thăm, còn thiếu ${missing} thiệp`
+  if (missing > 0) return `Rút thiệp, còn thiếu ${missing} thiệp`
   if (players.length < MIN_PLAYERS)
-    return `Rút thăm, cần thêm ${MIN_PLAYERS - players.length} người (tối thiểu ${MIN_PLAYERS})`
+    return `Rút thiệp, cần thêm ${MIN_PLAYERS - players.length} người (tối thiểu ${MIN_PLAYERS})`
   return null
 }
 

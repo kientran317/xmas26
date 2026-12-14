@@ -12,8 +12,8 @@ export default async function Page() {
     return (
       <main className="screen" style={{ justifyContent: 'center' }}>
         <div className="info">
-          <strong>Chưa rút thăm</strong>
-          <span className="muted-d">Màn công bố mở được sau khi rút thăm.</span>
+          <strong>Chưa rút thiệp</strong>
+          <span className="muted-d">Màn công bố mở được sau khi rút thiệp.</span>
         </div>
         <a className="btn" href="/quan-tro">Về bảng quản trò</a>
       </main>

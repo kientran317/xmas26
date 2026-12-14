@@ -68,7 +68,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
 
       {flash && (
         <div className="flash" role="status">
-          Đã treo thiệp lên cây. Bạn sửa được tới khi quản trò rút thăm.
+          Đã treo thiệp lên cây. Bạn sửa được tới khi quản trò rút thiệp.
         </div>
       )}
       {game.phase === 'drawn' && game.revealStartedAt && (
@@ -156,7 +156,7 @@ function Cta({ view }: { view: TreeView }) {
     ) : (
       <div className="cta">
         <a className="btn" href="/tham-gia">Đăng nhập Google</a>
-        <div className="hint">Người đã tham gia đăng nhập để xem lá thăm của mình.</div>
+        <div className="hint">Người đã tham gia đăng nhập để xem lá thiệp của mình.</div>
       </div>
     )
   }
@@ -168,8 +168,8 @@ function Cta({ view }: { view: TreeView }) {
       </div>
     ) : (
       <div className="info">
-        <strong>Cuộc chơi đã rút thăm</strong>
-        <span className="muted-d">Tài khoản này chưa tham gia nên không có lá thăm. Nếu bạn đã tham gia bằng tài khoản Google khác, hãy đổi tài khoản.</span>
+        <strong>Cuộc chơi đã rút thiệp</strong>
+        <span className="muted-d">Tài khoản này chưa tham gia nên không có lá thiệp. Nếu bạn đã tham gia bằng tài khoản Google khác, hãy đổi tài khoản.</span>
         <form action="/auth/dang-xuat?sau=/tham-gia" method="post">
           <button className="linkbtn" style={{ color: 'var(--star)' }}>Đổi tài khoản</button>
         </form>
@@ -191,7 +191,7 @@ function Cta({ view }: { view: TreeView }) {
   return (
     <div className="cta">
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
-        {game.phase === 'drawn' ? 'Mở lá thăm' : 'Lá thăm của tôi'}
+        {game.phase === 'drawn' ? 'Mở lá thiệp' : 'Lá thiệp của tôi'}
       </a>
       <div className="hint">
         <span>
