@@ -8,7 +8,7 @@ const STEPS = (budget: string) => [
   },
   {
     icon: '🎁',
-    when: 'Thứ Ba, 15/12',
+    when: 'Thứ Tư, 16/12',
     t: 'Rút thiệp, đi mua quà',
     d: `Mỗi người nhận 1 thiệp bí mật. Mua 1, 2 hay cả 3 món tuỳ bạn, quà ${budget}.`,
   },
