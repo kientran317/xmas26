@@ -1,6 +1,6 @@
 import type { Phase } from '@/lib/views'
 
-const STEPS = (budget: string) => [
+export const STEPS = (budget: string) => [
   {
     icon: '🎄',
     t: 'Viết thiệp điều ước',

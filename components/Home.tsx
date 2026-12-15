@@ -1,28 +1,57 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TreeCard, TreeView } from '@/lib/views'
 import { Schedule, PHASE_LABEL } from './Schedule'
 import { Tree } from './Tree'
 import { CardSheet } from './CardSheet'
+import { GiftPile, StarApex } from './TreeDeco'
+import {
+  ChaseBar,
+  CompactHead,
+  DrawPopup,
+  OPEN_LABEL,
+  RevealSheet,
+  Toast,
+  newestLit,
+  useDrawFlow,
+  useTreeDeco,
+} from './Round2'
 
 const POLL_MS = 5000
 
 export function Home({ initial, justHung }: { initial: TreeView; justHung: boolean }) {
   const [view, setView] = useState(initial)
-  const [open, setOpen] = useState<TreeCard | null>(null)
+  const [open, setOpen] = useState<{ card: TreeCard; own?: boolean } | null>(null)
   const [flash, setFlash] = useState(justHung)
+  const [toast, setToast] = useState<string | null>(null)
+  const [pop, setPop] = useState<number | null>(null)
+  const [dropGift, setDropGift] = useState(false)
+  const busy = useRef(false)
+
+  const flow = useDrawFlow(view.cards)
+  busy.current = flow.stage !== 'idle' || flow.pending
 
   const refresh = useCallback(async () => {
+    // Đang chạy đèn hay đang xem thiệp vừa mở thì không cập nhật, để cây không đổi giữa chừng.
+    if (busy.current) return null
     try {
       const res = await fetch('/api/cay', { cache: 'no-store' })
-      if (res.ok) setView(await res.json())
+      if (res.ok) {
+        const v: TreeView = await res.json()
+        setView(v)
+        return v
+      }
     } catch {
       /* mạng chập chờn: thử lại ở lượt sau */
     }
+    return null
   }, [])
 
-  useEffect(() => setView(initial), [initial])
+  // Trang được dựng lại từ máy chủ (ví dụ sau khi rút): chỉ nhận khi không đang chạy đèn hay xem thiệp vừa mở.
+  useEffect(() => {
+    if (!busy.current) setView(initial)
+  }, [initial])
 
   useEffect(() => {
     const id = setInterval(() => document.visibilityState === 'visible' && refresh(), POLL_MS)
@@ -43,7 +72,23 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
     return () => clearTimeout(t)
   }, [justHung])
 
+  // Có thêm quà dưới gốc cây (ví dụ mình vừa bấm Đã gói quà rồi quay lại): hộp mới rơi xuống.
+  const prevReady = useRef(view.round2?.ready ?? 0)
+  useEffect(() => {
+    const r = view.round2?.ready ?? 0
+    if (r > prevReady.current) {
+      setDropGift(true)
+      const t = setTimeout(() => setDropGift(false), 900)
+      prevReady.current = r
+      return () => clearTimeout(t)
+    }
+    prevReady.current = r
+  }, [view.round2?.ready])
+
   const { game, me, signedIn } = view
+  const round2 = game.phase === 'drawn' ? view.round2 : null
+  const deco = useTreeDeco(view.cards, round2, pop)
+  const compact = game.phase !== 'join'
 
   const hrefFor = (c: TreeCard) => {
     if (!signedIn) return '/tham-gia'
@@ -51,20 +96,48 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
     return null
   }
 
+  const mustDraw = game.phase === 'drawn' && !!me && !me.drawn && flow.stage === 'idle'
+  const myCard = view.cards.find((c) => c.mine)
+
+  const [justDrew, setJustDrew] = useState(false)
+  const afterReveal = async () => {
+    flow.finish()
+    busy.current = false
+    setJustDrew(true)
+    setToast('Cây vừa sáng thêm 1 đèn ngẫu nhiên nhờ bạn.')
+    await refresh()
+  }
+  // Sau khi mình rút và cây đã cập nhật: thiệp vừa sáng thêm nảy nhẹ.
+  const litCount = deco?.lit.size ?? 0
+  useEffect(() => {
+    if (!justDrew || !me?.drawn) return
+    setJustDrew(false)
+    setPop(newestLit(deco))
+    const t = setTimeout(() => setPop(null), 1500)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [justDrew, me?.drawn, litCount])
+
   return (
-    <main className="home">
-      <header className="home-head">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="sub">{game.name}</div>
-          <h1 className="h-xl">🎅🏿 Secret Santa</h1>
-        </div>
-        <div className="meta">
-          <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>
-          <span>Quà {game.budget}</span>
-          {view.adminLink && <a href="/quan-tro">Quản trò</a>}
-        </div>
-      </header>
-      <Schedule phase={game.phase} budget={game.budget} />
+    <main className={`home${compact ? ' r2-home' : ''}`}>
+      {compact ? (
+        <CompactHead view={view} />
+      ) : (
+        <>
+          <header className="home-head">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="sub">{game.name}</div>
+              <h1 className="h-xl">🎅🏿 Secret Santa</h1>
+            </div>
+            <div className="meta">
+              <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>
+              <span>Quà {game.budget}</span>
+              {view.adminLink && <a href="/quan-tro">Quản trò</a>}
+            </div>
+          </header>
+          <Schedule phase={game.phase} budget={game.budget} />
+        </>
+      )}
 
       {flash && (
         <div className="flash" role="status">
@@ -84,8 +157,16 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
 
       <div className="home-body">
         <section className="home-tree" aria-label="Cây thông">
-          <Tree cards={view.cards} hrefFor={hrefFor} onOpen={setOpen} />
-          <CountLine view={view} />
+          <Tree
+            cards={view.cards}
+            hrefFor={hrefFor}
+            onOpen={(c) => flow.stage === 'idle' && setOpen({ card: c })}
+            deco={deco}
+            chase={flow.chase}
+            apex={round2 ? <StarApex counts={round2} /> : undefined}
+            base={round2 ? <GiftPile count={round2.ready} dropLast={dropGift} /> : undefined}
+          />
+          {round2 ? <p className="r2-cap">Đèn sáng ngẫu nhiên, thiệp được rút bí mật.</p> : <CountLine view={view} />}
         </section>
 
         <aside className="home-aside">
@@ -98,27 +179,41 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
                   <span key={i}>{n}</span>
                 ))}
               </div>
-              <p className="muted-d">
-                {game.phase === 'revealed'
-                  ? 'Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.'
-                  : 'Tên xếp theo bảng chữ cái. Nickname nào của ai vẫn được giữ kín tới buổi tặng quà.'}
-              </p>
+              {game.phase === 'revealed' ? (
+                <p className="muted-d">Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.</p>
+              ) : me && myCard ? (
+                <p className="muted-d">
+                  Xem nickname trong{' '}
+                  <button type="button" className="inline-link" onClick={() => setOpen({ card: myCard, own: true })}>
+                    thiệp của bạn
+                  </button>
+                  , nhớ giữ kín nhé.
+                </p>
+              ) : null}
             </div>
           )}
-          {view.adminLink && <a className="admin-link" href="/quan-tro">Trang quản trò</a>}
+          {view.adminLink && !compact && <a className="admin-link" href="/quan-tro">Trang quản trò</a>}
         </aside>
       </div>
 
-      {open && open.wishes && (
+      {open && open.card.wishes && (
         <CardSheet
-          title={open.nickname}
-          wishes={open.wishes}
-          note={open.note}
-          owner={open.realName}
+          title={open.card.nickname}
+          kicker={open.own ? 'Thiệp của bạn' : undefined}
+          wishes={open.card.wishes}
+          note={open.card.note}
+          owner={open.card.realName}
           onClose={() => setOpen(null)}
-          footer={sheetFooter(open, game.phase)}
+          footer={open.own && game.phase !== 'join' ? 'Thiệp đã khoá sau khi rút thiệp, không sửa được nữa.' : sheetFooter(open.card, game.phase)}
         />
       )}
+
+      {mustDraw && (
+        <DrawPopup changed={!!me?.assignmentChanged} pending={flow.pending} error={flow.error} onDraw={flow.start} />
+      )}
+      <ChaseBar stage={flow.stage} nickname={flow.card?.nickname} />
+      {flow.stage === 'reveal' && flow.card && <RevealSheet card={flow.card} game={game} onDone={afterReveal} />}
+      {toast && <Toast text={toast} onGone={() => setToast(null)} />}
     </main>
   )
 }
@@ -133,7 +228,6 @@ function CountLine({ view }: { view: TreeView }) {
   const { count, game, signedIn, me } = view
   let text: string
   if (!signedIn) text = count > 0 ? 'thiệp đã treo · đăng nhập để đọc' : 'thiệp đã treo'
-  else if (game.phase === 'drawn') text = 'thiệp, đã khoá'
   else if (game.phase === 'revealed') text = 'thiệp · đã hiện tên'
   else if (me?.hung) text = 'thiệp đã treo, trong đó có thiệp của bạn'
   else text = count > 0 ? 'thiệp đã treo · chạm để đọc' : 'thiệp đã treo'
@@ -154,10 +248,14 @@ function Cta({ view }: { view: TreeView }) {
         <div className="hint">Đã tham gia rồi? Đăng nhập lại là vào đúng thiệp.</div>
       </div>
     ) : (
-      <div className="cta">
-        <a className="btn" href="/tham-gia">Đăng nhập Google</a>
-        <div className="hint">Người đã tham gia đăng nhập để xem thiệp mình tặng.</div>
-      </div>
+      <>
+        <div className="cta dock-cta">
+          <a className="btn" href="/tham-gia">{game.phase === 'drawn' ? 'Đăng nhập Google để rút thiệp' : 'Đăng nhập Google'}</a>
+        </div>
+        <div className="cta">
+          <div className="hint">Chỉ người đã tham gia ở Vòng 1 mới có thiệp để rút.</div>
+        </div>
+      </>
     )
   }
   if (!me) {
@@ -177,27 +275,27 @@ function Cta({ view }: { view: TreeView }) {
     )
   }
   if (game.phase === 'join') {
+    // Nút chính ghim ở đáy màn hình điện thoại; dòng nhắc nằm lại trong trang.
     return (
-      <div className="cta">
-        <a className="btn" href="/thiep">{me.hung ? 'Sửa thiệp của tôi' : 'Viết thiệp'}</a>
-        <div className="hint">
-          <span>
-            Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
-          </span>
+      <>
+        <div className="cta dock-cta">
+          <a className="btn" href="/thiep">{me.hung ? 'Sửa thiệp của tôi' : 'Viết thiệp'}</a>
         </div>
-      </div>
+        <div className="cta">
+          <div className="hint">
+            <span>
+              Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
+            </span>
+          </div>
+        </div>
+      </>
     )
   }
   return (
-    <div className="cta">
+    <div className="cta dock-cta">
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
-        Xem thiệp bạn tặng
+        {OPEN_LABEL}
       </a>
-      <div className="hint">
-        <span>
-          Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
-        </span>
-      </div>
     </div>
   )
 }

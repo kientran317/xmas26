@@ -3,7 +3,7 @@
 // Trang trí cây Vòng 2: ngôi sao sáng dần kèm số đếm hai bên, hộp quà dưới gốc cây.
 // Mọi thứ ở đây chỉ dựa vào con số, không gắn với thiệp cụ thể nào.
 
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import type { Round2Counts } from '@/lib/views'
 import { starBrightness, starFill, starPercent } from './treeUtils'
 
@@ -47,16 +47,18 @@ export function StarApex({ counts }: { counts: Round2Counts }) {
 
 /** Hộp quà dưới gốc cây, xếp thành hai đống hai bên thân cây. Màu và dáng ngẫu nhiên mỗi lần mở trang. */
 export function GiftPile({ count, dropLast }: { count: number; dropLast?: boolean }) {
-  const looks = useMemo(
-    () =>
+  // Màu, dáng ngẫu nhiên: chỉ tạo ở trình duyệt để máy chủ và trình duyệt dựng trang giống nhau.
+  const [looks, setLooks] = useState<{ c: [string, string]; r: number; w: number; h: number }[]>([])
+  useEffect(() => {
+    setLooks(
       Array.from({ length: 40 }, () => ({
         c: GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)],
         r: Math.floor(Math.random() * 17) - 8,
         w: 15 + Math.floor(Math.random() * 6),
         h: 13 + Math.floor(Math.random() * 5),
       })),
-    [],
-  )
+    )
+  }, [])
   const left: React.ReactNode[] = []
   const right: React.ReactNode[] = []
   for (let i = 0; i < Math.min(count, looks.length); i++) {

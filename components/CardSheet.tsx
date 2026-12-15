@@ -8,11 +8,14 @@ export function CardSheet({
   wishes,
   note,
   owner,
+  kicker,
   footer,
   actions,
   onClose,
 }: {
   title: string
+  /** Dòng nhỏ màu đỏ phía trên tên thiệp, ví dụ "Thiệp của bạn". */
+  kicker?: string
   wishes: string[]
   note?: string
   owner?: string
@@ -33,7 +36,10 @@ export function CardSheet({
       <section className="sheet" role="dialog" aria-modal="true" aria-label={`Thiệp của ${title}`}>
         <div className="grip" aria-hidden />
         <div className="sheet-head">
-          <h2>{title}</h2>
+          <div>
+            {kicker && <div className="kicker">{kicker}</div>}
+            <h2>{title}</h2>
+          </div>
           <button ref={closeRef} type="button" className="close" aria-label="Đóng thiệp" onClick={onClose}>
             <Close />
           </button>
