@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { giftReadyAction } from '@/app/actions'
 import { Check } from './icons'
 
@@ -8,6 +9,7 @@ export function GiftReady({ initial }: { initial: boolean }) {
   const [ready, setReady] = useState(initial)
   const [error, setError] = useState<string>()
   const [pending, start] = useTransition()
+  const router = useRouter()
   const toggle = (v: boolean) =>
     start(async () => {
       const r = await giftReadyAction(v)
@@ -15,6 +17,8 @@ export function GiftReady({ initial }: { initial: boolean }) {
       else {
         setError(undefined)
         setReady(v)
+        // Vừa gói quà xong: về cây để thấy hộp quà của mình rơi xuống gốc cây.
+        if (v) router.push('/?da-goi=1')
       }
     })
   return (

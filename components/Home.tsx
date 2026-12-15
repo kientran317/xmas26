@@ -20,7 +20,16 @@ import {
 
 const POLL_MS = 5000
 
-export function Home({ initial, justHung }: { initial: TreeView; justHung: boolean }) {
+export function Home({
+  initial,
+  justHung,
+  justWrapped = false,
+}: {
+  initial: TreeView
+  justHung: boolean
+  /** Vừa bấm Đã gói quà ở trang Thiệp bạn tặng: hộp quà rơi xuống gốc cây. */
+  justWrapped?: boolean
+}) {
   const [view, setView] = useState(initial)
   const [open, setOpen] = useState<{ card: TreeCard; own?: boolean } | null>(null)
   const [flash, setFlash] = useState(justHung)
@@ -72,7 +81,21 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
     return () => clearTimeout(t)
   }, [justHung])
 
-  // Có thêm quà dưới gốc cây (ví dụ mình vừa bấm Đã gói quà rồi quay lại): hộp mới rơi xuống.
+  // Vừa gói quà xong: hộp quà rơi xuống gốc cây kèm thông báo, rồi bỏ dấu khỏi địa chỉ trang.
+  useEffect(() => {
+    if (!justWrapped) return
+    window.history.replaceState(null, '', '/')
+    setToast('Quà của bạn đã nằm dưới gốc cây 🎁')
+    // Đợi hộp quà được vẽ (màu ngẫu nhiên tạo sau khi trang hiện) rồi mới cho rơi.
+    const t1 = setTimeout(() => setDropGift(true), 150)
+    const t2 = setTimeout(() => setDropGift(false), 1200)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+  }, [justWrapped])
+
+  // Có thêm quà dưới gốc cây (ví dụ người khác vừa gói quà): hộp mới rơi xuống.
   const prevReady = useRef(view.round2?.ready ?? 0)
   useEffect(() => {
     const r = view.round2?.ready ?? 0
