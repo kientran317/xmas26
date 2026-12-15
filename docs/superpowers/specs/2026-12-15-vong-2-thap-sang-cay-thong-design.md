@@ -63,7 +63,7 @@ Từ trên xuống:
 - **Cây:** thiệp chưa sáng màu giấy hơi xám; thiệp sáng màu vàng nhạt, viền vàng, quầng sáng, bóng đèn nhỏ nhấp nháy màu ngẫu nhiên và một sticker nhỏ ở góc. Có 17 sticker khác nhau (⭐ 🔔 🍬 ❄️ 🎀 🧦 🍪 🦌 🎶 🍭 ⛄ 🕯️ 🧸 🌟 🎈 🫖 🧁), mỗi thiệp một cái, không trùng, xáo lại mỗi lần mở trang. Hộp quà xếp thành hai đống hai bên thân cây.
 - **Dòng nhỏ dưới cây:** "Đèn sáng ngẫu nhiên, thiệp được rút bí mật."
 - **Dòng của mình:** đã gói quà thì "✓ Bạn đã gói quà, hộp quà của bạn đang nằm dưới gốc cây." (chưa thì không hiện gì), rồi "Xem nickname trong thiệp của bạn, nhớ giữ kín nhé."; chữ "thiệp của bạn" mở thiệp của mình dạng tấm trượt chỉ để xem.
-- **"N người đã tham gia"** ở cuối, bỏ dòng giải thích bên dưới danh sách tên.
+- **"N Santa đang chơi"** (đổi tên từ "N người đã tham gia") ở cuối, bỏ dòng giải thích bên dưới danh sách tên.
 - **Nút chính dính ở đáy màn hình**, cao 54px, nền mờ dần phía trên: chưa rút "🎁 Rút thiệp" (có nhịp sáng nhẹ), đã rút "💌 Xem thiệp và gói quà".
 - Bỏ dòng "N thiệp, đã khoá".
 

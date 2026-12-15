@@ -92,7 +92,7 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
           <Cta view={view} />
           {view.names && (
             <div className="names-panel">
-              <h2>{view.names.length} người đã tham gia</h2>
+              <h2>{view.names.length} Santa đang chơi</h2>
               <div className="names">
                 {view.names.map((n, i) => (
                   <span key={i}>{n}</span>
