@@ -1,0 +1,124 @@
+# Vòng 2: cả team cùng thắp sáng cây thông
+
+Ngày: 15/12/2026. Bản mẫu bấm thử đã duyệt hướng: `de-xuat-vong-2/index.html` (không commit, chỉ để tham chiếu giao diện).
+
+## Vì sao làm
+
+Vòng 2 hiện chỉ có một nút "Xem thiệp bạn tặng" nằm dưới cây, phải cuộn mới thấy. Người chơi mở app chủ yếu bằng điện thoại. Quản trò muốn Vòng 2 vui và có không khí: mỗi người tự "rút" thiệp của mình bằng một màn đèn chạy trên cây, cây sáng dần lên khi càng nhiều người rút, và mọi người giục nhau rút cho ngôi sao sáng hết.
+
+Thành công là: ai vào app ở Vòng 2 cũng thấy ngay việc cần làm (rút thiệp, rồi xem thiệp mình tặng), màn rút thiệp đủ vui để mọi người khoe trong group, và không ai đoán được ai tặng ai từ những gì hiện trên cây.
+
+## Mục tiêu
+
+1. Popup mời rút thiệp khi người chơi vào app ở Vòng 2 mà chưa rút.
+2. Màn đèn chạy trên cây, dừng ở thiệp người chơi được chia, rồi mở thiệp đó.
+3. Cây sáng dần theo số người đã rút; ngôi sao đầy và sáng dần, dồn mạnh về những người rút cuối; đủ người thì bừng sáng.
+4. Hộp quà dưới gốc cây theo số người đã chuẩn bị quà.
+5. Màn hình đầu trên điện thoại gọn: thanh trên thấp lại, cây nằm trọn, nút chính luôn ở đáy.
+6. Cây xếp tối đa 4 thiệp một hàng (17 thiệp: 1-2-3-3-4-4), áp dụng cho mọi vòng.
+
+## Không làm
+
+- Không đổi cách chia ai tặng ai: vẫn chia một lần lúc quản trò mở Vòng 2, một vòng khép kín, không ai tặng chính mình.
+- Không đổi Vòng 1 và Vòng 3 ngoài cách xếp cây và thanh trên gọn ở Vòng 3.
+- Không âm thanh, không ảnh nặng.
+
+## Không được xảy ra (dù chạy đúng)
+
+- Thiệp sáng trên cây cho biết thiệp nào đã có người rút. Đèn chỉ thể hiện **số lượng**, sáng ở thiệp ngẫu nhiên, mỗi lần mở app một khác.
+- Thiệp mình rút được đánh dấu trên cây (ảnh chụp màn hình sẽ lộ).
+- Người chơi biết được ai tặng ai, ở bất kỳ vòng nào (quy tắc trong CLAUDE.md).
+
+## Cách đã cân nhắc
+
+| Cách | Được | Mất |
+| --- | --- | --- |
+| **A. Đèn ngẫu nhiên theo số lượng (đã chọn)** | Giống hình quản trò tả, không lộ gì ngoài con số | Đèn không nói thật "thiệp này đã có người rút", nên có một dòng nhỏ dưới cây nói rõ |
+| B. Đèn đúng thiệp thật | Đúng ý ban đầu | Lộ ai tặng ai: ai đó vừa nhắn "mình rút rồi" đúng lúc một thiệp sáng lên |
+| C. Dây đèn quanh cây | Không ai hiểu nhầm | Thiệp không sáng lên, cây 17 thiệp sẽ rối |
+
+Quản trò chọn A ngày 15/12.
+
+## Thiết kế
+
+### Luồng người chơi (Vòng 2)
+
+1. Vào trang chủ, đã tham gia, chưa rút: popup trượt từ dưới lên. Tiêu đề "Tới lượt bạn rút thiệp!", mô tả, khung đỏ "Xem một mình thôi nhé. Bạn tặng ai là bí mật.", nút **Rút thiệp**, nút chữ **Để lát nữa**. Popup hiện lại mỗi lần mở app cho tới khi rút. Ai đang mở app lúc quản trò mở Vòng 2 thì popup tự hiện ở lượt cập nhật kế tiếp (trang chủ đã tự cập nhật mỗi 5 giây).
+2. Bấm Rút thiệp: máy chủ ghi nhận "đã rút" và trả về thiệp được chia. Cây tối lại, một ánh đèn nhảy qua các thiệp, nhanh rồi chậm dần khoảng 4 giây, suýt dừng ở thiệp bên cạnh rồi dừng đúng thiệp được chia. Thiệp đó sáng rực, rung nhẹ khoảng 1,5 giây. Máy bật giảm chuyển động thì bỏ đèn chạy.
+3. Tấm thiệp trượt lên: "Bạn sẽ tặng quà cho" + nickname, 3 món quà, lưu ý, 2 dòng ngân sách như trang Thiệp bạn tặng, nút **Mình nhớ rồi, đi mua quà thôi**, dòng cuối "Xem lại lúc nào cũng được ở nút Xem thiệp bạn tặng."
+4. Về lại cây: thông báo "Cây vừa sáng thêm một đèn nhờ bạn 💡", một thiệp ngẫu nhiên vừa sáng nảy nhẹ. Nút ở đáy đổi thành **💌 Xem thiệp bạn tặng**, mở trang `/la-tham` như hiện nay.
+5. Bấm Đã chuẩn bị quà ở trang Thiệp bạn tặng: về trang chủ thấy thêm một hộp quà dưới gốc cây.
+
+Nếu chưa rút mà vào thẳng `/la-tham`: trang báo "Bạn chưa rút thiệp" và có nút về cây để rút.
+
+### Trang chủ ở Vòng 2 (điện thoại 375 × 667)
+
+Từ trên xuống:
+
+- **Đầu trang một dòng:** "🎅🏿 Secret Santa" (24px) bên trái, tên cuộc chơi bên phải.
+- **Thanh lịch trình gọn:** 3 cột 50px / còn lại / 66px. Bước 1 chỉ "🎄 ✓", bước 3 chỉ "🎅🏻 25/12", bước đang diễn ra có tên đầy đủ và một dòng ngắn: chưa rút thì "Rút thiệp để biết bạn tặng ai", đã rút thì dòng giục (vàng). Bấm vào thanh mở bảng lịch trình đầy đủ 3 giai đoạn như hiện nay.
+- **Hàng trên đỉnh cây:** trái "💡 X/N đã rút thiệp", giữa ngôi sao kèm số %, phải "🎁 Y/N quà dưới gốc cây".
+- **Cây:** thiệp chưa sáng màu giấy hơi xám; thiệp sáng màu vàng nhạt, viền vàng, quầng sáng, bóng đèn nhỏ nhấp nháy màu ngẫu nhiên và một sticker nhỏ ngẫu nhiên ở góc. Hộp quà xếp thành hai đống hai bên thân cây.
+- **Dòng nhỏ dưới cây:** "Đèn sáng ở thiệp ngẫu nhiên, không cho biết thiệp nào đã có người rút."
+- **Dòng của mình:** trạng thái quà ("🎁 Bạn chưa đánh dấu đã chuẩn bị quà." hoặc "✓ Bạn đã chuẩn bị quà, hộp quà của bạn đang nằm dưới gốc cây.") và "Xem nickname trong thiệp của bạn, nhớ giữ kín nhé."
+- **"N người đã tham gia"** ở cuối, như hiện nay.
+- **Nút chính dính ở đáy màn hình**, cao 54px, nền mờ dần phía trên: chưa rút "🎁 Rút thiệp" (có nhịp sáng nhẹ), đã rút "💌 Xem thiệp bạn tặng".
+- Bỏ dòng "N thiệp, đã khoá".
+
+Trên máy tính (từ 1024px) giữ bố cục 2 cột, nút nằm trong cột phải như hiện nay, không dính đáy.
+
+Chưa đăng nhập ở Vòng 2: nút "Đăng nhập Google để rút thiệp", dòng nhỏ "Chỉ người đã tham gia ở Vòng 1 mới có thiệp để rút." Đã đăng nhập nhưng không tham gia: giữ khung báo hiện nay.
+
+### Đèn, ngôi sao, quà
+
+- **Số thiệp sáng** = số người chơi thật đã rút. Thiệp nào sáng: trình duyệt xáo ngẫu nhiên một lần khi mở trang, giữ nguyên thứ tự đó trong lúc trang tự cập nhật (đèn không nhảy chỗ mỗi 5 giây); có người rút thêm thì sáng thêm thiệp kế tiếp trong thứ tự đó. Sticker và màu bóng đèn cũng ngẫu nhiên theo lần mở trang.
+- **Ngôi sao:** độ sáng b = (đã rút ÷ tổng)². Số % hiện = làm tròn b × 100, nhưng đã có người rút thì ít nhất 1%. Phần sao tô vàng từ dưới lên theo b (ít nhất 5% khi đã có người rút), quầng sáng mạnh dần theo b. Đủ người: sao 100%, nhấp nháy, có tia quay quanh. Với 17 người: 1, 1, 3, 6, 9, 12, 17, 22, 28, 35, 42, 50, 58, 68, 78, 89, 100%.
+- **Dòng giục** (trên thanh lịch trình, sau khi mình đã rút): "Còn N người nữa là sao sáng hết", còn 1 người: "Còn 1 người nữa là sao sáng hết!", đủ: "Sao đã sáng: cả team rút xong!".
+- **Hộp quà** = số người chơi thật đã bấm Đã chuẩn bị quà.
+
+### Cách xếp thiệp trên cây (mọi vòng)
+
+Tối đa 4 thiệp một hàng, hàng dưới không hẹp hơn hàng trên, các hàng liền nhau chênh nhau không quá 1 thiệp khi có thể. 17 thiệp: 1-2-3-3-4-4. Trên điện thoại thiệp rộng khoảng 79px, cao 44px, chữ 12px, không gãy từ "Gingerbread". Hiện bản thật (16 thiệp) đang xếp 1-2-3-4-5-1 và gãy chữ; thay đổi này sửa luôn.
+
+### Máy chủ và dữ liệu
+
+- Bảng `players` thêm `drawn_at timestamptz` (lúc người chơi bấm rút) và `assignment_changed boolean default false`.
+- Hành động mới `drawMyCard`: chỉ ở Vòng 2, chỉ người đã tham gia; ghi `drawn_at = now()` nếu chưa có, xoá `assignment_changed`, trả về nickname, slot, 3 món quà, lưu ý của thiệp được chia. Gọi lại khi đã rút thì trả về đúng thiệp đó, không đổi gì.
+- **Quyền xem:** trước khi người chơi rút, máy chủ không trả thiệp được chia cho họ ở bất kỳ đâu (trang chủ không có cờ `assigned`, `/la-tham` báo chưa rút). Trang chủ trả thêm cho mọi người: tổng số người chơi thật, số đã rút, số đã chuẩn bị quà. Không trả gì nối số đếm với thiệp cụ thể. `me` có thêm `drawn` và `assignmentChanged`.
+- **Rút lại từ đầu** (quản trò): xoá `drawn_at`, `assignment_changed` của mọi người như các cột khác.
+- **Gỡ người sau khi rút:** người đang tặng cho người bị gỡ được chia thiệp mới như hiện nay; nếu người đó đã rút thì xoá `drawn_at` và bật `assignment_changed`. Lần vào app sau, popup hiện bản "Thiệp bạn tặng vừa đổi · Có người rút lui nên bạn được chia một tấm thiệp khác. Rút lại để xem nhé." với nút **Rút lại**.
+- Thiệp mẫu không tính vào bất kỳ số đếm nào (đã bị xoá lúc mở Vòng 2).
+- **Đã chuẩn bị quà gắn với đã rút:** máy chủ từ chối đánh dấu Đã chuẩn bị quà khi người chơi chưa rút. Khi thiệp được chia của một người đổi (vì có người rút lui), `gift_ready` của người đó cũng về chưa, vì họ cần mua quà khác.
+- **Người chưa rút tới lúc tặng quà:** vẫn rút được trong suốt Vòng 2, kể cả sau khi quản trò bấm Bắt đầu tặng quà. Ở Vòng 3 (đã hiện tên cho cả team), trang Thiệp bạn tặng hiện thiệp luôn, không cần rút. Màn xác nhận Bắt đầu tặng quà của quản trò ghi thêm "Còn N người chưa rút thiệp" nếu có.
+- **Số đếm cho cả khách chưa đăng nhập:** đèn, ngôi sao và hộp quà chỉ là con số, không lộ gì, nên khách cũng thấy cây sáng như mọi người.
+
+### Bảng quản trò
+
+- Nút "Rút thiệp" đổi thành **Mở vòng rút thiệp**; hộp hỏi lại: "Mở vòng rút thiệp cho N người? Sau khi mở, thiệp sẽ khoá và mỗi người tự vào rút thiệp của mình."
+- Thẻ Giai đoạn 2: "Đã mở vòng rút thiệp. X/N người đã rút, Y/N đã chuẩn bị quà."
+- Danh sách tên: nhãn cạnh từng tên "Chưa rút thiệp", "Đã rút thiệp" hoặc "Đã chuẩn bị quà". Vẫn không kèm nickname.
+
+### Vòng 3
+
+Dùng thanh lịch trình gọn như Vòng 2 (bước 3 nở rộng). Cây, tên thật dưới thiệp và các nút giữ như hiện nay; không có đèn ngẫu nhiên, ngôi sao giữ như hiện nay.
+
+## Quyết định của Claude (quản trò có thể sửa khi duyệt)
+
+1. Làm hộp quà dưới gốc cây cùng đợt này.
+2. Ngôi sao dồn sáng mức Vừa (bình phương).
+3. Cả team chỉ thấy số người chưa rút; tên người chưa rút chỉ quản trò thấy.
+4. Nút của quản trò đổi tên thành "Mở vòng rút thiệp".
+5. Popup hiện lại mỗi lần mở app tới khi rút (không nhớ "Để lát nữa" qua lần mở sau).
+6. Chưa rút thì không bấm được Đã chuẩn bị quà; thiệp được chia đổi thì trạng thái quà về chưa.
+7. Người chưa rút vẫn rút được suốt Vòng 2; ở Vòng 3 thiệp bạn tặng hiện luôn; quản trò được nhắc số người chưa rút trước khi bắt đầu tặng quà.
+8. Khách chưa đăng nhập cũng thấy đèn, ngôi sao và hộp quà.
+
+## Để người làm tự quyết
+
+Thời gian và nhịp đèn chạy, màu sticker, cách vẽ hộp quà, cách thanh lịch trình mở rộng khi bấm, miễn giữ đúng các điểm trên và bố cục bản mẫu.
+
+## Kiểm tra
+
+- Test: `drawMyCard` (ghi nhận, gọi lại không đổi, chưa tham gia bị từ chối, ngoài Vòng 2 bị từ chối); trước khi rút không có `assigned` và không có thiệp bạn tặng; số đếm chỉ tính người chơi thật; Rút lại xoá trạng thái đã rút; gỡ người làm người tặng của họ phải rút lại; cách xếp hàng cho 1 tới 40 thiệp; quyền xem bảng quản trò có trạng thái đã rút theo tên nhưng không kèm nickname.
+- Chạy thử trên máy với 17 người chơi ở khổ 375 × 667: cây nằm trọn trên nút, không gãy chữ, popup, đèn chạy, thiệp mở, đèn và quà tăng đúng.
+- Sau khi đưa lên: kiểm tra bản thật vẫn ở Vòng 1 và cây 16 thiệp đã xếp lại không gãy chữ.
