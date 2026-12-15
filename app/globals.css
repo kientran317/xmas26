@@ -140,12 +140,13 @@ p { margin: 0; }
   padding: 5px 12px; border-radius: 999px; background: var(--berry); color: #fff;
   font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.pill-ok, .pill-no {
+.pill-ok, .pill-no, .pill-mid {
   display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
   white-space: nowrap;
 }
 .pill-ok { background: var(--mint-100); color: var(--pine-900); }
 .pill-no { background: var(--berry-100); color: var(--berry-ink); }
+.pill-mid { background: #fff1cf; color: #6b4a00; }
 .err { font-size: 14px; color: var(--berry-ink); background: var(--berry-100); padding: 10px 12px; border-radius: 12px; }
 
 .wish { display: flex; align-items: center; gap: 10px; font: 500 18px/1.35 var(--font-hand); overflow-wrap: anywhere; }
@@ -343,6 +344,12 @@ p { margin: 0; }
 .rail-step .ds { font-size: 12.5px; line-height: 1.35; color: var(--sage-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-step .ds.nudge { color: var(--star); font-weight: 600; }
 .r2-cap { font-size: 12px; line-height: 1.4; color: var(--sage-100); text-align: center; }
+.mynick {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px;
+  border-radius: 12px; border: 1.5px dashed var(--pine-600); background: transparent; color: #fff; font: 500 14px var(--font-ui); text-align: left; cursor: pointer;
+}
+.mynick b { font: 800 16px/1.2 var(--font-display); }
+.mynick span:last-child { color: var(--star); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .inline-link { border: 0; background: none; padding: 0; font: inherit; color: var(--star); text-decoration: underline; cursor: pointer; }
 .r2-home { gap: 10px; }
 

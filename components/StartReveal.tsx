@@ -6,7 +6,7 @@ import { startRevealAction } from '@/app/actions'
 
 // Màn công bố là chỗ duy nhất quản trò thấy tên thật đi kèm nickname trước khi công bố.
 // Vì vậy phải bấm mở, và mốc mở hiện trên app của mọi người.
-export function StartReveal() {
+export function StartReveal({ notOpened = 0 }: { notOpened?: number }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [error, setError] = useState<string>()
@@ -21,6 +21,11 @@ export function StartReveal() {
           Khi bắt đầu, app của mọi người sẽ hiện dòng “Buổi tặng quà đã bắt đầu lúc…”. Sau đó không rút thiệp lại được nữa.
         </span>
       </div>
+      {notOpened > 0 && (
+        <div className="warn" role="note">
+          Còn {notOpened} người chưa rút thiệp. Nhắc họ mở app rút thiệp trước khi bắt đầu nhé.
+        </div>
+      )}
       {error && <div className="err" role="alert">{error}</div>}
       <button
         className="btn"

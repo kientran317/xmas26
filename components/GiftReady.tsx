@@ -22,12 +22,12 @@ export function GiftReady({ initial }: { initial: boolean }) {
       {error && <div className="err" role="alert">{error}</div>}
       {ready ? (
         <div className="ok-box" style={{ justifyContent: 'space-between' }} role="status">
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Check /> Bạn đã chuẩn bị quà</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Check /> Bạn đã gói quà</span>
           <button className="linkbtn" disabled={pending} onClick={() => toggle(false)}>Bỏ đánh dấu</button>
         </div>
       ) : (
         <button className="btn" disabled={pending} onClick={() => toggle(true)}>
-          <Check /> Đã chuẩn bị quà
+          <Check /> Đã gói quà
         </button>
       )}
     </div>

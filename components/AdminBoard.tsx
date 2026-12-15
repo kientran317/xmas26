@@ -22,7 +22,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
   const { game, people, cards } = board
   const phase = game.phase
 
-  // Tải lại định kỳ để thấy người mới tham gia và tình trạng chuẩn bị quà.
+  // Tải lại định kỳ để thấy người mới tham gia và tình trạng rút thiệp, gói quà.
   useEffect(() => {
     const id = setInterval(() => document.visibilityState === 'visible' && router.refresh(), 8000)
     return () => clearInterval(id)
@@ -88,7 +88,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                   style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
                   disabled={!!blocker || pending}
                   onClick={() =>
-                    act(`Rút thiệp cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá.${board.decoys ? ` ${board.decoys} thiệp mẫu sẽ được gỡ khỏi cây.` : ''}`, drawAction)
+                    act(`Rút thiệp cho ${board.joined} người? Sau khi rút, thiệp sẽ khoá và mỗi người tự vào app mở thiệp của mình.${board.decoys ? ` ${board.decoys} thiệp mẫu sẽ được gỡ khỏi cây.` : ''}`, drawAction)
                   }
                 >
                   {blocker ?? 'Rút thiệp'}
@@ -98,7 +98,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
               <>
                 <div className="mid"><Check size={24} color="#1F6A52" /> Đã rút thiệp</div>
                 <div className="txt">
-                  Thiệp đã khoá. Mỗi người đã có một thiệp để tặng. {board.ready}/{board.joined} người đã chuẩn bị quà.
+                  Thiệp đã khoá. {board.drawn}/{board.joined} người đã mở thiệp, {board.ready}/{board.joined} đã gói quà.
                 </div>
                 {phase === 'drawn' && !revealStarted && (
                   <button
@@ -158,7 +158,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
           <section aria-label="Người đã tham gia" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
               <h2 className="sec">{board.joined} người đã tham gia</h2>
-              {phase !== 'join' && <div className="muted">{board.ready}/{board.joined} người đã chuẩn bị quà.</div>}
+              {phase !== 'join' && <div className="muted">{board.drawn}/{board.joined} đã mở thiệp · {board.ready}/{board.joined} đã gói quà</div>}
             </div>
             <div className="muted">
               Xếp theo tên, không kèm nickname. Chính quản trò cũng không biết nickname nào của ai, cho tới buổi tặng quà.
@@ -174,7 +174,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                       {p.isAdmin && <span className="badge-admin">Quản trò</span>}
                     </span>
                     {phase !== 'join' &&
-                      (p.giftReady ? <span className="pill-ok">Đã chuẩn bị quà</span> : <span className="pill-no">Chưa chuẩn bị quà</span>)}
+                      (p.giftReady ? <span className="pill-ok">Đã gói quà</span> : p.drawn ? <span className="pill-mid">Đã rút thiệp</span> : <span className="pill-no">Chưa rút thiệp</span>)}
                   </li>
                 ))}
               </ul>

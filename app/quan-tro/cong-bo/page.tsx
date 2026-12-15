@@ -19,6 +19,6 @@ export default async function Page() {
       </main>
     )
   }
-  if (data.board.game.phase === 'drawn' && !data.board.game.revealStartedAt) return <StartReveal />
+  if (data.board.game.phase === 'drawn' && !data.board.game.revealStartedAt) return <StartReveal notOpened={data.board.joined - data.board.drawn} />
   return <RevealScreen cards={data.reveal} revealed={data.board.game.phase === 'revealed'} />
 }

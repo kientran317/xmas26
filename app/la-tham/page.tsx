@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getMe } from '@/lib/data'
 import { Alert, Back } from '@/components/icons'
 import { GiftReady } from '@/components/GiftReady'
+import { MyCardLink } from '@/components/MyCardLink'
 import { PHASE_LABEL } from '@/components/Schedule'
 
 export const metadata = { title: 'Thiệp bạn tặng · Secret Santa' }
@@ -21,14 +22,24 @@ export default async function Page() {
   )
 
   if (!assignment) {
+    // Vòng 2 mà chưa mở thiệp: phải mở ở trang chủ (màn đèn chạy) trước.
+    const notOpened = game.phase === 'drawn'
     return (
       <main className="screen">
         {head}
         <div className="info">
-          <strong>Chưa rút thiệp</strong>
-          <span className="muted-d">Khi mọi người đã treo thiệp, quản trò sẽ rút thiệp. Lúc đó bạn mở lại trang này để xem mình tặng quà cho ai.</span>
+          <strong>{notOpened ? 'Bạn chưa rút thiệp' : 'Chưa rút thiệp'}</strong>
+          <span className="muted-d">
+            {notOpened
+              ? 'Về cây thông và bấm Rút thiệp để biết bạn tặng quà cho ai.'
+              : 'Khi mọi người đã treo thiệp, quản trò sẽ rút thiệp. Lúc đó bạn mở lại trang này để xem mình tặng quà cho ai.'}
+          </span>
         </div>
-        <a className="btn" href="/thiep" style={{ marginTop: 'auto' }}>Xem thiệp của tôi</a>
+        {notOpened ? (
+          <a className="btn" href="/" style={{ marginTop: 'auto' }}>Về cây thông để rút thiệp</a>
+        ) : (
+          <a className="btn" href="/thiep" style={{ marginTop: 'auto' }}>Xem thiệp của tôi</a>
+        )}
       </main>
     )
   }
@@ -60,12 +71,12 @@ export default async function Page() {
           <span className="ln" aria-hidden />
           <span className="ln" aria-hidden />
           <span className="ln" aria-hidden />
-          <div className="sign" aria-hidden>Ký tên (tuỳ bạn)</div>
+          <span className="ln" aria-hidden />
         </div>
         <ul className="warn-list">
-          <li>Ghi nhãn quà như mẫu bên cạnh.</li>
-          <li>Bạn có thể viết vài dòng kèm quà: một lời chúc Giáng sinh, hay vì sao bạn chọn món quà này cho người nhận.</li>
-          <li>Bạn có thể ký tên mình hoặc không, nhưng lưu ý bạn tặng ai là bí mật, đừng để lộ nhé.</li>
+          <li>Ghi nhãn như mẫu nhé.</li>
+          <li>Có thể viết vài dòng chúc Giáng sinh, hay vì sao bạn chọn món quà này.</li>
+          <li>Đừng ký tên nhé.</li>
         </ul>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -74,6 +85,7 @@ export default async function Page() {
           <span>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</span>
         </div>
         <GiftReady initial={assignment.giftReady} />
+        <MyCardLink nickname={me.nickname} wishes={me.wishes} note={me.note} />
       </div>
     </main>
   )
