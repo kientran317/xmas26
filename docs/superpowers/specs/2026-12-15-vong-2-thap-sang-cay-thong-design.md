@@ -1,6 +1,6 @@
 # Vòng 2: cả team cùng thắp sáng cây thông
 
-Ngày: 15/12/2026. Bản mẫu bấm thử đã duyệt hướng: `de-xuat-vong-2/index.html` (không commit, chỉ để tham chiếu giao diện).
+Ngày: 15/12/2026. Bản mẫu bấm thử đã duyệt hướng: `de-xuat-vong-2/index.html` (không commit, chỉ để tham chiếu giao diện). Đã gồm 11 ghi chú của quản trò trên bản mẫu ngày 15/12.
 
 ## Vì sao làm
 
@@ -20,7 +20,6 @@ Thành công là: ai vào app ở Vòng 2 cũng thấy ngay việc cần làm (r
 ## Không làm
 
 - Không đổi cách chia ai tặng ai: vẫn chia một lần lúc quản trò mở Vòng 2, một vòng khép kín, không ai tặng chính mình.
-- Ghi chú của quản trò ngày 15/12 trên bản mẫu (11 điểm) đã đưa vào thiết kế này.
 - Không đổi Vòng 1 và Vòng 3 ngoài cách xếp cây và thanh trên gọn ở Vòng 3.
 - Không âm thanh, không ảnh nặng.
 
