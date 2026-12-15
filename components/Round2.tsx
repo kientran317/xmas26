@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { drawMyCardAction } from '@/app/actions'
 import type { DrawnCard } from '@/lib/game'
 import type { PubGame, Round2Counts, TreeCard, TreeView } from '@/lib/views'
-import { Schedule, STEPS } from './Schedule'
+import { STEPS } from './Schedule'
 import type { TreeChase, TreeDeco } from './Tree'
 import { shuffleLocal } from './treeUtils'
 
@@ -21,7 +21,6 @@ export const OPEN_LABEL = '💌 Xem thiệp và gói quà'
 
 export function CompactHead({ view }: { view: TreeView }) {
   const { game, me, round2 } = view
-  const [open, setOpen] = useState(false)
   const steps = STEPS(game.budget)
   const cur = game.phase === 'drawn' ? 1 : 2
   let line = ''
@@ -48,12 +47,9 @@ export function CompactHead({ view }: { view: TreeView }) {
         <span>{game.name}</span>
         {view.adminLink && <a href="/quan-tro" className="c-admin">Quản trò</a>}
       </div>
-      <button
-        type="button"
+      <div
         className="rail"
-        aria-expanded={open}
-        aria-label={open ? 'Thu gọn lịch trình' : 'Xem đủ lịch trình 3 giai đoạn'}
-        onClick={() => setOpen((v) => !v)}
+        aria-label="Lịch trình"
         style={{ gridTemplateColumns: steps.map((_, i) => (i === cur ? 'minmax(0, 1fr)' : 'auto')).join(' ') }}
       >
         {steps.map((s, i) => {
@@ -73,8 +69,7 @@ export function CompactHead({ view }: { view: TreeView }) {
             </span>
           )
         })}
-      </button>
-      {open && <Schedule phase={game.phase} budget={game.budget} />}
+      </div>
     </header>
   )
 }

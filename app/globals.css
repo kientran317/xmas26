@@ -334,7 +334,7 @@ p { margin: 0; }
 .c-title h1 { font: 800 24px/1.1 var(--font-display); white-space: nowrap; }
 .c-title span { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--sage-100); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-title .c-admin { font-size: 13px; font-weight: 600; }
-.rail { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.rail { display: grid; gap: 8px; width: 100%; color: #fff; }
 .rail-step { display: flex; flex-direction: column; gap: 2px; padding-top: 7px; border-top: 3px solid var(--pine-600); min-width: 0; }
 .rail-step.done { border-top-color: var(--pine-500); }
 .rail-step.now { border-top-color: var(--star); }
@@ -345,6 +345,12 @@ p { margin: 0; }
 .rail-step .ds { font-size: 12.5px; line-height: 1.35; color: var(--sage-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-step .ds.nudge { color: var(--star); font-weight: 600; }
 .r2-cap { font-size: 12px; line-height: 1.4; color: var(--sage-100); text-align: center; }
+.kicker { font-size: 14px; font-weight: 600; color: var(--berry); }
+@media (max-width: 1023px) {
+  .screen.has-dock { padding-bottom: 110px; }
+  .dock-cta .ok-box { width: 100%; max-width: 448px; margin: 0 auto; min-height: 54px; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); }
+  .dock-cta > div { max-width: 448px; margin: 0 auto; }
+}
 .mynick {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px;
   border-radius: 12px; border: 1.5px dashed var(--pine-600); background: transparent; color: #fff; font: 500 14px var(--font-ui); text-align: left; cursor: pointer;

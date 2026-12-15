@@ -44,12 +44,18 @@ export default async function Page() {
     )
   }
 
+  // Theo bản mẫu: "Thiệp bạn tặng" + nickname nằm trong thiệp; nút Đã gói quà ghim ở đáy màn hình.
   return (
-    <main className="screen">
-      {head}
-      <p className="muted-d" style={{ fontSize: 14, marginTop: -6 }}>Bạn chuẩn bị quà cho chủ của tấm thiệp này.</p>
+    <main className="screen has-dock">
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <a className="back" href="/"><Back /> Cây thông</a>
+        <span className="chip-phase">{PHASE_LABEL[game.phase]}</span>
+      </header>
       <section className="paper pin" style={{ padding: '28px 20px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 style={{ font: '800 30px/1.1 var(--font-display)' }}>{assignment.nickname}</h2>
+        <div>
+          <div className="kicker">Thiệp bạn tặng</div>
+          <h1 style={{ font: '800 30px/1.1 var(--font-display)' }}>{assignment.nickname}</h1>
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="label">3 món quà mong muốn</div>
           {assignment.wishes.map((w, i) => <div className="wish" key={i}>{w}</div>)}
@@ -79,13 +85,13 @@ export default async function Page() {
           <li>Đừng ký tên nhé.</li>
         </ul>
       </div>
-      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="warn" role="note">
-          <Alert />
-          <span>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</span>
-        </div>
+      <div className="warn" role="note">
+        <Alert />
+        <span>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</span>
+      </div>
+      <MyCardLink nickname={me.nickname} wishes={me.wishes} note={me.note} />
+      <div className="dock-cta">
         <GiftReady initial={assignment.giftReady} />
-        <MyCardLink nickname={me.nickname} wishes={me.wishes} note={me.note} />
       </div>
     </main>
   )

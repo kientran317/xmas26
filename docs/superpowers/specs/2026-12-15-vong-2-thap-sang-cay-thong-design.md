@@ -47,7 +47,7 @@ Quản trò chọn A ngày 15/12.
 2. Bấm Rút thiệp: máy chủ ghi nhận "đã rút" và trả về thiệp được chia. Cây tối lại, một ánh đèn nhảy qua các thiệp, nhanh rồi chậm dần khoảng 4 giây, suýt dừng ở thiệp bên cạnh rồi dừng đúng thiệp được chia. Thiệp đó sáng rực, rung nhẹ khoảng 1,5 giây. Máy bật giảm chuyển động thì bỏ đèn chạy.
 3. Tấm thiệp trượt lên: "Bạn sẽ tặng quà cho" + nickname, 3 món quà, lưu ý, 2 dòng ngân sách như trang Thiệp bạn tặng, nút **OK, mua quà thôi!**, dòng cuối "Xem lại lúc nào cũng được ở nút 💌 Xem thiệp và gói quà."
 4. Về lại cây: thông báo "Cây vừa sáng thêm 1 đèn ngẫu nhiên nhờ bạn.", một thiệp ngẫu nhiên vừa sáng nảy nhẹ. Nút ở đáy đổi thành **💌 Xem thiệp và gói quà**, mở trang `/la-tham`.
-5. Trang 💌 Xem thiệp và gói quà (`/la-tham`): thiệp người nhận, 2 dòng ngân sách, khung gợi ý gói quà gọn (nhãn quà minh hoạ dáng dài bên trái, có "Gửi: nickname" và vài dòng kẻ để viết lời chúc, không có chỗ ký tên; bên phải: "Ghi nhãn như mẫu nhé.", "Có thể viết vài dòng chúc Giáng sinh, hay vì sao bạn chọn món quà này.", "Đừng ký tên nhé."), nút **✓ Đã gói quà**, và một dòng "Nickname của bạn: … · Xem thiệp ›". Bấm dòng đó mở thiệp của chính mình dạng tấm trượt chỉ để xem, dòng cuối "Thiệp đã khoá sau khi rút thiệp, không sửa được nữa."
+5. Trang 💌 Xem thiệp và gói quà (`/la-tham`): thiệp người nhận, 2 dòng ngân sách, khung gợi ý gói quà gọn (nhãn quà minh hoạ dáng dài bên trái, có "Gửi: nickname" và vài dòng kẻ để viết lời chúc, không có chỗ ký tên; bên phải: "Ghi nhãn như mẫu nhé.", "Có thể viết vài dòng chúc Giáng sinh, hay vì sao bạn chọn món quà này.", "Đừng ký tên nhé."), nút **✓ Đã gói quà** ghim ở đáy màn hình điện thoại, và một dòng "Nickname của bạn: … · Xem thiệp ›". Bấm dòng đó mở thiệp của chính mình dạng tấm trượt chỉ để xem, dòng cuối "Thiệp đã khoá sau khi rút thiệp, không sửa được nữa."
 6. Bấm Đã gói quà: về trang chủ thấy thêm một hộp quà dưới gốc cây.
 7. Bấm một thiệp bất kỳ trên cây (sau khi đã rút): mở nội dung thiệp như hiện nay.
 
@@ -58,7 +58,7 @@ Nếu chưa rút mà vào thẳng `/la-tham`: trang báo "Bạn chưa rút thi�
 Từ trên xuống:
 
 - **Đầu trang một dòng:** "🎅🏿 Secret Santa" (24px) bên trái, tên cuộc chơi bên phải.
-- **Thanh lịch trình gọn:** 3 cột 50px / còn lại / 66px. Bước 1 chỉ "🎄 ✓", bước 3 chỉ "🎅🏻 25/12", bước đang diễn ra có tên đầy đủ và một dòng ngắn: chưa rút thì "Rút thiệp để biết bạn tặng ai", đã rút thì dòng giục (vàng). Bấm vào thanh mở bảng lịch trình đầy đủ 3 giai đoạn như hiện nay.
+- **Thanh lịch trình gọn:** 3 cột 50px / còn lại / 66px. Bước 1 chỉ "🎄 ✓", bước 3 chỉ "🎅🏻 25/12", bước đang diễn ra có tên đầy đủ và một dòng ngắn: chưa rút thì "Rút thiệp để biết bạn tặng ai", đã rút thì dòng giục (vàng). Thanh không bấm được, không có bảng chi tiết (quản trò chốt 15/12).
 - **Hàng trên đỉnh cây:** trái "💡 X/N đã rút thiệp", giữa ngôi sao kèm số %, phải "🎁 Y/N quà dưới gốc cây".
 - **Cây:** thiệp chưa sáng màu giấy hơi xám; thiệp sáng màu vàng nhạt, viền vàng, quầng sáng, bóng đèn nhỏ nhấp nháy màu ngẫu nhiên và một sticker nhỏ ở góc. Có 17 sticker khác nhau (⭐ 🔔 🍬 ❄️ 🎀 🧦 🍪 🦌 🎶 🍭 ⛄ 🕯️ 🧸 🌟 🎈 🫖 🧁), mỗi thiệp một cái, không trùng, xáo lại mỗi lần mở trang. Hộp quà xếp thành hai đống hai bên thân cây.
 - **Dòng nhỏ dưới cây:** "Đèn sáng ngẫu nhiên, thiệp được rút bí mật."
