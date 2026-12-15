@@ -181,6 +181,10 @@ export function Home({ initial, justHung }: { initial: TreeView; justHung: boole
               </div>
               {game.phase === 'revealed' ? (
                 <p className="muted-d">Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.</p>
+              ) : me && game.phase === 'join' ? (
+                <p className="muted-d">
+                  Xem nickname trong <a href="/thiep">thiệp của bạn</a>, nhớ giữ kín nhé.
+                </p>
               ) : me && myCard ? (
                 <p className="muted-d">
                   Xem nickname trong{' '}
@@ -275,20 +279,11 @@ function Cta({ view }: { view: TreeView }) {
     )
   }
   if (game.phase === 'join') {
-    // Nút chính ghim ở đáy màn hình điện thoại; dòng nhắc nằm lại trong trang.
+    // Nút chính ghim ở đáy màn hình điện thoại; dòng xem nickname nằm trong khung Santa đang chơi.
     return (
-      <>
-        <div className="cta dock-cta">
-          <a className="btn" href="/thiep">{me.hung ? 'Sửa thiệp của tôi' : 'Viết thiệp'}</a>
-        </div>
-        <div className="cta">
-          <div className="hint">
-            <span>
-              Xem nickname trong <a href="/thiep" style={{ color: 'var(--star)' }}>thiệp của bạn</a>, nhớ giữ kín nhé.
-            </span>
-          </div>
-        </div>
-      </>
+      <div className="cta dock-cta">
+        <a className="btn" href="/thiep">{me.hung ? 'Sửa thiệp của tôi' : 'Viết thiệp'}</a>
+      </div>
     )
   }
   return (

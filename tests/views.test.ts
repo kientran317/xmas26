@@ -175,13 +175,7 @@ describe('Dòng 2: số thiệp đã treo, không kèm tổng số người', ()
 })
 
 describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nickname', () => {
-  it('người chơi, phase join: không (tên mới và thiệp mới hiện gần nhau sẽ lộ ai là ai)', () => {
-    const v = treeView(game('join'), makePlayers('join'), an)
-    expect(v.names).toBeNull()
-    for (const n of NAMES.slice(1)) expect(JSON.stringify(v)).not.toContain(`"${n}"`)
-  })
-
-  it.each(['drawn', 'revealed'] as Phase[])('người chơi, phase %s: có, theo bảng chữ cái', (phase) => {
+  it.each(PHASES)('người chơi, phase %s: có, theo bảng chữ cái', (phase) => {
     const v = treeView(game(phase), makePlayers(phase), an)
     expect(v.names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
   })
@@ -190,9 +184,15 @@ describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nick
     expect(treeView(game(phase), makePlayers(phase), guest).names).toBeNull()
   })
 
-  it('đã đăng nhập nhưng chưa tham gia: không ở phase join, có từ khi rút thiệp', () => {
-    expect(treeView(game('join'), makePlayers('join'), outsider).names).toBeNull()
+  it('đã đăng nhập nhưng chưa tham gia: có ở mọi vòng', () => {
+    expect(treeView(game('join'), makePlayers('join'), outsider).names).toHaveLength(4)
     expect(treeView(game('drawn'), makePlayers('drawn'), outsider).names).toHaveLength(4)
+  })
+
+  it('không có thiệp mẫu trong danh sách tên', () => {
+    const ps = makePlayers('join')
+    ps.push({ ...ps[1], id: 'id-mau', google_sub: 'mau:1', real_name: 'Thiệp mẫu 1', nickname: 'Mẫu', slot: 9 })
+    expect(treeView(game('join'), ps, an).names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
   })
 
   it('danh sách tên không cùng thứ tự với danh sách thiệp', () => {

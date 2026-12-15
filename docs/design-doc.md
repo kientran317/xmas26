@@ -94,7 +94,7 @@ Trước buổi tặng quà, mỗi người chơi chỉ biết ba điều về d
 | Ai tặng tôi | Chưa có | Không ai | Không ai |
 | Ai đã chuẩn bị quà (theo tên) | Chưa có | Quản trò | Quản trò |
 
-Trong giai đoạn đầu, cả team chỉ thấy số đếm chứ không thấy tên người vừa tham gia: tên và thiệp hiện cùng lúc sẽ làm lộ ai là ai. Quản trò thấy danh sách tên để soát tên lạ, nhưng không kèm nickname. Màn Bắt đầu tặng quà là chỗ duy nhất app hiện tên kèm nickname trước khi hiện tên cho cả team; quản trò phải bấm bắt đầu, và app của mọi người hiện lúc bắt đầu. Màn này không bao giờ cho biết ai tặng ai. Sau buổi tặng quà, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
+Từ 15/12, theo quyết định của quản trò, người đã đăng nhập thấy danh sách tên (khung "N Santa đang chơi") ở mọi vòng, kể cả giai đoạn đầu; danh sách không kèm nickname và không có thiệp mẫu. Lưu ý: ai theo dõi sát có thể đoán được nếu tên mới và thiệp mới hiện cùng lúc. Quản trò thấy danh sách tên để soát tên lạ, nhưng không kèm nickname. Màn Bắt đầu tặng quà là chỗ duy nhất app hiện tên kèm nickname trước khi hiện tên cho cả team; quản trò phải bấm bắt đầu, và app của mọi người hiện lúc bắt đầu. Màn này không bao giờ cho biết ai tặng ai. Sau buổi tặng quà, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
 
 ## User flow
 

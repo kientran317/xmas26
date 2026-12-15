@@ -193,9 +193,11 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     return card
   })
 
-  // Chỉ từ khi rút thiệp: ở giai đoạn đầu, tên mới và thiệp mới hiện gần nhau sẽ làm lộ ai là ai.
-  const names =
-    signedIn && afterDraw ? players.map((p) => p.real_name).sort(vnCollator.compare) : null
+  // Người đã đăng nhập thấy danh sách tên ở mọi vòng (quản trò chốt ngày 15/12, trước đó ẩn ở Vòng 1).
+  // Không có thiệp mẫu trong danh sách tên.
+  const names = signedIn
+    ? players.filter((p) => !isDecoy(p)).map((p) => p.real_name).sort(vnCollator.compare)
+    : null
 
   const isAdminViewer =
     viewer.kind === 'user' && (viewer.admin === true || (!!game.admin_sub && game.admin_sub === viewer.sub))

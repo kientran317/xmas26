@@ -73,14 +73,13 @@ describe('Tham gia', () => {
     await expect(joinGame(db, 'sub-new', 'Muộn')).rejects.toThrow(/rút thiệp/)
   })
 
-  it('trước khi rút thiệp người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia', async () => {
+  it('trước khi rút thiệp người chơi thấy số đếm và danh sách tên, không nối tên với thiệp', async () => {
     await joinAndHang(4)
     const { game, players } = await loadState(db)
     const v = treeView(game, players, { kind: 'user', sub: 'sub-0' })
     expect(v.count).toBe(4)
-    expect(v.names).toBeNull()
-    const json = JSON.stringify(v)
-    for (let i = 1; i < 4; i++) expect(json).not.toContain(`Người ${i}`)
+    expect(v.names).toHaveLength(4)
+    for (const c of v.cards) expect(c.realName).toBeUndefined()
   })
 })
 

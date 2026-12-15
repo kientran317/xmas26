@@ -274,6 +274,7 @@ p { margin: 0; }
 .names-panel { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-radius: 20px; background: var(--pine-800); border: 1px solid var(--pine-700); }
 .names-panel h2 { font: 700 20px/1.2 var(--font-display); }
 .names { display: flex; flex-wrap: wrap; gap: 8px; }
+.names-panel .muted-d a { color: var(--star); }
 .names span { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--pine-600); font-size: 13px; }
 
 /* ---------- Tấm đọc thiệp ---------- */
