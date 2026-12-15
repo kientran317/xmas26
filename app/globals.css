@@ -208,6 +208,65 @@ p { margin: 0; }
 .tag:hover { color: var(--ink); background: #fff1cf; }
 .tag .rn { margin-top: 2px; font: 800 13px/1.1 var(--font-display); color: var(--berry); }
 
+/* ---------- Vòng 2: đèn, sticker, đèn chạy (bản mẫu de-xuat-vong-2) ---------- */
+.tree.r2 .tag { background: #efece0; color: #2a3b35; transition: background .35s, box-shadow .35s, transform .18s, filter .25s; }
+.tree.r2 .tag .bulb { position: absolute; top: -13px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #33574a; z-index: 1; }
+.tree.r2 .tag .stk { position: absolute; right: -5px; top: -9px; font-size: 14px; font-style: normal; line-height: 1; transform: rotate(14deg); filter: drop-shadow(0 1px 0 rgba(0,0,0,.25)); display: none; }
+.tree.r2 .tag.lit { background: #fff5d2; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.2), 0 0 0 2px #f6c453, 0 0 18px 3px rgba(255,208,96,.55); }
+.tree.r2 .tag.lit .bulb { background: var(--bulb, #ffd45e); box-shadow: 0 0 8px 2px var(--bulb, #ffd45e); animation: tw 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.tree.r2 .tag.lit .stk { display: block; }
+.tree.r2 .tag.pop { animation: pop .7s ease-out 2; }
+@keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes pop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.16); } }
+.tree.dark .tag { background: #cfccbf !important; filter: brightness(.6); box-shadow: 0 3px 0 rgba(0,0,0,.2) !important; transition: background .2s, filter .2s, transform .12s; }
+.tree.dark .tag .stk { display: none !important; }
+.tree.dark .tag .bulb { background: #33574a !important; box-shadow: none !important; animation: none !important; }
+.tree .tag.trail { background: #ebdda0 !important; filter: brightness(.85) !important; }
+.tree .tag.hot { transition: none; background: #ffe27a !important; filter: none !important; transform: scale(1.08); z-index: 3; box-shadow: 0 3px 0 rgba(0,0,0,.2), 0 0 0 3px #ffd45e, 0 0 26px 8px rgba(255,214,102,.8) !important; }
+.tree .tag.hit { animation: hit .7s ease-in-out infinite; }
+@keyframes hit { 0%, 100% { transform: scale(1.1); } 50% { transform: scale(1.24) rotate(-2deg); } }
+.tag .spk { position: absolute; font-size: 15px; font-style: normal; pointer-events: none; animation: spk .9s ease-out infinite; }
+.tag .spk.a { left: -11px; top: -13px; }
+.tag .spk.b { right: -11px; top: -4px; animation-delay: .25s; }
+.tag .spk.c { left: 38%; bottom: -15px; animation-delay: .5s; }
+@keyframes spk { 0% { transform: scale(.3); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(.6) translateY(-6px); opacity: 0; } }
+
+/* Hàng trên đỉnh cây: số đếm hai bên ngôi sao */
+.apex { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; column-gap: 6px; }
+.stat { display: flex; flex-direction: column; gap: 1px; padding-top: 1px; font-size: 11.5px; line-height: 1.3; color: var(--sage-100); transition: opacity .3s; }
+.stat b { font: 800 16px/1.1 var(--font-display); color: #fff; white-space: nowrap; }
+.stat.r { align-items: flex-end; text-align: right; }
+.tree.dark .stat { opacity: .3; }
+.star { --b: 0; --clip: 86%; position: relative; width: 36px; height: 36px; flex: none; isolation: isolate; }
+.star svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.star .s0 { fill: #2f5446; stroke: rgba(242,184,75,.6); stroke-width: 1; stroke-linejoin: round; }
+.star .s1 { fill: #ffd45e; clip-path: inset(var(--clip) 0 0 0); filter: drop-shadow(0 0 calc(var(--b) * 12px) rgba(255,214,102,.95)); transition: clip-path .6s ease; }
+.star .pct { position: absolute; left: calc(100% + 5px); top: 50%; transform: translateY(-50%); font: 800 13px/1 var(--font-display); color: var(--star); white-space: nowrap; }
+.star.full .s1 { animation: blaze 1.6s ease-in-out infinite; }
+.star.full::before { content: ''; position: absolute; inset: -28px; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,214,102,.6) 0 7deg, transparent 7deg 30deg); -webkit-mask: radial-gradient(circle, transparent 28%, #000 30%, transparent 68%); mask: radial-gradient(circle, transparent 28%, #000 30%, transparent 68%); animation: spin 10s linear infinite; }
+.star.full::after { content: ''; position: absolute; inset: -18px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255,226,140,.6), transparent 66%); }
+@keyframes blaze { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255,220,120,.95)); } 50% { transform: scale(1.13); filter: drop-shadow(0 0 18px rgba(255,236,170,1)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Hộp quà dưới gốc cây */
+.gifts { position: absolute; left: 0; right: 0; bottom: 4px; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: 50px; pointer-events: none; }
+.gifts .gl, .gifts .gr { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 2px 3px; width: 118px; }
+.gifts .gl { flex-direction: row-reverse; }
+.gift { position: relative; flex: none; width: var(--w, 18px); height: var(--h, 15px); margin-top: 6px; border-radius: 3px; background: var(--c1); transform: rotate(var(--r, 0deg)); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.gift::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--c2); }
+.gift::after { content: ''; position: absolute; left: 50%; top: -5px; width: 10px; height: 6px; margin-left: -5px; border-radius: 6px 6px 2px 2px; border: 2px solid var(--c2); border-bottom: 0; }
+.gift.drop { animation: drop .6s cubic-bezier(.3,1.4,.6,1) 1; }
+@keyframes drop { from { transform: translateY(-40px) rotate(20deg); opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 1023px) {
+  .tree.r2 { --tagh: 44px; --rowgap: 15px; padding-bottom: 52px; }
+  .tree.r2 .tree-rows { padding-top: 12px; }
+  .tree.r2 .tag::before { top: -14px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree .tag, .tree .tag .bulb, .star .s1, .star.full::before, .gift, .tag .spk { animation: none !important; transition: none !important; }
+}
+
 .count { display: flex; align-items: baseline; justify-content: center; gap: 8px; text-align: center; }
 .count b { font: 800 28px/1 var(--font-display); color: var(--star); }
 .count span { font-size: 14px; color: var(--sage-100); }
