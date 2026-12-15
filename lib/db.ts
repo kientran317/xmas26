@@ -36,6 +36,8 @@ create table if not exists players (
   gift_ready boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table players add column if not exists drawn_at timestamptz;
+alter table players add column if not exists assignment_changed boolean not null default false;
 `
 
 function connectionString(): string | undefined {

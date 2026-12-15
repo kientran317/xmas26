@@ -11,7 +11,9 @@ import {
   addDecoys,
   removeDecoys,
   draw,
+  drawMyCard,
   joinGame,
+  type DrawnCard,
   markGiftReady,
   redraw,
   removePlayerAtSlot,
@@ -71,6 +73,20 @@ export async function saveCardAction(_: ActionState, form: FormData): Promise<Ac
   })
   if (res?.error) return res
   redirect('/?da-treo=1')
+}
+
+/** Vòng 2: người chơi bấm Rút thiệp. Trả thiệp được chia để chạy màn đèn rồi mở thiệp. */
+export async function drawMyCardAction(): Promise<{ error?: string; card?: DrawnCard }> {
+  try {
+    const s = await requireUser()
+    const card = await drawMyCard(await getDb(), s.sub)
+    revalidatePath('/', 'layout')
+    return { card }
+  } catch (e) {
+    if (e instanceof GameError) return { error: e.message }
+    console.error(e)
+    return { error: 'Có lỗi xảy ra, thử lại sau ít phút nhé.' }
+  }
 }
 
 export async function giftReadyAction(ready: boolean): Promise<ActionState> {

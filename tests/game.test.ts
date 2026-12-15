@@ -5,6 +5,7 @@ import type { Db } from '@/lib/db'
 import { isSingleRing, followsRing } from '@/lib/algo'
 import {
   draw,
+  drawMyCard,
   drawBlocker,
   findPlayer,
   joinGame,
@@ -147,9 +148,14 @@ describe('Rút thiệp', () => {
       const s = await loadState(db)
       expect(s.game.phase).toBe('drawn')
       for (const p of s.players) {
-        const a = assignmentView(s.game, p, s.players)!
+        expect(assignmentView(s.game, p, s.players)).toBeNull() // chưa mở thiệp
+        await drawMyCard(db, p.google_sub)
+      }
+      const s2 = await loadState(db)
+      for (const p of s2.players) {
+        const a = assignmentView(s2.game, p, s2.players)!
         expect(a.nickname).not.toBe(p.nickname)
-        const t = treeView(s.game, s.players, { kind: 'user', sub: p.google_sub })
+        const t = treeView(s2.game, s2.players, { kind: 'user', sub: p.google_sub })
         expect(t.cards.filter((c) => c.assigned)).toHaveLength(1)
       }
       expect(followsRing(s.game.reveal_order, r)).toBe(false)
@@ -161,6 +167,8 @@ describe('Rút thiệp', () => {
     await joinAndHang(3)
     await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/chưa rút thiệp/)
     await draw(db)
+    await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/mở thiệp/)
+    await drawMyCard(db, 'sub-0')
     await markGiftReady(db, 'sub-0')
     expect((await findPlayer(db, 'sub-0'))?.gift_ready).toBe(true)
   })
@@ -168,6 +176,7 @@ describe('Rút thiệp', () => {
   it('Rút lại đưa về giai đoạn đầu và xoá mọi kết quả rút thiệp', async () => {
     await joinAndHang(4)
     await draw(db)
+    await drawMyCard(db, 'sub-1')
     await markGiftReady(db, 'sub-1')
     await redraw(db)
     const s = await loadState(db)
@@ -176,6 +185,7 @@ describe('Rút thiệp', () => {
     for (const p of s.players) {
       expect(p.recipient_id).toBeNull()
       expect(p.gift_ready).toBe(false)
+      expect(p.drawn_at).toBeNull()
       expect(assignmentView(s.game, p, s.players)).toBeNull()
     }
     // Cuộc chơi chạy tiếp được: thêm người rồi rút lại
@@ -183,6 +193,44 @@ describe('Rút thiệp', () => {
     await saveCard(db, 'sub-new', WISHES, '')
     await draw(db)
     expect(isSingleRing(await ring())).toBe(true)
+  })
+})
+
+describe('Vòng 2: mở thiệp mình tặng', () => {
+  it('ghi nhận đã mở, gọi lại trả đúng thiệp đó', async () => {
+    await joinAndHang(4)
+    await draw(db, seededRng(1))
+    const me = (await findPlayer(db, 'sub-0'))!
+    const card = await drawMyCard(db, 'sub-0')
+    const rec = (await loadState(db)).players.find((p) => p.id === me.recipient_id)!
+    expect(card).toEqual({ slot: rec.slot, nickname: rec.nickname, wishes: rec.wishes, note: rec.note ?? '' })
+    const first = (await findPlayer(db, 'sub-0'))!.drawn_at
+    expect(first).not.toBeNull()
+    expect(await drawMyCard(db, 'sub-0')).toEqual(card)
+    expect(String((await findPlayer(db, 'sub-0'))!.drawn_at)).toBe(String(first))
+  })
+
+  it('từ chối ở giai đoạn 1 và với người chưa tham gia', async () => {
+    await joinAndHang(3)
+    await expect(drawMyCard(db, 'sub-0')).rejects.toThrow(/chưa rút thiệp/)
+    await draw(db)
+    await expect(drawMyCard(db, 'sub-la')).rejects.toThrow(/chưa tham gia/)
+  })
+
+  it('người rút lui: người tặng họ phải mở lại thiệp mới, trạng thái quà về chưa', async () => {
+    await joinAndHang(5)
+    await draw(db, seededRng(2))
+    for (let i = 0; i < 5; i++) await drawMyCard(db, `sub-${i}`)
+    const target = (await findPlayer(db, 'sub-3'))!
+    const giverRow = (await loadState(db)).players.find((p) => p.recipient_id === target.id)!
+    await markGiftReady(db, giverRow.google_sub)
+    await removePlayer(db, target.id)
+    const giver = (await findPlayer(db, giverRow.google_sub))!
+    expect(giver.drawn_at).toBeNull()
+    expect(giver.assignment_changed).toBe(true)
+    expect(giver.gift_ready).toBe(false)
+    await drawMyCard(db, giver.google_sub)
+    expect((await findPlayer(db, giver.google_sub))!.assignment_changed).toBe(false)
   })
 })
 

@@ -27,6 +27,10 @@ export interface PlayerRow {
   card_removed: boolean
   recipient_id: string | null
   gift_ready: boolean
+  /** Lúc người chơi tự mở thiệp mình tặng ở Vòng 2 (màn đèn chạy); null nếu chưa mở. */
+  drawn_at?: Date | string | null
+  /** Thiệp được chia vừa đổi vì có người rút lui; người chơi cần mở lại. */
+  assignment_changed?: boolean
 }
 
 /** Người xem: khách chưa đăng nhập, hoặc người đã đăng nhập Google (có thể chưa tham gia). */
@@ -42,8 +46,15 @@ export interface TreeCard {
   realName?: string
   /** Thiệp của chính người xem. */
   mine?: boolean
-  /** Thiệp người xem được gán để tặng (chỉ người đó thấy). */
+  /** Thiệp người xem được gán để tặng (chỉ người đó thấy, và chỉ sau khi đã mở thiệp). */
   assigned?: boolean
+}
+
+/** Số đếm Vòng 2, ai cũng thấy: chỉ là con số, không gắn với thiệp nào. Chỉ tính người chơi thật. */
+export interface Round2Counts {
+  total: number
+  drawn: number
+  ready: number
 }
 
 export interface PubGame {
@@ -62,7 +73,18 @@ export interface TreeView {
   cards: TreeCard[]
   /** Danh sách tên thật theo bảng chữ cái, không kèm nickname. Chỉ người đã đăng nhập, từ khi rút thiệp. */
   names: string[] | null
-  me: { nickname: string; hung: boolean; cardRemoved: boolean; giftReady: boolean } | null
+  me: {
+    nickname: string
+    hung: boolean
+    cardRemoved: boolean
+    giftReady: boolean
+    /** Đã mở thiệp mình tặng (Vòng 2). */
+    drawn: boolean
+    /** Thiệp được chia vừa đổi, cần mở lại. */
+    assignmentChanged: boolean
+  } | null
+  /** Từ khi rút thiệp (null ở giai đoạn 1). */
+  round2: Round2Counts | null
   /** Chỉ có (true) khi người xem là quản trò: lối vào trang quản trò ẩn với mọi người khác. */
   adminLink?: true
 }
@@ -93,6 +115,8 @@ export interface AdminPerson {
   realName: string
   /** Chỉ có sau khi rút thiệp. */
   giftReady: boolean
+  /** Đã tự mở thiệp mình tặng (Vòng 2). */
+  drawn: boolean
   isAdmin: boolean
 }
 
@@ -114,6 +138,8 @@ export interface AdminView {
   joined: number
   hung: number
   ready: number
+  /** Số người đã tự mở thiệp mình tặng (Vòng 2). */
+  drawn: number
   /** Số thiệp mẫu đang treo. */
   decoys: number
 }
@@ -139,6 +165,16 @@ const pubGame = (g: GameRow): PubGame => ({
   revealStartedAt: iso(g.reveal_started_at),
 })
 const vnCollator = new Intl.Collator('vi', { sensitivity: 'base' })
+const hasOpened = (game: GameRow, me: PlayerRow) => game.phase === 'revealed' || !!me.drawn_at
+
+export function round2Counts(players: PlayerRow[]): Round2Counts {
+  const real = players.filter((p) => !isDecoy(p))
+  return {
+    total: real.length,
+    drawn: real.filter((p) => !!p.drawn_at).length,
+    ready: real.filter((p) => p.gift_ready).length,
+  }
+}
 
 export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): TreeView {
   const signedIn = viewer.kind === 'user'
@@ -153,7 +189,7 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     card.note = p.note ?? ''
     if (game.phase === 'revealed') card.realName = p.real_name
     if (me && p.id === me.id) card.mine = true
-    if (me && afterDraw && me.recipient_id === p.id) card.assigned = true
+    if (me && afterDraw && hasOpened(game, me) && me.recipient_id === p.id) card.assigned = true
     return card
   })
 
@@ -171,12 +207,15 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     count: hung.length,
     cards,
     names,
+    round2: afterDraw ? round2Counts(players) : null,
     me: me
       ? {
           nickname: me.nickname,
           hung: isHung(me),
           cardRemoved: me.card_removed,
           giftReady: me.gift_ready,
+          drawn: !!me.drawn_at,
+          assignmentChanged: !!me.assignment_changed,
         }
       : null,
   }
@@ -201,6 +240,8 @@ export function assignmentView(
   players: PlayerRow[],
 ): AssignmentView | null {
   if (game.phase === 'join' || !me.recipient_id) return null
+  // Vòng 2: chỉ sau khi người chơi tự mở thiệp (màn đèn chạy). Vòng 3: hiện luôn.
+  if (!hasOpened(game, me)) return null
   const r = players.find((p) => p.id === me.recipient_id)
   if (!r) return null
   return {
@@ -222,6 +263,7 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
     .map((p): AdminPerson => ({
       realName: p.real_name,
       giftReady: afterDraw && p.gift_ready,
+      drawn: afterDraw && !!p.drawn_at,
       isAdmin: adminSub !== null && p.google_sub === adminSub,
     }))
   // Mọi nickname (kể cả người chưa treo thiệp) để quản trò gỡ được; thiệp đã treo xếp trước.
@@ -243,6 +285,7 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
     joined: real.length,
     hung: real.filter(isHung).length,
     ready: afterDraw ? real.filter((p) => p.gift_ready).length : 0,
+    drawn: afterDraw ? real.filter((p) => !!p.drawn_at).length : 0,
     decoys: players.filter(isDecoy).length,
   }
 }

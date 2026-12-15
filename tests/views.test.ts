@@ -30,6 +30,8 @@ function makePlayers(phase: Phase): PlayerRow[] {
     card_removed: false,
     recipient_id: null as string | null,
     gift_ready: false,
+    drawn_at: null as Date | null,
+    assignment_changed: false,
   }))
   if (phase !== 'join') {
     // Vòng: An -> Chi -> Dũng -> Bình -> An
@@ -38,6 +40,8 @@ function makePlayers(phase: Phase): PlayerRow[] {
     ps[3].recipient_id = 'id-1'
     ps[1].recipient_id = 'id-0'
     ps[2].gift_ready = true
+    // Mặc định ai cũng đã mở thiệp mình tặng; test riêng cho người chưa mở ở cuối file.
+    for (const p of ps) p.drawn_at = new Date('2026-12-16T09:00:00Z')
   }
   return ps
 }
@@ -201,7 +205,7 @@ describe('Dòng 3: danh sách real_name theo bảng chữ cái, không kèm nick
   it('quản trò: có, chỉ tên, không kèm nickname hay trạng thái treo thiệp', () => {
     const v = adminView(game('join'), makePlayers('join'), null)
     expect(v.people.map((p) => p.realName)).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
-    for (const p of v.people) expect(Object.keys(p).sort()).toEqual(['giftReady', 'isAdmin', 'realName'])
+    for (const p of v.people) expect(Object.keys(p).sort()).toEqual(['drawn', 'giftReady', 'isAdmin', 'realName'])
   })
 
   it('quản trò: danh sách tên và danh sách thiệp không chung id, không chung thứ tự', () => {
@@ -295,8 +299,10 @@ describe('Dòng 7: tình trạng chuẩn bị quà theo tên', () => {
       for (const p of playerPayloads(phase, viewer)) {
         expect(p).not.toContain('recipient')
         expect(p).not.toContain('reveal_order')
-        // Người khác không được biết ai đã chuẩn bị quà
-        expect(p).not.toMatch(/"ready"/)
+        // Người khác không được biết ai đã gói quà: chỉ có con số tổng (round2.ready), không theo người
+        expect(p).not.toMatch(/"ready":\s*(true|false)/)
+        expect(p).not.toContain('gift_ready')
+        expect(p).not.toContain('drawn_at')
       }
     }
   })
@@ -376,5 +382,57 @@ describe('Lối vào trang quản trò chỉ hiện cho quản trò', () => {
   it('phiên quản trò còn hạn cũng thấy, trước khi kịp ghi nhớ', () => {
     const v = treeView(game('join'), makePlayers('join'), { kind: 'user', sub: 'sub-x', admin: true })
     expect(v.adminLink).toBe(true)
+  })
+})
+
+describe('Vòng 2: mở thiệp mình tặng, số đếm', () => {
+  const notOpened = () => {
+    const ps = makePlayers('drawn')
+    ps[0].drawn_at = null // An chưa mở thiệp
+    return ps
+  }
+
+  it('chưa mở thì không có thiệp được gán, cả trên cây lẫn trang thiệp bạn tặng', () => {
+    const ps = notOpened()
+    const t = treeView(game('drawn'), ps, an)
+    expect(t.cards.some((c) => c.assigned)).toBe(false)
+    expect(assignmentView(game('drawn'), ps[0], ps)).toBeNull()
+    expect(t.me?.drawn).toBe(false)
+  })
+
+  it('đã mở thì có', () => {
+    const ps = makePlayers('drawn')
+    const t = treeView(game('drawn'), ps, an)
+    expect(t.cards.filter((c) => c.assigned).map((c) => c.nickname)).toEqual(['Chatty Candy Cane'])
+    expect(assignmentView(game('drawn'), ps[0], ps)?.nickname).toBe('Chatty Candy Cane')
+    expect(t.me?.drawn).toBe(true)
+  })
+
+  it('Vòng 3: thiệp bạn tặng hiện luôn dù chưa mở', () => {
+    const ps = makePlayers('revealed')
+    ps[0].drawn_at = null
+    expect(assignmentView(game('revealed'), ps[0], ps)?.nickname).toBe('Chatty Candy Cane')
+  })
+
+  it('số đếm chỉ tính người chơi thật, ai cũng thấy, giai đoạn 1 thì không có', () => {
+    const ps = notOpened()
+    ps.push({ ...ps[1], id: 'id-mau', google_sub: 'mau:1', nickname: 'Mẫu', slot: 9, drawn_at: new Date(), gift_ready: true })
+    for (const viewer of [guest, an, outsider]) {
+      expect(treeView(game('drawn'), ps, viewer).round2).toEqual({ total: 4, drawn: 3, ready: 1 })
+    }
+    expect(treeView(game('join'), makePlayers('join'), an).round2).toBeNull()
+  })
+
+  it('thiệp bị đổi thì người chơi được báo để mở lại', () => {
+    const ps = notOpened()
+    ps[0].assignment_changed = true
+    expect(treeView(game('drawn'), ps, an).me?.assignmentChanged).toBe(true)
+  })
+
+  it('quản trò thấy ai đã mở thiệp theo tên, vẫn không kèm nickname', () => {
+    const v = adminView(game('drawn'), notOpened(), null)
+    expect(v.people.filter((p) => !p.drawn).map((p) => p.realName)).toEqual(['An'])
+    expect(v.drawn).toBe(3)
+    expect(JSON.stringify(v.people)).not.toMatch(/Hungry|Sunburnt|Chatty|Sneaky/)
   })
 })

@@ -31,7 +31,7 @@ export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
 export async function loadPlayers(q: Queryable): Promise<PlayerRow[]> {
   return q.query<PlayerRow>(
     `select id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at, card_removed,
-            recipient_id, gift_ready
+            recipient_id, gift_ready, drawn_at, assignment_changed
        from players order by created_at, id`,
   )
 }
@@ -43,7 +43,7 @@ export async function loadState(db: Db) {
 export async function findPlayer(q: Queryable, sub: string): Promise<PlayerRow | null> {
   const rows = await q.query<PlayerRow>(
     `select id, google_sub, real_name, nickname, slot, wishes, note, card_hung_at, card_removed,
-            recipient_id, gift_ready
+            recipient_id, gift_ready, drawn_at, assignment_changed
        from players where google_sub = $1`,
     [sub],
   )
@@ -198,7 +198,41 @@ export async function markGiftReady(db: Db, sub: string, ready = true) {
     const me = await findPlayer(q, sub)
     if (!me) throw new GameError('Bạn chưa tham gia cuộc chơi.')
     if (game.phase === 'join') throw new GameError('Cuộc chơi chưa rút thiệp.')
+    if (ready && game.phase === 'drawn' && !me.drawn_at)
+      throw new GameError('Bạn cần mở thiệp mình tặng trước, ở trang chủ.')
     await q.query('update players set gift_ready = $2 where id = $1', [me.id, ready])
+  })
+}
+
+export interface DrawnCard {
+  slot: number
+  nickname: string
+  wishes: string[]
+  note: string
+}
+
+/**
+ * Người chơi tự mở thiệp mình tặng (màn đèn chạy ở Vòng 2). Kết quả đã chia sẵn lúc quản trò rút thiệp;
+ * hàm này chỉ ghi nhận "đã rút" và trả thiệp được chia. Gọi lại thì trả đúng thiệp đó, không đổi gì.
+ */
+export async function drawMyCard(db: Db, sub: string): Promise<DrawnCard> {
+  return db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn')
+    const me = await findPlayer(q, sub)
+    if (!me) throw new GameError('Bạn chưa tham gia cuộc chơi.')
+    if (!me.recipient_id) throw new GameError('Bạn chưa được chia thiệp. Báo quản trò nhé.')
+    const rows = await q.query<PlayerRow>(
+      'select slot, nickname, wishes, note from players where id = $1',
+      [me.recipient_id],
+    )
+    const r = rows[0]
+    if (!r) throw new GameError('Không tìm thấy thiệp được chia. Báo quản trò nhé.')
+    await q.query(
+      'update players set drawn_at = coalesce(drawn_at, now()), assignment_changed = false where id = $1',
+      [me.id],
+    )
+    return { slot: r.slot, nickname: r.nickname, wishes: [...(r.wishes ?? [])], note: r.note ?? '' }
   })
 }
 
@@ -255,7 +289,9 @@ export async function redraw(db: Db) {
     requirePhase(game, 'drawn')
     if (game.reveal_started_at)
       throw new GameError('Đã bắt đầu tặng quà nên không rút lại được nữa.')
-    await q.query('update players set recipient_id = null, gift_ready = false')
+    await q.query(
+      'update players set recipient_id = null, gift_ready = false, drawn_at = null, assignment_changed = false',
+    )
     await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null where id = 1`)
   })
 }
@@ -317,10 +353,13 @@ async function removeWhere(db: Db, match: (p: PlayerRow) => boolean) {
       const next = removeFromRing(ring, playerId)
       const giver = players.find((p) => p.recipient_id === playerId)
       if (giver) {
-        await q.query('update players set recipient_id = $2 where id = $1', [
-          giver.id,
-          next.get(giver.id),
-        ])
+        // Người tặng được chia thiệp khác: phải mở lại thiệp mới và mua quà khác.
+        await q.query(
+          `update players set recipient_id = $2, gift_ready = false,
+                  assignment_changed = (drawn_at is not null), drawn_at = null
+            where id = $1`,
+          [giver.id, next.get(giver.id)],
+        )
       }
       await q.query('update game set reveal_order = array_remove(reveal_order, $1) where id = 1', [
         playerId,
