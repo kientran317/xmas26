@@ -106,7 +106,7 @@ Mọi bước ngẫu nhiên chạy ở máy chủ, bằng nguồn ngẫu nhiên 
 | --- | --- | --- |
 | Gán nickname | Ghép ngẫu nhiên một tính từ tiếng Anh đứng trước với một nhân vật, ví dụ Sleepy Santa; trùng thì bốc lại | Tính từ tối đa 10 ký tự, nhân vật tối đa 12 ký tự; trên cây hiện hai dòng, tính từ trên, nhân vật dưới, để vừa thiệp trên cây |
 | Vị trí trên cây | Không có số ô cố định: cây mọc thêm hàng khi thêm người (hàng 1, 2, 3, 4… từ đỉnh xuống). Mỗi thiệp mới vào một ô trống ngẫu nhiên trong các hàng đang có | Không theo thứ tự tham gia |
-| Rút thiệp | Xáo danh sách người chơi; người thứ i tặng người thứ i+1, người cuối tặng người đầu | Một vòng duy nhất: không ai tự tặng mình, không có cặp tặng qua lại |
+| Rút thiệp | Xáo danh sách người chơi; người thứ i tặng người thứ i+1, người cuối tặng người đầu. Ưu tiên cùng gu (`lib/taste.ts`): đọc gu từ 3 món quà và lưu ý của mỗi thiệp theo từ khoá (cà phê và trà, bàn làm việc, công nghệ, đồ mặc, chăm sóc, ngủ nghỉ, ăn vặt, bình ly, đọc xem chơi); xáo 40 vòng, giữ vòng có tổng số gu chung giữa người tặng và người nhận cao nhất | Một vòng duy nhất: không ai tự tặng mình, không có cặp tặng qua lại. Chỉ ưu tiên, không bắt buộc, để kết quả vẫn ngẫu nhiên và khó đoán người tặng; không ai xem được kết quả |
 | Thứ tự công bố | Xáo thêm một lần, độc lập với vòng tặng, rồi lưu vào reveal\_order | Không trùng thứ tự của vòng tặng |
 | Gỡ người sau khi rút | Người tặng của người bị gỡ nhận recipient\_id của người bị gỡ | Sau khi gỡ còn tối thiểu 3 người |
 

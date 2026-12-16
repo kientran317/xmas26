@@ -5,7 +5,6 @@ import { randomUUID } from 'node:crypto'
 import type { Db, Queryable } from './db'
 import {
   cryptoRng,
-  drawRing,
   makeRevealOrder,
   pickNickname,
   pickSlot,
@@ -13,6 +12,7 @@ import {
   shuffle,
   type Rng,
 } from './algo'
+import { drawRingByTaste, tastesOf } from './taste'
 import { DECOY_PREFIX, isDecoy, type GameRow, type Phase, type PlayerRow } from './views'
 
 export class GameError extends Error {}
@@ -271,7 +271,9 @@ export async function draw(db: Db, rng: Rng = cryptoRng) {
     await q.query(`delete from players where google_sub like $1`, [DECOY_PREFIX + '%'])
     const players = await loadPlayers(q)
     const ids = players.map((p) => p.id)
-    const ring = drawRing(ids, rng)
+    // Ưu tiên người tặng cùng gu với người nhận (đọc từ thiệp); vẫn ngẫu nhiên, không ai xem được.
+    const tastes = new Map(players.map((p) => [p.id, tastesOf(p.wishes ?? [], p.note ?? '')]))
+    const ring = drawRingByTaste(ids, tastes, rng)
     const order = makeRevealOrder(ids, ring, rng)
     for (const [giver, recipient] of ring) {
       await q.query('update players set recipient_id = $2, gift_ready = false where id = $1', [

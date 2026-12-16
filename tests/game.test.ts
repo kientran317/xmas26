@@ -162,6 +162,32 @@ describe('Rút thiệp', () => {
     }
   })
 
+  it('ưu tiên người tặng cùng gu với người nhận, đọc từ thiệp', async () => {
+    const cards = [
+      ['Hạt cà phê', 'Phin cà phê', 'Trà ô long'],
+      ['Áo khoác', 'Balo', 'Vớ'],
+      ['Kem dưỡng tay', 'Son dưỡng', 'Xịt khoáng'],
+      ['Sạc dự phòng', 'Tai nghe', 'Cáp sạc'],
+    ]
+    let sameTaste = 0
+    const runs = 10
+    for (let seed = 0; seed < runs; seed++) {
+      db = await freshDb()
+      for (let i = 0; i < 12; i++) {
+        await joinGame(db, `sub-${i}`, `Người ${i}`)
+        await saveCard(db, `sub-${i}`, cards[i % 4], '')
+      }
+      await draw(db, seededRng(seed))
+      const r = await ring()
+      expect(isSingleRing(r)).toBe(true)
+      const { players } = await loadState(db)
+      const group = new Map(players.map((p) => [p.id, p.wishes![0]]))
+      for (const [g, rec] of r) if (group.get(g) === group.get(rec)) sameTaste++
+    }
+    // Rút thường: trung bình khoảng 2 trên 12 cặp cùng nhóm. Ưu tiên gu: cao hơn hẳn.
+    expect(sameTaste / runs).toBeGreaterThan(4)
+  })
+
   it('báo đã chuẩn bị quà chỉ sau khi rút thiệp', async () => {
     await joinAndHang(3)
     await expect(markGiftReady(db, 'sub-0')).rejects.toThrow(/chưa rút thiệp/)
