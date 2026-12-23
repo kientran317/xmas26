@@ -22,7 +22,7 @@ export const OPEN_LABEL = '💌 Xem thiệp và gói quà'
 export function CompactHead({ view }: { view: TreeView }) {
   const { game, me, round2 } = view
   const steps = STEPS(game.budget)
-  const cur = game.phase === 'drawn' ? 1 : 2
+  const cur = 1
   let line = ''
   let nudge = false
   if (game.phase === 'drawn' && round2) {
@@ -37,8 +37,6 @@ export function CompactHead({ view }: { view: TreeView }) {
             ? 'Còn 1 người nữa là sao sáng hết!'
             : `Còn ${left} người nữa là sao sáng hết`
     }
-  } else if (game.phase === 'revealed') {
-    line = steps[2].when ?? ''
   }
   return (
     <header className="c-head">
@@ -47,29 +45,35 @@ export function CompactHead({ view }: { view: TreeView }) {
         <span>{game.name}</span>
         {view.adminLink && <a href="/quan-tro" className="c-admin">Quản trò</a>}
       </div>
-      <div
-        className="rail"
-        aria-label="Lịch trình"
-        style={{ gridTemplateColumns: steps.map((_, i) => (i === cur ? 'minmax(0, 1fr)' : 'auto')).join(' ') }}
-      >
-        {steps.map((s, i) => {
-          const st = i < cur ? 'Đã xong' : i === cur ? 'Đang diễn ra' : 'Tiếp theo'
-          const cls = i < cur ? 'done' : i === cur ? 'now' : ''
-          return (
-            <span key={i} className={`rail-step ${cls}`}>
-              <span className="st">{st}</span>
-              {i === cur ? (
-                <>
-                  <span className="tt">{s.icon} {s.t}</span>
-                  {line && <span className={`ds${nudge ? ' nudge' : ''}`}>{line}</span>}
-                </>
-              ) : (
-                <span className="tt">{s.icon} {i < cur ? '✓' : (s.when ?? '').replace(/^.*?, /, '').replace(/ ·.*$/, '')}</span>
-              )}
-            </span>
-          )
-        })}
-      </div>
+      {game.phase === 'revealed' ? (
+        <p className="thanks">
+          Cảm ơn bạn đã cùng tham gia mùa đầu tiên, cũng có thể là mùa cuối cùng chúng ta cùng chơi với nhau như một team. Chúc bạn Giáng sinh an lành và ấm áp nhé!
+        </p>
+      ) : (
+        <div
+          className="rail"
+          aria-label="Lịch trình"
+          style={{ gridTemplateColumns: steps.map((_, i) => (i === cur ? 'minmax(0, 1fr)' : 'auto')).join(' ') }}
+        >
+          {steps.map((s, i) => {
+            const st = i < cur ? 'Đã xong' : i === cur ? 'Đang diễn ra' : 'Tiếp theo'
+            const cls = i < cur ? 'done' : i === cur ? 'now' : ''
+            return (
+              <span key={i} className={`rail-step ${cls}`}>
+                <span className="st">{st}</span>
+                {i === cur ? (
+                  <>
+                    <span className="tt">{s.icon} {s.t}</span>
+                    {line && <span className={`ds${nudge ? ' nudge' : ''}`}>{line}</span>}
+                  </>
+                ) : (
+                  <span className="tt">{s.icon} {i < cur ? '✓' : (s.when ?? '').replace(/^.*?, /, '').replace(/ ·.*$/, '')}</span>
+                )}
+              </span>
+            )
+          })}
+        </div>
+      )}
     </header>
   )
 }
