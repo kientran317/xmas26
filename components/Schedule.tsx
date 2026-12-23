@@ -14,7 +14,7 @@ export const STEPS = (budget: string) => [
   },
   {
     icon: '🎅🏻',
-    when: 'Thứ Sáu, 25/12 · Giáng sinh',
+    when: 'Thứ Năm, 24/12 · Đêm Giáng sinh',
     t: 'Tặng quà, lật thiệp',
     d: 'Mọi người mang quà tới, cùng lật thiệp xem ai tặng ai.',
   },
