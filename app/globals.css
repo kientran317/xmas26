@@ -336,7 +336,24 @@ p { margin: 0; }
 .c-title h1 { font: 800 24px/1.1 var(--font-display); white-space: nowrap; }
 .c-title span { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--sage-100); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-title .c-admin { font-size: 13px; font-weight: 600; }
-.thanks { margin-bottom: 16px; font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--star); text-wrap: pretty; }
+/* Bưu thiếp cảm ơn: viền sọc thư máy bay, lời viết tay, tem và dấu bưu điện */
+.postcard {
+  width: 100%; margin: 8px 0 18px; padding: 8px; border-radius: 10px; color: var(--ink); transform: rotate(-1.2deg);
+  background: repeating-linear-gradient(-45deg, var(--berry) 0 12px, var(--paper) 12px 20px, var(--pine-500) 20px 32px, var(--paper) 32px 40px);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .22), 0 14px 28px rgba(0, 0, 0, .25);
+}
+.pc-in { display: grid; grid-template-columns: minmax(0, 1fr) 112px; border-radius: 5px; background: var(--paper); }
+.pc-msg { padding: 14px 12px 14px 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px; font: 500 16px/1.35 var(--font-hand); text-wrap: pretty; }
+.pc-msg p:last-child { color: var(--berry); }
+.pc-side { margin: 12px 0; padding: 0 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border-left: 1.5px solid var(--line-strong); }
+.pc-post { position: relative; height: 62px; }
+.pc-stamp { position: absolute; right: 0; top: 0; width: 50px; height: 60px; transform: rotate(3deg); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+.pc-mark { position: absolute; z-index: 1; left: -4px; top: 10px; width: 78px; color: var(--ink-2); opacity: .75; transform: rotate(-10deg); }
+.pc-mark text { fill: currentColor; stroke: none; font: 800 10.5px var(--font-display); }
+.pc-side dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.pc-side dl > div { display: flex; align-items: baseline; gap: 6px; padding-bottom: 3px; border-bottom: 1.5px dashed var(--line-strong); }
+.pc-side dt { flex: none; font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.pc-side dd { margin: 0; min-width: 0; font: 700 14px/1.15 var(--font-display); }
 .rail { display: grid; gap: 8px; width: 100%; color: #fff; }
 .rail-step { display: flex; flex-direction: column; gap: 2px; padding-top: 7px; border-top: 3px solid var(--pine-600); min-width: 0; }
 .rail-step.done { border-top-color: var(--pine-500); }

@@ -46,9 +46,7 @@ export function CompactHead({ view }: { view: TreeView }) {
         {view.adminLink && <a href="/quan-tro" className="c-admin">Quản trò</a>}
       </div>
       {game.phase === 'revealed' ? (
-        <p className="thanks">
-          Cảm ơn bạn đã cùng tham gia mùa đầu tiên, cũng có thể là mùa cuối cùng chúng ta cùng chơi với nhau như một team. Chúc bạn Giáng sinh an lành và ấm áp nhé!
-        </p>
+        <div className="mob-only"><Postcard view={view} /></div>
       ) : (
         <div
           className="rail"
@@ -75,6 +73,43 @@ export function CompactHead({ view }: { view: TreeView }) {
         </div>
       )}
     </header>
+  )
+}
+
+/** Bưu thiếp cảm ơn, thay thanh lịch trình sau khi đã hiện tên. Điện thoại: trên cây; máy tính: cột bên phải. */
+export function Postcard({ view }: { view: TreeView }) {
+  return (
+    <section className="postcard" aria-label="Bưu thiếp cảm ơn">
+      <div className="pc-in">
+        <div className="pc-msg">
+          <p>Cảm ơn bạn đã cùng tham gia mùa đầu tiên, cũng có thể là mùa cuối cùng chúng ta cùng chơi với nhau như một team.</p>
+          <p>Chúc bạn Giáng sinh an lành và ấm áp nhé!</p>
+        </div>
+        <div className="pc-side">
+          <div className="pc-post" aria-hidden>
+            <svg className="pc-mark" viewBox="0 0 90 60" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="30" cy="30" r="25" />
+              <circle cx="30" cy="30" r="19" />
+              <path d="M57 18q6-5 12 0t12 0 8 0M57 27q6-5 12 0t12 0 8 0M57 36q6-5 12 0t12 0 8 0M57 45q6-5 12 0t12 0 8 0" />
+              <text x="30" y="29" textAnchor="middle">24.12</text>
+              <text x="30" y="40" textAnchor="middle">2026</text>
+            </svg>
+            <svg className="pc-stamp" viewBox="0 0 48 58">
+              <rect x="1.5" y="1.5" width="45" height="55" fill="#fff" stroke="var(--paper)" strokeWidth="3" strokeDasharray="0 5" strokeLinecap="round" />
+              <rect x="6" y="6" width="36" height="46" fill="var(--pine-700)" />
+              <rect x="21.5" y="42" width="5" height="6" fill="var(--trunk)" />
+              <path d="M24 14l8 11h-4l7 9h-4l6 9H11l6-9h-4l7-9h-4z" fill="var(--pine-500)" />
+              <circle cx="21" cy="29" r="1.6" fill="var(--star)" /><circle cx="28" cy="35" r="1.6" fill="var(--berry)" /><circle cx="19" cy="39" r="1.6" fill="#fff" />
+              <path transform="translate(18 7) scale(.5)" fill="var(--star)" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+            </svg>
+          </div>
+          <dl>
+            <div><dt>Gửi</dt><dd>{view.me?.nickname ?? 'Cả team'}</dd></div>
+            <div><dt>Từ</dt><dd>{view.count} Santa</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
   )
 }
 

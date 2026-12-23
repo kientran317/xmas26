@@ -11,6 +11,7 @@ import {
   CompactHead,
   DrawPopup,
   OPEN_LABEL,
+  Postcard,
   RevealSheet,
   Toast,
   newestLit,
@@ -196,6 +197,7 @@ export function Home({
         </section>
 
         <aside className="home-aside">
+          {game.phase === 'revealed' && <div className="desk-only"><Postcard view={view} /></div>}
           <Cta view={view} />
           {view.names && (
             <div className="names-panel">
