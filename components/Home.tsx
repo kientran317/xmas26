@@ -32,7 +32,7 @@ export function Home({
   justWrapped?: boolean
 }) {
   const [view, setView] = useState(initial)
-  const [open, setOpen] = useState<{ card: TreeCard; own?: boolean } | null>(null)
+  const [open, setOpen] = useState<{ card: TreeCard; own?: boolean; given?: boolean } | null>(null)
   const [flash, setFlash] = useState(justHung)
   const [toast, setToast] = useState<string | null>(null)
   const [pop, setPop] = useState<number | null>(null)
@@ -125,6 +125,7 @@ export function Home({
 
   const mustDraw = game.phase === 'drawn' && !!me && !me.drawn && flow.stage === 'idle'
   const myCard = view.cards.find((c) => c.mine)
+  const givenCard = view.cards.find((c) => c.assigned)
 
   const [justDrew, setJustDrew] = useState(false)
   const afterReveal = async () => {
@@ -198,7 +199,7 @@ export function Home({
 
         <aside className="home-aside">
           {game.phase === 'revealed' && <div className="desk-only"><Postcard view={view} /></div>}
-          <Cta view={view} />
+          <Cta view={view} onOpenGiven={givenCard && (() => setOpen({ card: givenCard, given: true }))} />
           {view.names && (
             <div className="names-panel">
               <h2>{view.names.length} Santa đang chơi</h2>
@@ -231,7 +232,7 @@ export function Home({
       {open && open.card.wishes && (
         <CardSheet
           title={open.card.nickname}
-          kicker={open.own ? 'Thiệp của bạn' : undefined}
+          kicker={open.own ? 'Thiệp của bạn' : open.given ? 'Thiệp bạn đã tặng' : undefined}
           wishes={open.card.wishes}
           note={open.card.note}
           owner={open.card.realName}
@@ -272,7 +273,7 @@ function CountLine({ view }: { view: TreeView }) {
   )
 }
 
-function Cta({ view }: { view: TreeView }) {
+function Cta({ view, onOpenGiven }: { view: TreeView; onOpenGiven?: () => void }) {
   const { game, me, signedIn } = view
   if (!signedIn) {
     return game.phase === 'join' ? (
@@ -317,9 +318,12 @@ function Cta({ view }: { view: TreeView }) {
   }
   return (
     <div className="cta dock-cta">
-      <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
-        {game.phase === 'revealed' ? 'Xem lại thiệp bạn đã tặng' : OPEN_LABEL}
-      </a>
+      {game.phase === 'drawn' ? (
+        <a className="btn" href="/la-tham">{OPEN_LABEL}</a>
+      ) : (
+        // Sau khi hiện tên không còn gì để làm ở trang riêng: mở thiệp ngay trên cây.
+        onOpenGiven && <button type="button" className="btn-ghost" onClick={onOpenGiven}>Xem lại thiệp bạn đã tặng</button>
+      )}
     </div>
   )
 }
