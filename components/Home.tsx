@@ -147,7 +147,7 @@ export function Home({
   }, [justDrew, me?.drawn, litCount])
 
   return (
-    <main className={`home${compact ? ' r2-home' : ''}`}>
+    <main className={`home${compact ? ' r2-home' : ''}${game.phase === 'revealed' ? ' no-dock' : ''}`}>
       {compact ? (
         <CompactHead view={view} />
       ) : (
@@ -199,7 +199,7 @@ export function Home({
 
         <aside className="home-aside">
           {game.phase === 'revealed' && <div className="desk-only"><Postcard view={view} /></div>}
-          <Cta view={view} onOpenGiven={givenCard && (() => setOpen({ card: givenCard, given: true }))} />
+          <Cta view={view} />
           {view.names && (
             <div className="names-panel">
               <h2>{view.names.length} Santa đang chơi</h2>
@@ -223,6 +223,16 @@ export function Home({
                   , nhớ giữ kín nhé.
                 </p>
               ) : null}
+            </div>
+          )}
+          {game.phase === 'revealed' && (givenCard || myCard) && (
+            <div className="cta" style={{ gap: 12 }}>
+              {givenCard && (
+                <button type="button" className="btn-ghost" onClick={() => setOpen({ card: givenCard, given: true })}>Xem lại thiệp bạn đã tặng</button>
+              )}
+              {myCard && (
+                <button type="button" className="btn-ghost" onClick={() => setOpen({ card: myCard, own: true })}>Xem lại thiệp của bạn</button>
+              )}
             </div>
           )}
           {view.adminLink && !compact && <a className="admin-link" href="/quan-tro">Trang quản trò</a>}
@@ -273,7 +283,7 @@ function CountLine({ view }: { view: TreeView }) {
   )
 }
 
-function Cta({ view, onOpenGiven }: { view: TreeView; onOpenGiven?: () => void }) {
+function Cta({ view }: { view: TreeView }) {
   const { game, me, signedIn } = view
   if (!signedIn) {
     return game.phase === 'join' ? (
@@ -308,6 +318,8 @@ function Cta({ view, onOpenGiven }: { view: TreeView; onOpenGiven?: () => void }
       </div>
     )
   }
+  // Sau khi hiện tên: hai nút xem lại thiệp nằm ở cuối trang, không ghim ở đáy màn hình.
+  if (game.phase === 'revealed') return null
   if (game.phase === 'join') {
     // Nút chính ghim ở đáy màn hình điện thoại; dòng xem nickname nằm trong khung Santa đang chơi.
     return (
@@ -318,12 +330,7 @@ function Cta({ view, onOpenGiven }: { view: TreeView; onOpenGiven?: () => void }
   }
   return (
     <div className="cta dock-cta">
-      {game.phase === 'drawn' ? (
-        <a className="btn" href="/la-tham">{OPEN_LABEL}</a>
-      ) : (
-        // Sau khi hiện tên không còn gì để làm ở trang riêng: mở thiệp ngay trên cây.
-        onOpenGiven && <button type="button" className="btn-ghost" onClick={onOpenGiven}>Xem lại thiệp bạn đã tặng</button>
-      )}
+      <a className="btn" href="/la-tham">{OPEN_LABEL}</a>
     </div>
   )
 }

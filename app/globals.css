@@ -318,6 +318,7 @@ p { margin: 0; }
   .tree-shape { width: calc(100% + 40px); }
   .tree .tag::before { top: -14px; height: 16px; }
   .home { padding-bottom: 104px; }
+  .home.no-dock { padding-bottom: 28px; }
   .dock-cta {
     position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
     padding: 20px 16px calc(14px + env(safe-area-inset-bottom));
