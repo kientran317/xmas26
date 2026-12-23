@@ -165,7 +165,6 @@ export interface RevealState {
   step: number
   total: number
   names: string[]
-  nicknames: string[]
   /** Chỉ các thiệp đã mở. Thiệp cuối là thiệp đang lật. */
   cards: RevealCard[]
   /** Cả vòng ai tặng ai, chỉ có ở màn kết. */
@@ -195,6 +194,12 @@ export function round2Counts(players: PlayerRow[]): Round2Counts {
     drawn: real.filter((p) => !!p.drawn_at).length,
     ready: real.filter((p) => p.gift_ready).length,
   }
+}
+
+/** Từ lúc bắt đầu tặng quà, dưới gốc cây luôn đủ quà của mọi người, kể cả ai quên bấm Đã gói quà. */
+function treeCounts(game: GameRow, players: PlayerRow[]): Round2Counts {
+  const c = round2Counts(players)
+  return game.reveal_started_at || game.phase === 'revealed' ? { ...c, ready: c.total } : c
 }
 
 export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): TreeView {
@@ -236,7 +241,7 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     count: hung.length,
     cards,
     names,
-    round2: afterDraw ? round2Counts(players) : null,
+    round2: afterDraw ? treeCounts(game, players) : null,
     me: me
       ? {
           nickname: me.nickname,
@@ -338,9 +343,8 @@ export function revealView(game: GameRow, players: PlayerRow[]): RevealState | n
   return {
     step: log.length,
     total: ring.length,
-    names: ring.map((p) => p.real_name).sort(vnCollator.compare),
     // Theo bảng chữ cái, để thứ tự không cho biết ai là người kế tiếp.
-    nicknames: ring.map((p) => p.nickname).sort(),
+    names: ring.map((p) => p.real_name).sort(vnCollator.compare),
     cards: [...parts].flatMap(([id, part]) => {
       const x = byId.get(id)
       if (!x) return []

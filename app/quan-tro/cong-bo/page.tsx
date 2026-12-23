@@ -18,5 +18,9 @@ export default async function Page() {
       </main>
     )
   }
-  return <RevealScreen initial={data.reveal} total={data.board.joined} revealed={data.board.game.phase === 'revealed'} />
+  const { cards, people, game } = data.board
+  const tags = cards.filter((c) => !c.decoy).map(({ slot, nickname }) => ({ slot, nickname })).sort((a, b) => a.slot - b.slot)
+  return (
+    <RevealScreen initial={data.reveal} tags={tags} names={people.map((p) => p.realName)} revealed={game.phase === 'revealed'} />
+  )
 }

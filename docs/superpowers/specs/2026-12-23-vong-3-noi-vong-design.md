@@ -12,7 +12,8 @@ Người dùng chốt ngày 23/12/2026, sau khi bấm thử bản mẫu `de-xuat
 
 **Quy tắc**
 - Vòng bắt đầu từ người đầu tiên trong `reveal_order`, rồi đi ngược từ người nhận tới người tặng.
-- Bổ sung theo yêu cầu người dùng: quản trò bấm một nickname ở dải dưới để lật đúng thiệp đó, dùng lẫn với nối vòng lúc nào cũng được. Thiệp tự chọn luôn bắt đầu bằng lật tên, kể cả khi chủ thiệp đã lộ là Santa, vì cả team chưa biết nickname đó là của ai. Thiệp bỏ dở vẫn được nối vòng đi qua sau.
+- Bổ sung 24/12: màn chiếu dùng chính cây thông của trang chủ thay cho bố cục hai cột và dải nickname. Nút chính cho đèn chạy tới thiệp kế; thiệp mở ra giống tấm đọc thiệp, chạm ô úp để lật tên và Santa; thiệp lật xong sáng đèn, hiện tên trên cây.
+- Bổ sung theo yêu cầu người dùng: quản trò chạm một thiệp trên cây để lật đúng thiệp đó, dùng lẫn với nối vòng lúc nào cũng được. Thiệp tự chọn luôn bắt đầu bằng lật tên, kể cả khi chủ thiệp đã lộ là Santa, vì cả team chưa biết nickname đó là của ai. Thiệp bỏ dở vẫn được nối vòng đi qua sau.
 - Máy chủ giữ những gì đã lật (`game.reveal_log`) và chỉ trả cho màn chiếu phần đã lật, nên chính quản trò cũng không xem trước được. Tải lại trang vẫn ở đúng thiệp.
 - Dải nickname xếp theo bảng chữ cái, để không lộ ai kế tiếp.
 - Trước khi Hiện tên cho cả team, điện thoại không nhận ai tặng ai. Sau đó, người chơi mở thiệp nào cũng thấy tên thật và Santa (người dùng yêu cầu thêm ngày 23/12); khách và tài khoản chưa tham gia thì không.

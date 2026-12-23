@@ -396,7 +396,7 @@ describe('Công bố', () => {
     const rng = seededRng(5)
     for (let k = 0; !v.pairs && k < 200; k++) {
       if (rng(3) === 0) {
-        const n = v.nicknames[rng(v.nicknames.length)]
+        const n = players[rng(players.length)].nickname
         const was = v.cards.find((c) => c.nickname === n)
         v = await step(n)
         const now = v.cards.find((c) => c.nickname === n)!

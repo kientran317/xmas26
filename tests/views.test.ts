@@ -371,11 +371,20 @@ describe('Quy tắc không được vi phạm', () => {
     expect(shape(...done)).toEqual([['Sneaky Elf', 'Dũng', 'Chi']])
     expect(shape(...done, 'chain:id-2')).toEqual([['Sneaky Elf', 'Dũng', 'Chi'], ['Chatty Candy Cane', 'Chi', null]])
     expect(shape(...done, 'open:id-1')).toEqual([['Sneaky Elf', 'Dũng', 'Chi'], ['Sunburnt Snowman', null, null]])
-    // Danh sách tên và nickname xếp theo bảng chữ cái, không theo vòng; không lộ id.
+    // Danh sách tên xếp theo bảng chữ cái, không theo vòng; không lộ id.
     expect(at('open:id-3').names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
-    expect(at('open:id-3').nicknames).toEqual([...NICKS].sort())
     expect(at(...done).pairs).toBeNull()
     expect(JSON.stringify(at(...done, 'end'))).not.toMatch(/giver|recipient|id-|sub-/)
+  })
+
+  it('từ lúc bắt đầu tặng quà, cây có đủ quà của mọi người; trước đó chỉ tính người đã gói', () => {
+    const players = makePlayers('drawn').map((p, i) => ({ ...p, gift_ready: i === 0 }))
+    const ready = (g: ReturnType<typeof game>) => treeView(g, players, { kind: 'guest' }).round2!.ready
+    expect(ready(game('drawn'))).toBe(1)
+    expect(ready(game('drawn', true))).toBe(4)
+    expect(ready(game('revealed'))).toBe(4)
+    // Bảng quản trò vẫn đếm đúng số người đã bấm Đã gói quà.
+    expect(adminView(game('drawn', true), players, null).ready).toBe(1)
   })
 
   it('màn kết có đủ ai tặng ai, kể cả khi hiện tên từ xa mà không lật', () => {
