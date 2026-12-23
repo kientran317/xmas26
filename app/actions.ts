@@ -9,10 +9,12 @@ import { getDb } from '@/lib/db'
 import {
   GameError,
   addDecoys,
+  advanceReveal,
   removeDecoys,
   draw,
   drawMyCard,
   joinGame,
+  loadState,
   type DrawnCard,
   markGiftReady,
   redraw,
@@ -23,6 +25,7 @@ import {
   updateSettings,
 } from '@/lib/game'
 import { getSession, isAdmin } from '@/lib/session'
+import { revealView, type RevealState } from '@/lib/views'
 
 export type ActionState = { error?: string; ok?: string } | undefined
 
@@ -148,9 +151,25 @@ export async function removeDecoysAction(): Promise<ActionState> {
   }, 'Đã gỡ hết thiệp mẫu.')
 }
 
-export async function startRevealAction(): Promise<ActionState> {
-  return run(async () => {
+async function revealStep(fn: () => Promise<void>): Promise<{ error?: string; state?: RevealState }> {
+  const r = await run(async () => {
     await requireAdmin()
-    await startReveal(await getDb())
+    await fn()
+  })
+  if (r?.error) return { error: r.error }
+  const { game, players } = await loadState(await getDb())
+  return { state: revealView(game, players) ?? undefined }
+}
+
+/** Mở buổi tặng quà: app của mọi người hiện mốc này. */
+export async function startRevealAction() {
+  return revealStep(async () => startReveal(await getDb()))
+}
+
+/** Lật thêm một bước; chỉ trả phần đã lật. */
+export async function advanceRevealAction(from: number) {
+  return revealStep(async () => {
+    if (!Number.isInteger(from)) throw new GameError('Thiếu bước đang lật.')
+    await advanceReveal(await getDb(), from)
   })
 }

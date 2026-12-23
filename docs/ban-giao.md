@@ -44,7 +44,8 @@ Hai bảng là đủ: một dòng cho cuộc chơi và một dòng cho mỗi ng�
 | name | text | Tên cuộc chơi |
 | budget | text | Mặc định "350.000 đến 500.000 đ"; hiện trên cây, form viết thiệp và thiệp bạn tặng |
 | phase | join, drawn hoặc revealed | Ba trạng thái trong design doc |
-| reveal\_order | mảng id người chơi | Thứ tự lật thiệp, xáo riêng khi rút thiệp |
+| reveal\_order | mảng id người chơi | Xáo riêng khi rút thiệp; người đầu tiên là người mở đầu buổi lật |
+| reveal\_step | int | Đã lật tới bước nào trong buổi tặng quà |
 
 ### Bảng players
 
@@ -72,9 +73,9 @@ Máy chủ chỉ trả cho mỗi người phần họ được xem; trình duy�
 | Danh sách real\_name, xếp theo bảng chữ cái, không kèm nickname | Không | Có | Có | Có |
 | Bản ghi của chính mình: tên, nickname, thiệp | Có | Có | Có | Có |
 | Thiệp bạn tặng của mình: nickname và thiệp của người nhận | Không | Có | Có | Chỉ của mình |
-| Ai tặng mình | Không | Không | Không | Không |
+| Ai tặng ai | Không | Không | Có, khi mở từng thiệp; tài khoản chưa tham gia thì không | Trên màn tặng quà, từng người khi lật tới; sau công bố thì như người chơi |
 | Bảng quản trò: real\_name kèm gift\_ready, và riêng danh sách thiệp theo slot | Không | Không | Không | Có, không nối tên với nickname |
-| Màn công bố: nickname kèm real\_name theo reveal\_order | Không | Không | Có (trên cây) | Chỉ sau khi bấm Bắt đầu tặng quà; mốc mở hiện cho mọi người |
+| Màn tặng quà: nickname kèm real\_name và người tặng, nối vòng | Không | Không | Trên cây: nickname kèm real\_name và người tặng | Chỉ phần đã lật tới, sau khi bấm Lật thiệp đầu tiên; mốc mở hiện cho mọi người |
 
 Danh sách tên và danh sách thiệp trả cho người chơi và cho quản trò không dùng chung id hay chung thứ tự, để không ai nối được tên với nickname. Danh sách tên của quản trò không có id và không có thao tác; gỡ người chơi làm từ danh sách nickname, theo slot. Thiệp trả về cũng không kèm giờ treo.
 
@@ -96,7 +97,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
 | Quản trò | Hiện tên cho cả team | phase drawn | phase = revealed |
 
-Màn công bố chạy trên máy quản trò theo reveal\_order. Quản trò phải bấm Bắt đầu tặng quà (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại) thì máy chủ mới trả tên thật. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.
+Màn tặng quà chạy trên máy quản trò, lật nối vòng: bắt đầu từ người đầu tiên của reveal\_order, Santa vừa lộ là người nhận kế tiếp. Quản trò bấm Lật thiệp đầu tiên (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại và Gỡ người chơi) rồi lật từng bước; máy chủ ghi reveal\_step và chỉ trả phần đã lật, nên tải lại trang vẫn ở đúng thiệp. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.
 
 ## Thuật toán
 
@@ -107,7 +108,7 @@ Mọi bước ngẫu nhiên chạy ở máy chủ, bằng nguồn ngẫu nhiên 
 | Gán nickname | Ghép ngẫu nhiên một tính từ tiếng Anh đứng trước với một nhân vật, ví dụ Sleepy Santa; trùng thì bốc lại | Tính từ tối đa 10 ký tự, nhân vật tối đa 12 ký tự; trên cây hiện hai dòng, tính từ trên, nhân vật dưới, để vừa thiệp trên cây |
 | Vị trí trên cây | Không có số ô cố định: cây mọc thêm hàng khi thêm người (hàng 1, 2, 3, 4… từ đỉnh xuống). Mỗi thiệp mới vào một ô trống ngẫu nhiên trong các hàng đang có | Không theo thứ tự tham gia |
 | Rút thiệp | Xáo danh sách người chơi; người thứ i tặng người thứ i+1, người cuối tặng người đầu. Ưu tiên cùng gu (`lib/taste.ts`): đọc gu từ 3 món quà và lưu ý của mỗi thiệp theo từ khoá (cà phê và trà, bàn làm việc, công nghệ, đồ mặc, chăm sóc, ngủ nghỉ, ăn vặt, bình ly, đọc xem chơi); xáo 40 vòng, giữ vòng có tổng số gu chung giữa người tặng và người nhận cao nhất | Một vòng duy nhất: không ai tự tặng mình, không có cặp tặng qua lại. Chỉ ưu tiên, không bắt buộc, để kết quả vẫn ngẫu nhiên và khó đoán người tặng; không ai xem được kết quả |
-| Thứ tự công bố | Xáo thêm một lần, độc lập với vòng tặng, rồi lưu vào reveal\_order | Không trùng thứ tự của vòng tặng |
+| Thứ tự công bố | Nối vòng, đi từ người nhận tới người tặng; người mở đầu là người đầu của reveal\_order (đã xáo) | Đủ mọi người, mỗi người một lần |
 | Gỡ người sau khi rút | Người tặng của người bị gỡ nhận recipient\_id của người bị gỡ | Sau khi gỡ còn tối thiểu 3 người |
 
 Kho nickname khởi đầu, toàn bộ bằng tiếng Anh, 16 tính từ nhân 16 nhân vật:
@@ -189,14 +190,14 @@ App đạt khi mọi mục dưới đây đều kiểm tra được trên bản 
 - [ ] Đăng nhập cùng tài khoản Google trên máy khác thì vào đúng người chơi đó; một tài khoản chỉ tham gia được một lần.
 - [ ] Thiệp hiện trên cây ngay sau khi treo, ở vị trí ngẫu nhiên; sửa được trước khi rút thiệp và bị khoá sau đó.
 - [ ] Trước khi rút thiệp, người chơi chỉ thấy số đếm, không thấy tên ai đã tham gia.
-- [ ] Không phản hồi nào của máy chủ gửi cho người chơi chứa tên thật kèm nickname trước khi công bố, hay chứa ai tặng ai ở bất kỳ giai đoạn nào.
+- [ ] Không phản hồi nào của máy chủ gửi cho người chơi chứa tên thật kèm nickname trước khi công bố, hay chứa ai tặng ai trước khi công bố.
 - [ ] Nút Rút thiệp bị khoá khi còn người đã tham gia chưa treo thiệp hoặc dưới 3 người, và nói rõ còn thiếu bao nhiêu thiệp. Thiệp chỉ lưu được khi đủ 3 món quà; ngân sách 350.000 đến 500.000 đ hiện trên form viết thiệp và thiệp bạn tặng.
 - [ ] Sau khi rút thiệp, mỗi người thấy đúng một thiệp không phải của mình, mỗi thiệp có đúng một người tặng, và không có cặp tặng qua lại.
 - [ ] Bảng quản trò chỉ mở được bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL); tài khoản khác bị từ chối, và hiện đủ tên thật, nickname, thiệp, người nhận, tình trạng quà.
 - [ ] Gỡ một người chơi sau khi rút thiệp thì vòng tặng nối lại đúng và chỉ một thiệp bạn tặng thay đổi.
 - [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi thiệp bạn tặng.
-- [ ] Màn công bố lật thiệp theo thứ tự ngẫu nhiên, khác thứ tự vòng tặng, và không hiện ai tặng ai.
-- [ ] Sau khi bấm Hiện tên cho cả team, thiệp trên cây của mọi người hiện thêm tên thật; người chơi vẫn không thấy ai tặng mình.
+- [ ] Màn tặng quà lật nối vòng, hiện tên thật rồi người tặng; không gửi trước phần chưa lật; tải lại trang vẫn ở đúng thiệp.
+- [ ] Sau khi bấm Hiện tên cho cả team, cây sáng hết đèn và thiệp của mọi người hiện thêm tên thật; mở một thiệp thì thấy tên thật và Santa của người đó.
 - [ ] Giao diện dùng đúng token và phông, chữ tiếng Việt đủ dấu, vùng chạm tối thiểu 44px, dùng được ở chiều rộng 360px.
 - [ ] Có test tự động cho thuật toán rút thiệp và cho từng dòng của bảng quyền xem.
 
@@ -215,7 +216,7 @@ Tài liệu:
 Yêu cầu:
 - Đọc hết ba tài liệu trước khi viết code. Không mở được link nào thì dừng lại và nói rõ link đó.
 - Làm theo thứ tự: dựng dự án và schema; luồng người chơi; bảng quản trò; rút thiệp; màn công bố; hoàn thiện giao diện theo canvas.
-- Quy tắc không được vi phạm: máy chủ không bao giờ trả tên thật kèm nickname cho người chơi trước khi công bố, và không bao giờ trả ai tặng ai cho người chơi.
+- Quy tắc không được vi phạm: máy chủ không bao giờ trả tên thật kèm nickname cho người chơi trước khi công bố, và không bao giờ trả ai tặng ai cho người chơi trước khi công bố.
 - Viết test cho thuật toán rút thiệp và cho từng dòng của bảng quyền xem.
 - Sau mỗi bước, chạy thử và đối chiếu với tiêu chí nghiệm thu; báo mục nào chưa đạt.
 - Quyết định còn mở (gói Vercel): nhắc lại cho tôi ở cuối. Hướng dẫn tôi tạo OAuth client trên Google Cloud Console từng bước.

@@ -13,7 +13,7 @@ import {
   type Rng,
 } from './algo'
 import { drawRingByTaste, tastesOf } from './taste'
-import { DECOY_PREFIX, isDecoy, type GameRow, type Phase, type PlayerRow } from './views'
+import { DECOY_PREFIX, isDecoy, revealEnd, type GameRow, type Phase, type PlayerRow } from './views'
 
 export class GameError extends Error {}
 
@@ -22,7 +22,7 @@ export const MIN_PLAYERS = 3
 
 export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
   const rows = await q.query<GameRow>(
-    `select name, budget, phase, reveal_order, reveal_started_at, admin_sub from game where id = 1${lock ? ' for update' : ''}`,
+    `select name, budget, phase, reveal_order, reveal_started_at, reveal_step, admin_sub from game where id = 1${lock ? ' for update' : ''}`,
   )
   if (!rows[0]) throw new Error('Thiếu dòng game')
   return rows[0]
@@ -294,7 +294,7 @@ export async function redraw(db: Db) {
     await q.query(
       'update players set recipient_id = null, gift_ready = false, drawn_at = null, assignment_changed = false',
     )
-    await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null where id = 1`)
+    await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null, reveal_step = 0 where id = 1`)
   })
 }
 
@@ -321,6 +321,21 @@ export async function startReveal(db: Db) {
   })
 }
 
+/**
+ * Lật thêm một bước trên màn chiếu. `from` là bước trình duyệt đang đứng: bấm đúp hay mở hai tab
+ * thì chỉ lượt đầu có tác dụng.
+ */
+export async function advanceReveal(db: Db, from: number) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn')
+    if (!game.reveal_started_at) throw new GameError('Chưa bắt đầu tặng quà.')
+    const total = (await loadPlayers(q)).length
+    if (game.reveal_step !== from || from >= revealEnd(total)) return
+    await q.query('update game set reveal_step = reveal_step + 1 where id = 1')
+  })
+}
+
 export async function reveal(db: Db) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
@@ -342,6 +357,7 @@ async function removeWhere(db: Db, match: (p: PlayerRow) => boolean) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'join', 'drawn')
+    if (game.reveal_started_at) throw new GameError('Đã bắt đầu tặng quà nên không gỡ người chơi được nữa.')
     const players = await loadPlayers(q)
     const target = players.find(match)
     if (!target) throw new GameError('Không tìm thấy người chơi này.')

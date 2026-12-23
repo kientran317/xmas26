@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getAdminData } from '@/lib/data'
 import { RevealScreen } from '@/components/RevealScreen'
-import { StartReveal } from '@/components/StartReveal'
 
 export const metadata = { title: 'Bắt đầu tặng quà · Secret Santa' }
 
@@ -19,6 +18,5 @@ export default async function Page() {
       </main>
     )
   }
-  if (data.board.game.phase === 'drawn' && !data.board.game.revealStartedAt) return <StartReveal notOpened={data.board.joined - data.board.drawn} />
-  return <RevealScreen cards={data.reveal} revealed={data.board.game.phase === 'revealed'} />
+  return <RevealScreen initial={data.reveal} total={data.board.joined} revealed={data.board.game.phase === 'revealed'} />
 }

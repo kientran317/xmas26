@@ -15,7 +15,8 @@ const GIFT_COLORS: [string, string][] = [
   ['#4E9A80', '#FFFDF7'],
 ]
 
-export function StarApex({ counts }: { counts: Round2Counts }) {
+/** quiet: sau buổi tặng quà chỉ còn ngôi sao sáng trọn, không cần số đếm hai bên. */
+export function StarApex({ counts, quiet }: { counts: Round2Counts; quiet?: boolean }) {
   const { total, drawn, ready } = counts
   const full = total > 0 && drawn >= total
   const b = starBrightness(drawn, total)
@@ -24,8 +25,12 @@ export function StarApex({ counts }: { counts: Round2Counts }) {
   return (
     <div className="apex">
       <div className="stat l">
-        <b>💡 {drawn}/{total}</b>
-        <span>đã rút thiệp</span>
+        {!quiet && (
+          <>
+            <b>💡 {drawn}/{total}</b>
+            <span>đã rút thiệp</span>
+          </>
+        )}
       </div>
       <div
         className={`star${full ? ' full' : ''}`}
@@ -38,8 +43,12 @@ export function StarApex({ counts }: { counts: Round2Counts }) {
         {!full && <span className="pct" aria-hidden>{starPercent(drawn, total)}%</span>}
       </div>
       <div className="stat r">
-        <b>🎁 {ready}/{total}</b>
-        <span>quà dưới gốc cây</span>
+        {!quiet && (
+          <>
+            <b>🎁 {ready}/{total}</b>
+            <span>quà dưới gốc cây</span>
+          </>
+        )}
       </div>
     </div>
   )

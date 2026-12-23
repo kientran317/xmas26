@@ -17,7 +17,7 @@ Tài liệu đi kèm: giao diện ở canvas [Cây thông đổi quà: thiết k
 | Danh tính | App gán cho mỗi người một nickname Giáng sinh ngẫu nhiên khi tham gia |
 | Rút thiệp | Khi đủ thiệp, mỗi người được gán ngẫu nhiên một thiệp: nickname và wishlist của người nhận |
 | Bí mật | Không ai, kể cả quản trò, thấy trong app ai đứng sau nickname nào trước buổi tặng quà, hay ai tặng ai. Quản trò cũng tham gia chơi |
-| Công bố | Quản trò tự bấm trong buổi chia quà; chỉ công bố ai đứng sau nickname nào |
+| Công bố | Quản trò tự bấm trong buổi chia quà; màn hình chung hiện ai đứng sau nickname nào và ai tặng ai, sau đó điện thoại cũng xem lại được khi mở từng thiệp |
 | Giai đoạn | Tham gia và gửi thiệp, Rút thiệp, Công bố |
 
 **Có trong bản đầu:** tham gia và nhận nickname, đăng nhập bằng Google, viết và treo thiệp, cây thông chung, rút thiệp một nút, thiệp bạn tặng, tài khoản và bảng quản trò, màn Bắt đầu tặng quà (lật thiệp).
@@ -41,7 +41,7 @@ Năm điểm đầu đã chốt theo nhận xét của quản trò. Hai điểm 
 | 2 | Quản trò có tham gia chơi không? | (a) Không chơi, chỉ điều hành; (b) Có chơi, bảng bí mật đóng mặc định; (c) Có chơi và xem hết | (b) | Có quyền xem không có nghĩa là buộc phải xem. Ở (c), quản trò biết trước mình tặng ai và ai tặng mình | Chốt lại ngày 13/12/2026: quản trò có chơi, nhưng bảng quản trò không nối tên thật với nickname và không có ai tặng ai |
 | 3 | Thiệp hiện trên cây lúc nào? | (a) Ngay khi treo; (b) Niêm phong tới lúc rút thiệp, rồi mở đồng loạt | (b) | Ở (a), thấy ai vừa vào app là đoán được thiệp mới của ai. (b) còn tạo khoảnh khắc cả cây cùng sáng lên | (a) Ngay khi treo |
 | 4 | Sau khi rút thiệp, ai đọc được nội dung thiệp? | (a) Cả team, dưới nickname; (b) Chỉ người rút trúng | (a) | Đúng tinh thần cây thông chung và cho cả team cùng đoán. Đổi lại, nội dung thiệp có thể làm lộ người viết | (a) Cả team đọc được, chỉ hiện nickname |
-| 5 | Buổi tặng quà lộ những gì? | (a) Chỉ ai đứng sau nickname nào; (b) Thêm cả ai tặng ai | (b) | Người nhận biết cần cảm ơn ai, và việc lật thiệp đi được theo vòng tặng quà | (a) Chỉ ai đứng sau nickname nào |
+| 5 | Buổi tặng quà lộ những gì? | (a) Chỉ ai đứng sau nickname nào; (b) Thêm cả ai tặng ai | (b) | Người nhận biết cần cảm ơn ai, và việc lật thiệp đi được theo vòng tặng quà | (a) Chỉ ai đứng sau nickname nào. Đổi thành (b) ngày 23/12/2026: hiện cả ai tặng ai, trên màn hình chung rồi trên app |
 
 ### Phát sinh khi chuyển sang Vercel
 
@@ -91,10 +91,10 @@ Trước buổi tặng quà, mỗi người chơi chỉ biết ba điều về d
 | Nickname của một người | Người đó | Người đó | Cả team |
 | Nội dung thiệp | Ai đã đăng nhập, dưới nickname, ngay khi treo; chưa đăng nhập chỉ thấy nickname | Cả team, dưới nickname | Cả team, kèm tên thật |
 | Tôi tặng nickname nào | Chưa có | Người tặng | Người tặng |
-| Ai tặng tôi | Chưa có | Không ai | Không ai |
+| Ai tặng tôi | Chưa có | Không ai | Cả team, trên màn hình chung khi lật tới, rồi trên app khi mở từng thiệp |
 | Ai đã chuẩn bị quà (theo tên) | Chưa có | Quản trò | Quản trò |
 
-Từ 15/12, theo quyết định của quản trò, người đã đăng nhập thấy danh sách tên (khung "N Santa đang chơi") ở mọi vòng, kể cả giai đoạn đầu; danh sách không kèm nickname và không có thiệp mẫu. Lưu ý: ai theo dõi sát có thể đoán được nếu tên mới và thiệp mới hiện cùng lúc. Quản trò thấy danh sách tên để soát tên lạ, nhưng không kèm nickname. Màn Bắt đầu tặng quà là chỗ duy nhất app hiện tên kèm nickname trước khi hiện tên cho cả team; quản trò phải bấm bắt đầu, và app của mọi người hiện lúc bắt đầu. Màn này không bao giờ cho biết ai tặng ai. Sau buổi tặng quà, mỗi người tặng tự suy ra được tên thật của người mình tặng, vì đã biết nickname của họ. Người nhận thì không biết ai tặng mình, trừ khi người tặng tự nói.
+Từ 15/12, theo quyết định của quản trò, người đã đăng nhập thấy danh sách tên (khung "N Santa đang chơi") ở mọi vòng, kể cả giai đoạn đầu; danh sách không kèm nickname và không có thiệp mẫu. Lưu ý: ai theo dõi sát có thể đoán được nếu tên mới và thiệp mới hiện cùng lúc. Quản trò thấy danh sách tên để soát tên lạ, nhưng không kèm nickname. Màn Bắt đầu tặng quà là chỗ duy nhất app hiện tên kèm nickname trước khi hiện tên cho cả team; quản trò phải bấm bắt đầu, và app của mọi người hiện lúc bắt đầu. Từ 23/12, theo quyết định của quản trò, màn này hiện cả người tặng, từng người một khi lật tới; phần chưa lật thì chính quản trò cũng không nhận được. Sau khi quản trò bấm Hiện tên cho cả team, người chơi mở thiệp nào trên cây cũng thấy tên thật và Santa của người đó; khách và tài khoản chưa tham gia không thấy người tặng.
 
 ## User flow
 
@@ -112,7 +112,7 @@ Cuộc chơi không tự chuyển giai đoạn, và nút Rút thiệp chỉ bấ
 | 4 | Rút thiệp | Quản trò | Soát danh sách tên và danh sách nickname, gỡ thiệp lạ hoặc người chưa treo thiệp, rồi bấm Rút thiệp khi đã đủ thiệp | Thiệp khoá; app gán ngẫu nhiên cho mỗi người một thiệp |
 | 5 | Rút thiệp | Người chơi | Bấm Xem thiệp bạn tặng | Thiệp được gán: nickname và wishlist của người nhận, kèm ngân sách, mẫu nhãn quà |
 | 6 | Rút thiệp | Người chơi | Mua quà, ghi nhãn "Gửi: nickname", bấm Đã chuẩn bị quà, đặt quà ở điểm tập kết trước giờ chia quà | Dấu xác nhận của mình. Quản trò thấy ai chưa xong |
-| 7 | Tặng quà | Quản trò | Bấm Bắt đầu tặng quà, chiếu lên màn hình chung, lật từng thiệp theo thứ tự ngẫu nhiên | Nickname, 3 món quà và lưu ý cho người tặng, rồi tên thật của chủ thiệp. Không hiện người tặng |
+| 7 | Tặng quà | Quản trò | Mở màn tặng quà, share màn hình, lật từng thiệp nối vòng: Santa vừa lộ là người nhận kế tiếp | Nickname, 3 món quà và lưu ý cho người tặng, tên thật của chủ thiệp, rồi người tặng |
 | 8 | Công bố | Người chơi | Lên nhận món quà mang nhãn nickname của mình khi thiệp được lật | Ngoài app |
 | 9 | Công bố | Quản trò | Bấm Hiện tên cho cả team | App của mọi người hiện ai đứng sau nickname nào |
 
@@ -127,7 +127,7 @@ App có một trang chính là cây thông và năm màn phụ mở từ trang �
 | Thiệp của tôi | Người chơi | Nickname của mình; 3 món quà mong muốn được nhận (bắt buộc đủ 3); lưu ý cho người tặng (không bắt buộc, 1 dòng); lời nhắc đừng ghi chi tiết dễ lộ mình | Treo lên cây; sửa tới khi rút thiệp |
 | Thiệp bạn tặng | Người chơi | Thiệp được gán: nickname và wishlist của người nhận, kèm 2 dòng: mua 1, 2 hay cả 3 món tuỳ cân đối trong ngân sách, và mức ngân sách. Một khung lưu ý: có thể viết vài dòng kèm quà; ghi nhãn quà theo mẫu "Gửi: nickname", ký tên hay không tuỳ người tặng, nhưng giữ kín mình tặng ai | Đã chuẩn bị quà |
 | Bảng quản trò | Quản trò, sau khi đăng nhập | Thiết lập cuộc chơi; danh sách tên (chỉ tên, sau khi rút thiệp kèm tình trạng chuẩn bị quà, không có thao tác); danh sách nickname kèm đủ nội dung thiệp và nút Gỡ. Hai danh sách không nối với nhau | Rút thiệp, Rút lại, Gỡ người chơi theo nickname |
-| Bắt đầu tặng quà | Quản trò, chiếu cho cả team | Từng thiệp một theo thứ tự ngẫu nhiên: nickname, 3 món quà, lưu ý cho người tặng, rồi tên thật của chủ thiệp. Không hiện người tặng | Lật thiệp tiếp theo; Hiện tên cho cả team |
+| Bắt đầu tặng quà | Quản trò, chiếu cho cả team | Màn mở đầu; từng thiệp một, nối vòng: nickname, 3 món quà, lưu ý, tên thật, rồi Santa của người đó; màn kết đủ các cặp | Lật tên; Lật Santa; Thiệp tiếp theo; Hiện tên cho cả team (ở màn kết) |
 
 ### Cây thông theo trạng thái
 
@@ -135,7 +135,7 @@ App có một trang chính là cây thông và năm màn phụ mở từ trang �
 | --- | --- |
 | Tham gia và gửi thiệp | Mỗi thiệp hiện ngay khi treo, dưới nickname, ở vị trí ngẫu nhiên; chạm để đọc. Dòng đếm số thiệp đã treo. Cây không có ô trống, mọc thêm hàng khi có thiệp mới |
 | Đã rút thiệp | Đủ thiệp và thiệp đã khoá; thiệp mình được gán nổi bật hơn, chỉ mình thấy. Bên cạnh là tên những người chơi |
-| Đã công bố | Thiệp hiện thêm tên thật |
+| Đã công bố | Cây sáng hết đèn và ngôi sao; thiệp hiện thêm tên thật, mở thiệp thì thấy cả Santa |
 
 ## Luật chơi và ngoại lệ
 
@@ -151,7 +151,7 @@ Rút thiệp gán ngẫu nhiên cho mỗi người đúng một thiệp, và m�
 | Điều kiện rút thiệp | Đủ thiệp: mọi người đã tham gia đều đã treo thiệp. Tối thiểu 3 người | Mỗi người phải có đúng một thiệp để gán cho người khác |
 | Cách rút | App gán ngẫu nhiên cho mỗi người đúng một thiệp, không ai nhận thiệp của chính mình. Bên trong, app xáo thứ tự rồi nối thành một vòng tặng quà. Chốt ngày 16/12: app ưu tiên người tặng có gu giống người nhận (đọc từ thiệp của cả hai), bằng cách xáo nhiều vòng rồi giữ vòng hợp gu nhất | Mỗi thiệp có đúng một người tặng và không có cặp tặng qua lại. Người tặng hiểu món quà hơn. Chỉ ưu tiên, không bắt buộc, nên vẫn khó đoán ai tặng mình; quản trò cũng không xem được kết quả |
 | Nhãn quà | Ghi nickname người nhận, không ghi tên người tặng. Quà trong khoảng 350.000 đến 500.000 đ | Người tặng không biết tên thật của người nhận |
-| Công bố | Chỉ quản trò bấm được. Chỉ công bố ai đứng sau nickname nào, không công bố ai tặng ai. Thiệp được lật theo thứ tự ngẫu nhiên | Lật theo vòng tặng quà sẽ làm lộ ai tặng ai |
+| Công bố | Chỉ quản trò bấm được. Công bố ai đứng sau nickname nào và ai tặng ai, lật nối vòng trên màn hình chung (chốt 23/12/2026) | Người nhận biết cần cảm ơn ai, và buổi tặng quà liền mạch |
 | Quản trò | Chơi như mọi người chơi; bảng quản trò không cho biết nickname nào của ai hay ai tặng ai | Cả team thoải mái hơn: chính quản trò cũng không biết |
 
 ### Ngoại lệ

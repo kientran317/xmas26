@@ -11,6 +11,8 @@ export interface GameRow {
   reveal_order: string[]
   /** Lúc quản trò mở màn công bố; null nếu chưa mở. */
   reveal_started_at?: Date | string | null
+  /** Đã lật tới bước nào trong buổi tặng quà; xem revealView. */
+  reveal_step?: number
   /** google_sub của quản trò, ghi khi quản trò đăng nhập trang quản trò. Không bao giờ trả ra ngoài. */
   admin_sub?: string | null
 }
@@ -44,6 +46,8 @@ export interface TreeCard {
   note?: string
   /** Chỉ có sau khi công bố. */
   realName?: string
+  /** Tên thật của người tặng. Chỉ có sau khi công bố, và chỉ trả cho người chơi và quản trò. */
+  santa?: string
   /** Thiệp của chính người xem. */
   mine?: boolean
   /** Thiệp người xem được gán để tặng (chỉ người đó thấy, và chỉ sau khi đã mở thiệp). */
@@ -146,9 +150,21 @@ export interface AdminView {
 
 export interface RevealCard {
   nickname: string
-  realName: string
   wishes: string[]
   note: string
+  /** null khi chưa lật tên. */
+  realName: string | null
+  /** Người tặng; null khi chưa lật Santa. */
+  santa: string | null
+}
+
+export interface RevealState {
+  step: number
+  total: number
+  names: string[]
+  nicknames: string[]
+  /** Chỉ các thiệp đã mở, theo thứ tự lật. */
+  cards: RevealCard[]
 }
 
 const isHung = (p: PlayerRow) => p.card_hung_at !== null && p.wishes !== null
@@ -181,6 +197,13 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
   const me = signedIn ? players.find((p) => p.google_sub === viewer.sub) ?? null : null
   const hung = players.filter(isHung).sort((a, b) => a.slot - b.slot)
   const afterDraw = game.phase !== 'join'
+  const isAdminViewer =
+    viewer.kind === 'user' && (viewer.admin === true || (!!game.admin_sub && game.admin_sub === viewer.sub))
+  // Ai tặng ai: chỉ sau khi hiện tên cho cả team, và chỉ cho người trong cuộc chơi.
+  const giverOf =
+    game.phase === 'revealed' && (me || isAdminViewer)
+      ? new Map(players.filter((p) => p.recipient_id).map((p) => [p.recipient_id, p.real_name]))
+      : null
 
   const cards: TreeCard[] = hung.map((p) => {
     const card: TreeCard = { slot: p.slot, nickname: p.nickname }
@@ -188,6 +211,8 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
     card.wishes = [...(p.wishes ?? [])]
     card.note = p.note ?? ''
     if (game.phase === 'revealed') card.realName = p.real_name
+    const santa = giverOf?.get(p.id)
+    if (santa) card.santa = santa
     if (me && p.id === me.id) card.mine = true
     if (me && afterDraw && hasOpened(game, me) && me.recipient_id === p.id) card.assigned = true
     return card
@@ -198,9 +223,6 @@ export function treeView(game: GameRow, players: PlayerRow[], viewer: Viewer): T
   const names = signedIn
     ? players.filter((p) => !isDecoy(p)).map((p) => p.real_name).sort(vnCollator.compare)
     : null
-
-  const isAdminViewer =
-    viewer.kind === 'user' && (viewer.admin === true || (!!game.admin_sub && game.admin_sub === viewer.sub))
 
   return {
     ...(isAdminViewer ? { adminLink: true as const } : {}),
@@ -292,16 +314,43 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
   }
 }
 
+/** Bước cuối của buổi lật (màn kết): thiệp đầu lật 2 lần, mỗi thiệp sau 2 bước (mở thiệp, lật Santa). */
+export const revealEnd = (total: number) => 2 * total + 1
+
+/** Thứ tự lật nối vòng: Santa vừa lộ là người nhận kế tiếp. Bắt đầu từ người đầu của reveal_order. */
+export function revealRing(game: GameRow, players: PlayerRow[]): PlayerRow[] {
+  const giverOf = new Map(players.filter((p) => p.recipient_id).map((p) => [p.recipient_id as string, p]))
+  const first = players.find((p) => p.id === game.reveal_order[0])
+  const ring: PlayerRow[] = []
+  for (let p = first; p && !ring.includes(p); p = giverOf.get(p.id)) ring.push(p)
+  return ring
+}
+
 /**
- * Màn công bố: theo reveal_order, chỉ nickname, tên thật và wishlist. Không có ai tặng ai.
- * Trước khi công bố, chỉ trả khi quản trò đã bấm mở màn công bố (mốc này ai cũng thấy).
+ * Màn tặng quà quản trò chiếu cho cả team. Chỉ gọi sau khi đã xác minh phiên quản trò.
+ * Chỉ trả phần đã lật tới (game.reveal_step): quản trò cũng chơi nên không được nhận trước
+ * tên hay người tặng của thiệp chưa lật. Không bao giờ dùng cho trang của người chơi.
  */
-export function revealView(game: GameRow, players: PlayerRow[]): RevealCard[] {
-  if (game.phase === 'join') return []
-  if (game.phase === 'drawn' && !game.reveal_started_at) return []
-  const byId = new Map(players.map((p) => [p.id, p]))
-  return game.reveal_order
-    .map((id) => byId.get(id))
-    .filter((p): p is PlayerRow => !!p)
-    .map((p) => ({ nickname: p.nickname, realName: p.real_name, wishes: [...(p.wishes ?? [])], note: p.note ?? '' }))
+export function revealView(game: GameRow, players: PlayerRow[]): RevealState | null {
+  if (game.phase === 'join') return null
+  if (game.phase === 'drawn' && !game.reveal_started_at) return null
+  const ring = revealRing(game, players)
+  const total = ring.length
+  const step = game.phase === 'revealed' ? revealEnd(total) : Math.min(game.reveal_step ?? 0, revealEnd(total))
+  return {
+    step,
+    total,
+    names: ring.map((p) => p.real_name).sort(vnCollator.compare),
+    // Theo bảng chữ cái, để thứ tự không cho biết ai là người kế tiếp.
+    nicknames: ring.map((p) => p.nickname).sort(),
+    cards: ring
+      .filter((_, i) => i === 0 || step >= 2 * i + 1)
+      .map((p, i) => ({
+        nickname: p.nickname,
+        wishes: [...(p.wishes ?? [])],
+        note: p.note ?? '',
+        realName: i > 0 || step >= 1 ? p.real_name : null,
+        santa: step >= 2 * i + 2 ? ring[(i + 1) % total].real_name : null,
+      })),
+  }
 }

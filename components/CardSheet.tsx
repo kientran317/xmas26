@@ -8,6 +8,7 @@ export function CardSheet({
   wishes,
   note,
   owner,
+  santa,
   kicker,
   footer,
   actions,
@@ -19,6 +20,8 @@ export function CardSheet({
   wishes: string[]
   note?: string
   owner?: string
+  /** Tên thật của người tặng, sau khi đã hiện tên cho cả team. */
+  santa?: string
   footer?: React.ReactNode
   actions?: React.ReactNode
   onClose: () => void
@@ -44,7 +47,12 @@ export function CardSheet({
             <Close />
           </button>
         </div>
-        {owner && <div className="owner">Của {owner}</div>}
+        {owner && (
+          <dl className="who">
+            <div><dt>Đây là</dt><dd>{owner}</dd></div>
+            {santa && <div><dt>Santa tặng quà</dt><dd>{santa}</dd></div>}
+          </dl>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="label">3 món quà mong muốn</div>
           {wishes.map((w, i) => (

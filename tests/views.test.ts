@@ -274,8 +274,9 @@ describe('Dòng 5: thiệp mình tặng (nickname và thiệp người nhận)',
 })
 
 describe('Dòng 6: ai tặng mình', () => {
-  it.each(PHASES)('người chơi, phase %s: không', (phase) => {
+  it.each(PHASES)('người chơi, phase %s: không lộ mã; tên người tặng chỉ có trên cây khi revealed', (phase) => {
     for (const p of playerPayloads(phase, an)) {
+      if (phase !== 'revealed') expect(p).not.toContain('santa')
       // Bình (Sunburnt Snowman) tặng An. Không payload nào được nối Bình với An.
       expect(p).not.toMatch(/giver/i)
       expect(p).not.toContain('id-1')
@@ -336,16 +337,22 @@ describe('Quy tắc không được vi phạm', () => {
     expect(leaksNameWithNickname(JSON.stringify({ x: [{ nickname: NICKS[2], realName: 'Chi' }] }), 'sub-0')).toBe(true)
   })
 
-  it('phase revealed: tên thật hiện kèm nickname trên cây, nhưng vẫn không có ai tặng ai', () => {
+  it('phase revealed: thiệp trên cây có tên thật và Santa, chỉ cho người trong cuộc chơi', () => {
     const t = treeView(game('revealed'), makePlayers('revealed'), an)
     expect(leaksNameWithNickname(JSON.stringify(t), 'sub-0')).toBe(true)
     expect(t.cards.find((c) => c.nickname === 'Sneaky Elf')?.realName).toBe('Dũng')
+    expect(Object.fromEntries(t.cards.map((c) => [c.realName, c.santa]))).toEqual({ Chi: 'An', Dũng: 'Chi', Bình: 'Dũng', An: 'Bình' })
     for (const p of playerPayloads('revealed', an)) expect(p).not.toMatch(/giver|recipient/)
+    // Quản trò không chơi cũng xem được; tài khoản lạ và khách thì không.
+    const admin: Viewer = { kind: 'user', sub: 'sub-x', admin: true }
+    expect(treeView(game('revealed'), makePlayers('revealed'), admin).cards.every((c) => c.santa)).toBe(true)
+    for (const v of [outsider, guest])
+      expect(JSON.stringify(treeView(game('revealed'), makePlayers('revealed'), v))).not.toContain('santa')
   })
 
   it('màn công bố trống khi chưa bấm mở, kể cả với quản trò', () => {
-    expect(revealView(game('join'), makePlayers('join'))).toEqual([])
-    expect(revealView(game('drawn'), makePlayers('drawn'))).toEqual([])
+    expect(revealView(game('join'), makePlayers('join'))).toBeNull()
+    expect(revealView(game('drawn'), makePlayers('drawn'))).toBeNull()
   })
 
   it('mốc mở màn công bố hiện cho mọi người', () => {
@@ -353,13 +360,38 @@ describe('Quy tắc không được vi phạm', () => {
     expect(treeView(game('drawn'), makePlayers('drawn'), an).game.revealStartedAt).toBeNull()
   })
 
-  it('màn công bố theo reveal_order và không chứa ai tặng ai', () => {
-    expect(revealView(game('revealed'), makePlayers('revealed'))).toHaveLength(4)
-    const cards = revealView(game('drawn', true), makePlayers('drawn'))
-    expect(cards.map((c) => c.realName)).toEqual(['Dũng', 'An', 'Bình', 'Chi'])
-    expect(JSON.stringify(cards)).not.toMatch(/giver|recipient|id-/)
-    // Mỗi thiệp chỉ có nickname, tên chủ thiệp, 3 món quà và lưu ý: không có người tặng
-    for (const c of cards) expect(Object.keys(c).sort()).toEqual(['nickname', 'note', 'realName', 'wishes'])
+  // Vòng: An -> Chi -> Dũng -> Bình -> An; lật từ Dũng (đầu reveal_order) ngược về người tặng.
+  const at = (step: number) => revealView({ ...game('drawn', true), reveal_step: step }, makePlayers('drawn'))!
+
+  it('màn tặng quà nối vòng: Santa vừa lộ là người nhận kế tiếp', () => {
+    expect(at(9).cards.map((c) => [c.realName, c.santa])).toEqual([
+      ['Dũng', 'Chi'],
+      ['Chi', 'An'],
+      ['An', 'Bình'],
+      ['Bình', 'Dũng'],
+    ])
+    expect(revealView(game('revealed'), makePlayers('revealed'))!.cards).toEqual(at(9).cards)
+  })
+
+  it('màn tặng quà chỉ trả phần đã lật tới', () => {
+    const shape = (step: number) => at(step).cards.map((c) => [c.realName, c.santa])
+    expect(shape(0)).toEqual([[null, null]])
+    expect(shape(1)).toEqual([['Dũng', null]])
+    expect(shape(2)).toEqual([['Dũng', 'Chi']])
+    expect(shape(3)).toEqual([['Dũng', 'Chi'], ['Chi', null]])
+    expect(shape(4)).toEqual([['Dũng', 'Chi'], ['Chi', 'An']])
+    // Danh sách tên và nickname xếp theo bảng chữ cái, không theo vòng; không lộ id.
+    expect(at(0).names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
+    expect(at(0).nicknames).toEqual([...NICKS].sort())
+    expect(JSON.stringify(at(9))).not.toMatch(/giver|recipient|id-|sub-/)
+  })
+
+  it('trang người chơi không có người tặng trước khi hiện tên, kể cả khi đang lật', () => {
+    for (const g of [game('join'), game('drawn'), { ...game('drawn', true), reveal_step: 9 }]) {
+      const ps = makePlayers(g.phase)
+      const out = JSON.stringify([treeView(g, ps, an), assignmentView(g, ps[0], ps), myCardView(g, ps[0])])
+      expect(out).not.toMatch(/santa"|giver|recipient|reveal_step/)
+    }
   })
 })
 

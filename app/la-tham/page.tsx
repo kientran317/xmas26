@@ -71,7 +71,7 @@ export default async function Page() {
           <li>Ngân sách: <strong>{game.budget}</strong></li>
         </ul>
       </section>
-      <div className="info info-tips">
+      {game.phase === 'drawn' && <div className="info info-tips">
         <div className="gift-tag">
           <div>Gửi:<br />{assignment.nickname}</div>
           <span className="ln" aria-hidden />
@@ -84,15 +84,17 @@ export default async function Page() {
           <li>Có thể viết vài dòng chúc Giáng sinh, hay vì sao bạn chọn món quà này.</li>
           <li>Đừng ký tên nhé.</li>
         </ul>
-      </div>
-      <div className="warn" role="note">
+      </div>}
+      {game.phase === 'drawn' && <div className="warn" role="note">
         <Alert />
         <span>Bạn tặng ai là bí mật, đừng để ai nhìn thấy trang này nhé.</span>
-      </div>
+      </div>}
       <MyCardLink nickname={me.nickname} wishes={me.wishes} note={me.note} />
-      <div className="dock-cta">
-        <GiftReady initial={assignment.giftReady} />
-      </div>
+      {game.phase === 'drawn' && (
+        <div className="dock-cta">
+          <GiftReady initial={assignment.giftReady} />
+        </div>
+      )}
     </main>
   )
 }

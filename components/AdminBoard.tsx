@@ -123,32 +123,44 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
             <div className="label">Giai đoạn 3 · Tặng quà</div>
             <div className="txt">
               {phase === 'revealed'
-                ? 'Đã hiện tên cho cả team. App của mọi người đang hiện ai đứng sau nickname nào.'
+                ? 'Đã hiện tên cho cả team. Trên app, mọi người xem được ai đứng sau nickname nào và ai tặng ai.'
                 : revealStarted
                   ? `Đã bắt đầu tặng quà lúc ${timeVN(game.revealStartedAt!)}. App của mọi người đều hiện mốc này.`
-                  : 'Chiếu lên màn hình chung, cả team cùng lật từng thiệp, rồi hiện tên cho cả team. Chỉ bắt đầu khi mọi người đã tập trung: app của mọi người sẽ hiện lúc bạn bắt đầu.'}
+                  : 'Mở màn tặng quà trước, rồi mới share màn hình. Cả team cùng đoán nickname và Santa của từng người. Khi bạn lật thiệp đầu tiên, app của mọi người sẽ báo đã bắt đầu; sau đó không rút lại hay gỡ người được nữa.'}
             </div>
+            {phase === 'drawn' && !revealStarted && (board.drawn < board.joined || board.ready < board.joined) && (
+              <div className="warn" role="note">
+                {[
+                  board.drawn < board.joined && `${board.joined - board.drawn} người chưa rút thiệp`,
+                  board.ready < board.joined && `${board.joined - board.ready} người chưa gói quà`,
+                ].filter(Boolean).join(', ')}. Xem tên ở danh sách bên dưới và nhắc họ trước khi bắt đầu nhé.
+              </div>
+            )}
             <div className="row">
               {phase === 'join' ? (
                 <button className="btn-md" disabled>Bắt đầu tặng quà</button>
               ) : (
-                <a className="btn-md" href="/quan-tro/cong-bo">{revealStarted || phase === 'revealed' ? 'Mở màn tặng quà' : 'Bắt đầu tặng quà'}</a>
+                <a className="btn-md" href="/quan-tro/cong-bo">{phase === 'revealed' ? 'Xem lại ai tặng ai' : revealStarted ? 'Tiếp tục lật thiệp' : 'Mở màn tặng quà'}</a>
               )}
-              {phase !== 'revealed' && (
+            </div>
+            {phase === 'drawn' && (
+              <details className="txt">
+                <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>Không chiếu màn hình được?</summary>
+                <p style={{ marginBottom: 10 }}>Hiện tên từ xa để cả team tự xem trên điện thoại. Cách này bỏ qua phần lật từng thiệp.</p>
                 <button
                   className="btn-md ghost"
-                  disabled={phase !== 'drawn' || pending}
+                  disabled={pending}
                   onClick={() =>
                     act(
-                      'Hiện tên cho cả team? App của mọi người sẽ thấy ai đứng sau nickname nào. Không hoàn tác được.',
+                      'Hiện tên cho cả team? App của mọi người sẽ thấy ai đứng sau nickname nào và ai tặng ai. Không hoàn tác được.',
                       revealAction,
                     )
                   }
                 >
                   Hiện tên cho cả team
                 </button>
-              )}
-            </div>
+              </details>
+            )}
           </div>
         </section>
 
@@ -244,7 +256,7 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                         <td>
                           <button
                             className="btn-small"
-                            disabled={pending || phase === 'revealed'}
+                            disabled={pending || phase === 'revealed' || revealStarted}
                             onClick={() => act(removeConfirm(c, phase), () => removePlayerAtSlotAction(c.slot))}
                           >
                             Gỡ

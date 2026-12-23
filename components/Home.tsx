@@ -110,7 +110,10 @@ export function Home({
 
   const { game, me, signedIn } = view
   const round2 = game.phase === 'drawn' ? view.round2 : null
-  const deco = useTreeDeco(view.cards, round2, pop)
+  // Sau buổi tặng quà cây vẫn sáng, và sáng hết: mọi đèn, sticker và ngôi sao.
+  const finale = game.phase === 'revealed' && view.round2 ? { ...view.round2, drawn: view.round2.total } : null
+  const lights = round2 ?? finale
+  const deco = useTreeDeco(view.cards, lights, pop)
   const compact = game.phase !== 'join'
 
   const hrefFor = (c: TreeCard) => {
@@ -186,8 +189,8 @@ export function Home({
             onOpen={(c) => flow.stage === 'idle' && setOpen({ card: c })}
             deco={deco}
             chase={flow.chase}
-            apex={round2 ? <StarApex counts={round2} /> : undefined}
-            base={round2 ? <GiftPile count={round2.ready} dropLast={dropGift} /> : undefined}
+            apex={lights ? <StarApex counts={lights} quiet={!!finale} /> : undefined}
+            base={lights ? <GiftPile count={lights.ready} dropLast={dropGift} /> : undefined}
           />
           {round2 ? <p className="r2-cap">Đèn sáng ngẫu nhiên, thiệp được rút bí mật.</p> : <CountLine view={view} />}
         </section>
@@ -203,7 +206,7 @@ export function Home({
                 ))}
               </div>
               {game.phase === 'revealed' ? (
-                <p className="muted-d">Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp trên cây.</p>
+                <p className="muted-d">Tên xếp theo bảng chữ cái. Tên thật đã hiện dưới từng thiệp{me ? '; chạm vào thiệp để xem Santa của người đó' : ''}.</p>
               ) : me && game.phase === 'join' ? (
                 <p className="muted-d">
                   Xem nickname trong <a href="/thiep">thiệp của bạn</a>, nhớ giữ kín nhé.
@@ -230,8 +233,9 @@ export function Home({
           wishes={open.card.wishes}
           note={open.card.note}
           owner={open.card.realName}
+          santa={open.card.santa}
           onClose={() => setOpen(null)}
-          footer={open.own && game.phase !== 'join' ? 'Thiệp đã khoá sau khi rút thiệp, không sửa được nữa.' : sheetFooter(open.card, game.phase)}
+          footer={open.own && game.phase === 'drawn' ? 'Thiệp đã khoá sau khi rút thiệp, không sửa được nữa.' : sheetFooter(open.card, game.phase)}
         />
       )}
 
@@ -246,8 +250,8 @@ export function Home({
 }
 
 function sheetFooter(c: TreeCard, phase: TreeView['game']['phase']) {
+  if (phase === 'revealed') return c.assigned ? 'Bạn là Santa của thiệp này.' : null
   if (c.assigned) return `Đây là thiệp bạn rút được. Ghi nhãn quà “Gửi: ${c.nickname}”.`
-  if (phase === 'revealed') return 'Cả team đã biết ai đứng sau nickname này.'
   return 'Chưa ai biết thiệp này của ai. Tên thật chỉ hiện sau buổi tặng quà.'
 }
 
@@ -255,7 +259,7 @@ function CountLine({ view }: { view: TreeView }) {
   const { count, game, signedIn, me } = view
   let text: string
   if (!signedIn) text = count > 0 ? 'thiệp đã treo · đăng nhập để đọc' : 'thiệp đã treo'
-  else if (game.phase === 'revealed') text = 'thiệp · đã hiện tên'
+  else if (game.phase === 'revealed') text = me ? 'thiệp · chạm để xem Santa' : 'thiệp · đã hiện tên'
   else if (me?.hung) text = 'thiệp đã treo, trong đó có thiệp của bạn'
   else text = count > 0 ? 'thiệp đã treo · chạm để đọc' : 'thiệp đã treo'
   return (
@@ -312,7 +316,7 @@ function Cta({ view }: { view: TreeView }) {
   return (
     <div className="cta dock-cta">
       <a className={game.phase === 'drawn' ? 'btn' : 'btn-ghost'} href="/la-tham">
-        {OPEN_LABEL}
+        {game.phase === 'revealed' ? 'Xem lại thiệp bạn đã tặng' : OPEN_LABEL}
       </a>
     </div>
   )

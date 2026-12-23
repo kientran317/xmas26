@@ -13,6 +13,7 @@ import {
   markGiftReady,
   redraw,
   removeCard,
+  advanceReveal,
   removePlayer,
   removePlayerAtSlot,
   reveal,
@@ -340,13 +341,41 @@ describe('Công bố', () => {
     await expect(startReveal(db)).rejects.toThrow()
     await draw(db)
     let s = await loadState(db)
-    expect(revealView(s.game, s.players)).toEqual([])
+    expect(revealView(s.game, s.players)).toBeNull()
     await startReveal(db)
     s = await loadState(db)
-    expect(revealView(s.game, s.players)).toHaveLength(4)
+    expect(revealView(s.game, s.players)).toMatchObject({ step: 0, total: 4 })
     const v = treeView(s.game, s.players, { kind: 'guest' })
     expect(v.game.revealStartedAt).toMatch(/^\d{4}-/)
     await expect(redraw(db)).rejects.toThrow(/bắt đầu tặng quà/)
+    await expect(removePlayer(db, s.players[0].id)).rejects.toThrow(/bắt đầu tặng quà/)
+  })
+
+  it('lật từng bước: nhớ bước đang lật, bấm đúp chỉ tính một lần, dừng ở màn kết', async () => {
+    await joinAndHang(4)
+    await draw(db)
+    await expect(advanceReveal(db, 0)).rejects.toThrow(/Chưa bắt đầu/)
+    await startReveal(db)
+    await Promise.all([advanceReveal(db, 0), advanceReveal(db, 0)])
+    expect((await loadState(db)).game.reveal_step).toBe(1)
+    await startReveal(db) // mở lại màn không làm mất chỗ đang lật
+    for (let k = 1; k < 20; k++) await advanceReveal(db, k)
+    const s = await loadState(db)
+    expect(s.game.reveal_step).toBe(9)
+    const v = revealView(s.game, s.players)!
+    const byName = new Map(s.players.map((p) => [p.real_name, p]))
+    expect(v.cards).toHaveLength(4)
+    for (const c of v.cards) expect(byName.get(c.santa!)!.recipient_id).toBe(byName.get(c.realName!)!.id)
+  })
+
+  it('sau khi có người bị gỡ, vòng lật vẫn đủ những người còn lại', async () => {
+    await joinAndHang(6)
+    await draw(db)
+    const before = await loadState(db)
+    await removePlayer(db, before.game.reveal_order[0])
+    await startReveal(db)
+    const s = await loadState(db)
+    expect(revealView(s.game, s.players)?.total).toBe(5)
   })
 
   it('sửa thiết lập trước khi công bố', async () => {

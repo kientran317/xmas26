@@ -33,7 +33,7 @@ Khi tài liệu mâu thuẫn: design doc thắng về luật chơi, `docs/design
 ## Quy tắc không được vi phạm
 
 - Máy chủ không bao giờ trả tên thật kèm nickname cho người chơi trước khi công bố.
-- Máy chủ không bao giờ trả "ai tặng ai" cho người chơi, ở bất kỳ giai đoạn nào.
+- Máy chủ không bao giờ trả "ai tặng ai" cho người chơi trước khi công bố (phase `revealed`). Sau khi công bố, chỉ trả cho người chơi và quản trò, không trả cho khách hay tài khoản chưa tham gia (chốt 23/12/2026). Trước đó, chỉ màn tặng quà của quản trò có, và chỉ phần đã lật tới.
 - Người chơi đăng nhập Google chỉ với scope `openid`. Riêng trang quản trò xin thêm `email`, và chỉ cho vào khi email đã xác minh trùng `ADMIN_EMAIL`.
 
 ## Thứ tự làm
