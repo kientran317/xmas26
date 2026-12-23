@@ -342,6 +342,23 @@ export async function advanceReveal(db: Db, from: number, pick?: string) {
   })
 }
 
+/**
+ * Đặt lại màn tặng quà về lúc chưa bắt đầu (lỡ bấm nhầm). Kết quả rút thiệp và ai đã gói quà giữ nguyên.
+ * Xáo lại thứ tự để lần sau mở đầu bằng thiệp khác. Đã hiện tên cho cả team thì không đặt lại được.
+ */
+export async function resetReveal(db: Db, rng: Rng = cryptoRng) {
+  await db.tx(async (q) => {
+    const game = await loadGame(q, true)
+    requirePhase(game, 'drawn')
+    const [first, ...rest] = game.reveal_order
+    const order = first ? [...shuffle(rest, rng), first] : []
+    await q.query(
+      `update game set reveal_started_at = null, reveal_log = '{}', reveal_order = $1 where id = 1`,
+      [order],
+    )
+  })
+}
+
 export async function reveal(db: Db) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)

@@ -95,6 +95,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Quản trò | Gỡ người chơi (theo slot, từ danh sách nickname) | Trước khi công bố | Phase join: xoá người chơi và thiệp; họ tham gia lại được bằng link và nhận nickname mới. Phase drawn: người tặng của họ nhận người nhận của họ, rồi xoá |
 | Quản trò | Rút thiệp | phase join; mọi người chơi đã treo thiệp; tối thiểu 3 người | Trong một transaction: gán recipient\_id, tạo reveal\_order, phase = drawn |
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
+| Quản trò | Đặt lại màn tặng quà | phase drawn, đã bắt đầu | Xoá reveal\_started\_at và reveal\_log, xáo lại reveal\_order; giữ kết quả rút thiệp và gift\_ready |
 | Quản trò | Hiện tên cho cả team | phase drawn | phase = revealed |
 
 Màn tặng quà chạy trên máy quản trò, có hai cách lật dùng lẫn nhau: nút chính đi nối vòng (bắt đầu từ người đầu tiên của reveal\_order, Santa vừa lộ là người nhận kế tiếp, bỏ qua thiệp đã lật xong); bấm một nickname ở dải dưới thì mở đúng thiệp đó, rồi nút chính nối vòng tiếp từ đấy. Quản trò bấm Lật thiệp đầu tiên (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại và Gỡ người chơi) rồi lật từng bước; máy chủ ghi reveal\_log và chỉ trả phần đã lật, nên tải lại trang vẫn ở đúng thiệp. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.

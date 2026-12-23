@@ -14,6 +14,7 @@ import {
   redraw,
   removeCard,
   advanceReveal,
+  resetReveal,
   removePlayer,
   removePlayerAtSlot,
   reveal,
@@ -407,6 +408,30 @@ describe('Công bố', () => {
     expect(v.pairs).toHaveLength(7)
     expect(new Set(v.cards.map((c) => c.nickname)).size).toBe(7)
     for (const c of [...v.cards, ...v.pairs!]) expect(byName.get(c.santa!)!.recipient_id).toBe(byName.get(c.realName!)!.id)
+  })
+
+  it('đặt lại màn tặng quà: úp hết thiệp, giữ kết quả rút và quà, mở đầu bằng thiệp khác', async () => {
+    await joinAndHang(5)
+    await draw(db)
+    await drawMyCard(db, 'sub-0')
+    await markGiftReady(db, 'sub-0')
+    await startReveal(db)
+    const opener = (await view()).v.cards[0].nickname
+    await step()
+    await step()
+    const before = (await view()).players.map((p) => [p.id, p.recipient_id, p.gift_ready])
+    await resetReveal(db)
+    const s = await loadState(db)
+    expect(revealView(s.game, s.players)).toBeNull()
+    expect(s.game).toMatchObject({ phase: 'drawn', reveal_started_at: null, reveal_log: [] })
+    expect(s.players.map((p) => [p.id, p.recipient_id, p.gift_ready])).toEqual(before)
+    await startReveal(db)
+    const { v } = await view()
+    expect(v.total).toBe(5)
+    expect(v.cards).toMatchObject([{ realName: null, santa: null }])
+    expect(v.cards[0].nickname).not.toBe(opener)
+    await reveal(db)
+    await expect(resetReveal(db)).rejects.toThrow()
   })
 
   it('chọn nickname của người đã lộ là Santa: vẫn chưa hiện tên, vì cả team chưa biết đó là ai', async () => {

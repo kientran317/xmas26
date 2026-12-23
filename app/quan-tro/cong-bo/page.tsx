@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getAdminData } from '@/lib/data'
 import { RevealScreen } from '@/components/RevealScreen'
 
-export const metadata = { title: 'Bắt đầu tặng quà · Secret Santa' }
+export const metadata = { title: 'Secret Santa | Tặng quà' }
 
 export default async function Page() {
   const data = await getAdminData()

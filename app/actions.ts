@@ -19,6 +19,7 @@ import {
   markGiftReady,
   redraw,
   removePlayerAtSlot,
+  resetReveal,
   reveal,
   saveCard,
   startReveal,
@@ -149,6 +150,13 @@ export async function removeDecoysAction(): Promise<ActionState> {
     await requireAdmin()
     await removeDecoys(await getDb())
   }, 'Đã gỡ hết thiệp mẫu.')
+}
+
+export async function resetRevealAction(): Promise<ActionState> {
+  return run(async () => {
+    await requireAdmin()
+    await resetReveal(await getDb())
+  }, 'Đã đặt lại màn tặng quà về lúc chưa bắt đầu.')
 }
 
 async function revealStep(fn: () => Promise<void>): Promise<{ error?: string; state?: RevealState }> {

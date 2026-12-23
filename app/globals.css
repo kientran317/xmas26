@@ -553,7 +553,7 @@ p { margin: 0; }
 .rv-open-t li b { color: var(--star); }
 
 .rv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--sage-100); }
-.rv-head h1 { display: flex; align-items: center; gap: 10px; font-size: 26px; line-height: 1.1; color: #fff; }
+.rv-brand { display: flex; align-items: center; gap: 10px; font: 800 26px/1.1 var(--font-display); color: #fff; }
 .rv-head b { font: 800 26px/1 var(--font-display); color: var(--star); }
 .rv-stage {
   flex: 1; min-height: 0; width: 100%; max-width: 1240px; margin: 0 auto; display: grid; align-items: center;
@@ -596,6 +596,7 @@ p { margin: 0; }
 
 .rv-end { justify-content: center; gap: 24px; }
 .rv-end > * { width: 100%; max-width: 1240px; margin-left: auto; margin-right: auto; }
+.reveal .rv-brand { font-size: 26px; line-height: 1.1; }
 .rv-end h1 { font-size: clamp(38px, 4.6vw, 62px); line-height: 1.05; }
 .rv-pairs { margin-top: 0; margin-bottom: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; }
 .rv-pairs li { min-width: 0; padding: 8px 14px; display: flex; align-items: center; gap: 10px; border-radius: 12px; background: var(--paper); color: var(--ink); font: 700 18px/1.1 var(--font-display); }

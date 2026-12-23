@@ -9,6 +9,7 @@ import {
   redrawAction,
   removeDecoysAction,
   removePlayerAtSlotAction,
+  resetRevealAction,
   revealAction,
   settingsAction,
   type ActionState,
@@ -141,6 +142,20 @@ export function AdminBoard({ board, blocker }: { board: AdminView; blocker: stri
                 <button className="btn-md" disabled>Bắt đầu tặng quà</button>
               ) : (
                 <a className="btn-md" href="/quan-tro/cong-bo">{phase === 'revealed' ? 'Xem lại ai tặng ai' : revealStarted ? 'Tiếp tục lật thiệp' : 'Mở màn tặng quà'}</a>
+              )}
+              {phase === 'drawn' && revealStarted && (
+                <button
+                  className="btn-md ghost"
+                  disabled={pending}
+                  onClick={() =>
+                    act(
+                      'Đặt lại màn tặng quà từ đầu? Mọi thiệp đã lật sẽ úp lại và app của mọi người không còn báo đã bắt đầu. Kết quả rút thiệp và ai đã gói quà vẫn giữ nguyên.',
+                      resetRevealAction,
+                    )
+                  }
+                >
+                  Đặt lại từ đầu
+                </button>
               )}
             </div>
             {phase === 'drawn' && (

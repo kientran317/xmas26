@@ -116,6 +116,7 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
       <main className="reveal rv-open">
         <OpeningTree />
         <div className="rv-open-t">
+          <Brand />
           <h1>Giờ tặng quà!</h1>
           <ol>
             <li><b>Đoán</b> ai đứng sau nickname trên thiệp.</li>
@@ -135,6 +136,7 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
     return (
       <main className="reveal rv-end">
         <Confetti key={landed} run={landed} />
+        <Brand />
         <h1>Ai cũng đã gặp Santa của mình!</h1>
         <ul className="rv-pairs">
           {data.pairs.map((c, k) => (
@@ -182,7 +184,7 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
     <div className="reveal">
       <Confetti key={landed} run={santa && !look ? landed : 0} />
       <header className="rv-head">
-        <h1><StarFill size={30} /> Tặng quà</h1>
+        <Brand as="h1" />
         <span>Thiệp <b>{no}/{data.total}</b></span>
       </header>
       <main className="rv-stage">
@@ -277,6 +279,10 @@ function BigName({ text, state }: { text: string; state: 'off' | 'on' | 'santa' 
 function Nickname({ text }: { text: string }) {
   const box = useOneLine(text, cssMax, 20)
   return <h2 ref={box}><span>{text}</span></h2>
+}
+
+function Brand({ as: Tag = 'div' }: { as?: 'h1' | 'div' }) {
+  return <Tag className="rv-brand"><StarFill size={30} /> Secret Santa | Tặng quà</Tag>
 }
 
 function Confetti({ run }: { run: number }) {
