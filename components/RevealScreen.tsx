@@ -6,23 +6,18 @@ import type { RevealState } from '@/lib/views'
 import { StarFill } from './icons'
 import { shuffleLocal } from './treeUtils'
 
-// Màn quản trò chiếu cho cả team. Máy chủ giữ bước đang lật và chỉ trả phần đã lật,
+// Màn quản trò chiếu cho cả team. Máy chủ giữ những gì đã lật và chỉ trả phần đó,
 // nên tải lại trang vẫn ở đúng thiệp, và trình duyệt không có sẵn tên của thiệp chưa lật.
-// Bước: 0 thiệp đầu, 1 lật tên, 2 lật Santa, rồi mỗi thiệp sau hai bước: mở thiệp, lật Santa. Cuối là màn kết.
+// Hai cách lật dùng lẫn nhau: nút chính đi nối vòng, bấm một nickname ở dải dưới thì mở đúng thiệp đó.
 
 const ROLL_MS = 1900
 const CONFETTI = ['var(--star)', 'var(--berry)', 'var(--paper)', 'var(--pine-500)']
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Bước → thiệp thứ mấy, và trong thiệp đó: 0 chưa lật, 1 đã có tên, 2 đã có Santa. */
-function place(step: number) {
-  if (step <= 2) return { i: 0, part: step }
-  return { i: Math.floor((step - 1) / 2), part: step % 2 ? 1 : 2 }
-}
-
 export function RevealScreen({ initial, total, revealed }: { initial: RevealState | null; total: number; revealed: boolean }) {
   const [data, setData] = useState(initial)
-  const [at, setAt] = useState(initial?.step ?? 0)
+  /** Đang xem lại thiệp này (nickname); null là thiệp đang lật hoặc màn kết. */
+  const [look, setLook] = useState<string | null>(null)
   const [roll, setRoll] = useState<string | null>(null)
   const [landed, setLanded] = useState(0)
   const [error, setError] = useState<string>()
@@ -30,55 +25,71 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
   const busy = useRef(false)
   const skip = useRef<(() => void) | null>(null)
 
-  const end = data ? 2 * data.total + 1 : 0
-  const atEnd = !!data && at >= end
-  const { i, part } = place(at)
+  const current = data?.cards.at(-1)
+  const doneCards = data?.cards.filter((x) => x.santa) ?? []
+  const ended = !!data?.pairs
 
-  const next = useCallback(async () => {
-    if (busy.current) return skip.current?.() // bấm lần nữa khi tên đang chạy: dừng luôn
-    if (data && at >= end) return
-    if (data && at < data.step) return setAt(at + 1) // đang xem lại thiệp cũ
-    busy.current = true
-    setError(undefined)
-    let timer: ReturnType<typeof setInterval> | undefined
-    try {
-      const target = place(at + 1)
-      const flipping = !!data && at + 1 < end && !(target.part === 1 && target.i > 0)
-      let wait: Promise<void> = Promise.resolve()
-      if (data && flipping && !calm()) {
-        const used = new Set(data.cards.flatMap((c) => (target.part === 1 ? [] : [c.santa])).filter(Boolean))
-        const own = data.cards[target.i]?.realName
-        const pool = shuffleLocal(data.names.filter((n) => !used.has(n) && (target.part === 1 || n !== own)))
-        if (pool.length > 1) {
-          let k = 0
-          setRoll(pool[0])
-          timer = setInterval(() => setRoll(pool[++k % pool.length]), 95)
-          wait = new Promise((done) => {
-            skip.current = done
-            setTimeout(done, ROLL_MS)
-          })
+  const send = useCallback(
+    async (pick?: string) => {
+      busy.current = true
+      setError(undefined)
+      let timer: ReturnType<typeof setInterval> | undefined
+      try {
+        const flip = !data || pick !== undefined || !current || current.santa ? null : current.realName ? 'santa' : 'name'
+        let wait: Promise<void> = Promise.resolve()
+        if (data && flip && !calm()) {
+          // Tên chạy qua chỉ gồm những tên còn có thể là đáp án.
+          const used = new Set(data.cards.map((x) => (flip === 'name' ? x.realName : x.santa)))
+          const pool = shuffleLocal(data.names.filter((n) => !used.has(n) && (flip === 'name' || n !== current?.realName)))
+          if (pool.length > 1) {
+            let k = 0
+            setRoll(pool[0])
+            timer = setInterval(() => setRoll(pool[++k % pool.length]), 95)
+            wait = new Promise((done) => {
+              skip.current = done
+              setTimeout(done, ROLL_MS)
+            })
+          }
         }
+        const [r] = await Promise.all([data ? advanceRevealAction(data.step, pick) : startRevealAction(), wait])
+        if (r.error || !r.state) setError(r.error ?? 'Có lỗi xảy ra, bấm lại nhé.')
+        else {
+          setData(r.state)
+          setLook(null)
+          if (flip || r.state.pairs) setLanded((n) => n + 1)
+        }
+      } catch {
+        setError('Mạng chập chờn, bấm lại nhé.')
+      } finally {
+        clearInterval(timer)
+        setRoll(null)
+        skip.current = null
+        busy.current = false
       }
-      const [r] = await Promise.all([data ? advanceRevealAction(at) : startRevealAction(), wait])
-      if (r.error || !r.state) setError(r.error ?? 'Có lỗi xảy ra, bấm lại nhé.')
-      else {
-        setData(r.state)
-        setAt(data ? Math.min(at + 1, r.state.step) : r.state.step)
-        if (flipping || at + 1 === end) setLanded((n) => n + 1)
-      }
-    } catch {
-      setError('Mạng chập chờn, bấm lại nhé.')
-    } finally {
-      clearInterval(timer)
-      setRoll(null)
-      skip.current = null
-      busy.current = false
-    }
-  }, [data, at, end])
+    },
+    [data, current],
+  )
 
+  const next = useCallback(() => {
+    if (busy.current) return skip.current?.() // bấm lần nữa khi tên đang chạy: dừng luôn
+    if (look) return setLook(null) // đang xem lại: về thiệp đang lật
+    if (!ended) send()
+  }, [look, ended, send])
+
+  const pick = (nickname: string) => {
+    if (busy.current) return
+    if (nickname === current?.nickname && !ended) return setLook(null)
+    if (doneCards.some((x) => x.nickname === nickname)) return setLook(nickname)
+    send(nickname)
+  }
+
+  /** Lùi lần lượt qua các thiệp đã lật xong. */
   const prev = useCallback(() => {
-    if (!busy.current && at > 0) setAt(at - 1)
-  }, [at])
+    if (busy.current || !data) return
+    const past = data.cards.filter((x) => x.santa && (ended || x !== data.cards.at(-1)))
+    const k = look ? past.findIndex((x) => x.nickname === look) : past.length
+    if (k > 0) setLook(past[k - 1].nickname)
+  }, [data, look, ended])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,17 +131,17 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
     )
   }
 
-  if (atEnd) {
+  if (data.pairs && !look) {
     return (
       <main className="reveal rv-end">
         <Confetti key={landed} run={landed} />
         <h1>Ai cũng đã gặp Santa của mình!</h1>
         <ul className="rv-pairs">
-          {data.cards.map((c) => (
-            <li key={c.nickname}>
-              <span className={(c.santa ?? '').length > 14 ? 'lg' : ''}>{c.santa}</span>
+          {data.pairs.map((c, k) => (
+            <li key={k}>
+              <span className={c.santa.length > 14 ? 'lg' : ''}>{c.santa}</span>
               <Arrow />
-              <span className={(c.realName ?? '').length > 14 ? 'lg' : ''}>{c.realName}</span>
+              <span className={c.realName.length > 14 ? 'lg' : ''}>{c.realName}</span>
             </li>
           ))}
         </ul>
@@ -153,25 +164,26 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
     )
   }
 
-  const c = data.cards[i]
+  const c = look ? data.cards.find((x) => x.nickname === look) : current
   if (!c) return null
-  const name = part >= 1 ? c.realName : null
-  const santa = part === 2 ? c.santa : null
-  const known = new Map(data.cards.slice(0, i + 1).map((x, k) => [x.nickname, k < i || part >= 1 ? x.realName : null]))
+  const { realName: name, santa } = c
+  const known = new Map(data.cards.map((x) => [x.nickname, x]))
+  const gave = data.cards.some((x) => x.santa === name)
+  const no = look ? doneCards.findIndex((x) => x.nickname === look) + 1 : doneCards.length + (santa ? 0 : 1)
   const say = santa
     ? `Mời ${santa} mang món quà có nhãn “Gửi: ${c.nickname}” lên tặng ${name}.`
     : !name
       ? 'Cả team đoán thử trước khi lật.'
-      : i > 0
-        ? `${name} vừa tặng quà xong, giờ tới lượt nhận. Ai là Santa của ${name}?`
+      : gave
+        ? `${name} đã tặng quà xong, giờ tới lượt nhận. Ai là Santa của ${name}?`
         : `Cả team đoán thử: ai đã chuẩn bị quà cho ${name}?`
 
   return (
     <div className="reveal">
-      <Confetti key={landed} run={santa ? landed : 0} />
+      <Confetti key={landed} run={santa && !look ? landed : 0} />
       <header className="rv-head">
         <h1><StarFill size={30} /> Tặng quà</h1>
-        <span>Thiệp <b>{i + 1}/{data.total}</b></span>
+        <span>Thiệp <b>{no}/{data.total}</b></span>
       </header>
       <main className="rv-stage">
         <section className="rv-card">
@@ -187,30 +199,40 @@ export function RevealScreen({ initial, total, revealed }: { initial: RevealStat
         </section>
         <section className="rv-side">
           <div className="rv-q">Người đứng sau nickname</div>
-          <BigName text={part === 0 ? roll ?? '?' : name ?? '?'} state={part === 0 ? 'off' : 'on'} />
+          <BigName text={name ?? roll ?? '?'} state={name ? 'on' : 'off'} />
           <div className={`rv-q${name ? '' : ' wait'}`}>Santa của {name ?? 'người này'}</div>
           <BigName
-            text={part === 1 ? roll ?? '?' : santa ?? '?'}
+            text={santa ?? (name && roll) ?? '?'}
             state={santa ? 'santa' : name ? 'off' : 'wait'}
           />
           <p className="rv-say" aria-live="polite">{say}</p>
           <div className="rv-row">
             <button className="btn btn-lg" onClick={next}>
-              {roll ? 'Đang lật…' : !name ? 'Lật tên' : !santa ? 'Lật Santa' : i === data.total - 1 ? 'Xem cả vòng tặng quà' : 'Thiệp tiếp theo'}
+              {look ? (ended ? 'Về màn kết' : 'Về thiệp đang lật') : roll ? 'Đang lật…' : !name ? 'Lật tên' : !santa ? 'Lật Santa' : doneCards.length === data.total ? 'Xem cả vòng tặng quà' : 'Thiệp tiếp theo'}
             </button>
-            <small>Phím cách hoặc mũi tên phải để lật. Mũi tên trái để xem lại.</small>
+            <small>Bấm nút để lật nối vòng, hoặc bấm một nickname bên dưới để lật thiệp đó.</small>
           </div>
           {error && <div className="err" role="alert">{error}</div>}
         </section>
       </main>
       <footer className="rv-strip" style={{ ['--cols' as string]: Math.min(9, Math.max(3, Math.ceil(data.total / 2))) }}>
         {data.nicknames.map((n) => {
-          const r = known.get(n)
+          const x = known.get(n)
           return (
-            <div key={n} className={`${r ? 'on' : ''}${n === c.nickname ? ' cur' : ''}`}>
+            <button
+              key={n}
+              type="button"
+              className={`${x?.santa ? 'on' : x?.realName ? 'half' : ''}${n === c.nickname ? ' cur' : ''}`}
+              aria-label={`${n}${x?.realName ? `, ${x.realName}` : ''}: ${x?.santa ? 'xem lại' : 'lật thiệp này'}`}
+              aria-current={n === c.nickname || undefined}
+              onClick={(e) => {
+                e.currentTarget.blur() // để phím cách sau đó vẫn là lật tiếp
+                pick(n)
+              }}
+            >
               {n}
-              {r && <b>{r}</b>}
-            </div>
+              {x?.realName && <b>{x.realName}</b>}
+            </button>
           )
         })}
       </footer>

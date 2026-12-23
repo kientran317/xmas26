@@ -581,13 +581,17 @@ p { margin: 0; }
 @keyframes rv-pop { from { transform: scale(.55); } }
 .rv-say { font-size: 20px; line-height: 1.45; min-height: 58px; }
 .rv-strip { display: grid; grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr)); gap: 8px; }
-.rv-strip div {
+.rv-strip button {
+  border: 0; cursor: pointer; transition: background .15s;
   height: 46px; min-width: 0; padding: 3px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   border-radius: 10px; background: var(--pine-800); color: var(--sage-100); text-align: center; white-space: nowrap; overflow: hidden;
   font: 700 clamp(10px, .86vw, 12px)/1.15 var(--font-display);
 }
-.rv-strip div.on { background: var(--star); color: var(--ink); }
-.rv-strip div.cur { outline: 3px solid #fff; outline-offset: 1px; }
+.rv-strip button:hover { background: var(--pine-700); }
+.rv-strip button.half { color: #fff; box-shadow: inset 0 0 0 2px var(--star); }
+.rv-strip button.on { background: var(--star); color: var(--ink); }
+.rv-strip button.on:hover { background: var(--star-hover); }
+.rv-strip button.cur { outline: 3px solid #fff; outline-offset: 1px; }
 .rv-strip b { max-width: 100%; font: 800 16px/1.15 var(--font-display); overflow: hidden; text-overflow: ellipsis; }
 
 .rv-end { justify-content: center; gap: 24px; }
@@ -611,7 +615,7 @@ p { margin: 0; }
   .rv-side { gap: 6px; }
   .rv-name { height: 76px; }
   .rv-say { font-size: 18px; min-height: 50px; }
-  .rv-strip div { height: 40px; }
+  .rv-strip button { height: 44px; }
   .rv-pairs li { padding: 5px 12px; }
 }
 @media (max-width: 800px) {

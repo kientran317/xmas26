@@ -2,6 +2,8 @@
 // Mỗi hàm ở đây nhận dữ liệu đầy đủ từ cơ sở dữ liệu và cắt ra đúng phần được phép.
 // Bảng quyền xem nằm ở docs/ban-giao.md, mục "Quyền xem do máy chủ quyết định".
 
+import { replay, revealRing } from './reveal'
+
 export type Phase = 'join' | 'drawn' | 'revealed'
 
 export interface GameRow {
@@ -11,8 +13,8 @@ export interface GameRow {
   reveal_order: string[]
   /** Lúc quản trò mở màn công bố; null nếu chưa mở. */
   reveal_started_at?: Date | string | null
-  /** Đã lật tới bước nào trong buổi tặng quà; xem revealView. */
-  reveal_step?: number
+  /** Những gì đã lật trong buổi tặng quà, theo thứ tự; xem lib/reveal.ts. Không bao giờ trả ra ngoài. */
+  reveal_log?: string[]
   /** google_sub của quản trò, ghi khi quản trò đăng nhập trang quản trò. Không bao giờ trả ra ngoài. */
   admin_sub?: string | null
 }
@@ -159,12 +161,15 @@ export interface RevealCard {
 }
 
 export interface RevealState {
+  /** Số việc đã làm; gửi kèm lần bấm kế tiếp để bấm đúp chỉ tính một lần. */
   step: number
   total: number
   names: string[]
   nicknames: string[]
-  /** Chỉ các thiệp đã mở, theo thứ tự lật. */
+  /** Chỉ các thiệp đã mở. Thiệp cuối là thiệp đang lật. */
   cards: RevealCard[]
+  /** Cả vòng ai tặng ai, chỉ có ở màn kết. */
+  pairs: { realName: string; santa: string }[] | null
 }
 
 const isHung = (p: PlayerRow) => p.card_hung_at !== null && p.wishes !== null
@@ -314,43 +319,39 @@ export function adminView(game: GameRow, players: PlayerRow[], adminSub: string 
   }
 }
 
-/** Bước cuối của buổi lật (màn kết): thiệp đầu lật 2 lần, mỗi thiệp sau 2 bước (mở thiệp, lật Santa). */
-export const revealEnd = (total: number) => 2 * total + 1
-
-/** Thứ tự lật nối vòng: Santa vừa lộ là người nhận kế tiếp. Bắt đầu từ người đầu của reveal_order. */
-export function revealRing(game: GameRow, players: PlayerRow[]): PlayerRow[] {
-  const giverOf = new Map(players.filter((p) => p.recipient_id).map((p) => [p.recipient_id as string, p]))
-  const first = players.find((p) => p.id === game.reveal_order[0])
-  const ring: PlayerRow[] = []
-  for (let p = first; p && !ring.includes(p); p = giverOf.get(p.id)) ring.push(p)
-  return ring
-}
-
 /**
  * Màn tặng quà quản trò chiếu cho cả team. Chỉ gọi sau khi đã xác minh phiên quản trò.
- * Chỉ trả phần đã lật tới (game.reveal_step): quản trò cũng chơi nên không được nhận trước
+ * Chỉ trả phần đã lật (game.reveal_log): quản trò cũng chơi nên không được nhận trước
  * tên hay người tặng của thiệp chưa lật. Không bao giờ dùng cho trang của người chơi.
  */
 export function revealView(game: GameRow, players: PlayerRow[]): RevealState | null {
   if (game.phase === 'join') return null
   if (game.phase === 'drawn' && !game.reveal_started_at) return null
   const ring = revealRing(game, players)
-  const total = ring.length
-  const step = game.phase === 'revealed' ? revealEnd(total) : Math.min(game.reveal_step ?? 0, revealEnd(total))
+  const byId = new Map(ring.map((p, i) => [p.id, { p, santa: ring[(i + 1) % ring.length].real_name }]))
+  const log = game.reveal_log ?? []
+  const all = game.phase === 'revealed'
+  const progress = replay(log)
+  // Hiện tên từ xa, không lật: coi như mọi thiệp đã lật xong.
+  const parts = all ? new Map([...progress.parts.keys(), ...byId.keys()].map((id) => [id, 2])) : progress.parts
+  const ended = all || progress.ended
   return {
-    step,
-    total,
+    step: log.length,
+    total: ring.length,
     names: ring.map((p) => p.real_name).sort(vnCollator.compare),
     // Theo bảng chữ cái, để thứ tự không cho biết ai là người kế tiếp.
     nicknames: ring.map((p) => p.nickname).sort(),
-    cards: ring
-      .filter((_, i) => i === 0 || step >= 2 * i + 1)
-      .map((p, i) => ({
-        nickname: p.nickname,
-        wishes: [...(p.wishes ?? [])],
-        note: p.note ?? '',
-        realName: i > 0 || step >= 1 ? p.real_name : null,
-        santa: step >= 2 * i + 2 ? ring[(i + 1) % total].real_name : null,
-      })),
+    cards: [...parts].flatMap(([id, part]) => {
+      const x = byId.get(id)
+      if (!x) return []
+      return {
+        nickname: x.p.nickname,
+        wishes: [...(x.p.wishes ?? [])],
+        note: x.p.note ?? '',
+        realName: part >= 1 ? x.p.real_name : null,
+        santa: part === 2 ? x.santa : null,
+      }
+    }),
+    pairs: ended ? [...byId.values()].map(({ p, santa }) => ({ realName: p.real_name, santa })) : null,
   }
 }

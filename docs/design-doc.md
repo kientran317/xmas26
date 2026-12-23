@@ -112,7 +112,7 @@ Cuộc chơi không tự chuyển giai đoạn, và nút Rút thiệp chỉ bấ
 | 4 | Rút thiệp | Quản trò | Soát danh sách tên và danh sách nickname, gỡ thiệp lạ hoặc người chưa treo thiệp, rồi bấm Rút thiệp khi đã đủ thiệp | Thiệp khoá; app gán ngẫu nhiên cho mỗi người một thiệp |
 | 5 | Rút thiệp | Người chơi | Bấm Xem thiệp bạn tặng | Thiệp được gán: nickname và wishlist của người nhận, kèm ngân sách, mẫu nhãn quà |
 | 6 | Rút thiệp | Người chơi | Mua quà, ghi nhãn "Gửi: nickname", bấm Đã chuẩn bị quà, đặt quà ở điểm tập kết trước giờ chia quà | Dấu xác nhận của mình. Quản trò thấy ai chưa xong |
-| 7 | Tặng quà | Quản trò | Mở màn tặng quà, share màn hình, lật từng thiệp nối vòng: Santa vừa lộ là người nhận kế tiếp | Nickname, 3 món quà và lưu ý cho người tặng, tên thật của chủ thiệp, rồi người tặng |
+| 7 | Tặng quà | Quản trò | Mở màn tặng quà, share màn hình, lật từng thiệp: nối vòng (Santa vừa lộ là người nhận kế tiếp) hoặc bấm vào một nickname để lật thiệp đó | Nickname, 3 món quà và lưu ý cho người tặng, tên thật của chủ thiệp, rồi người tặng |
 | 8 | Công bố | Người chơi | Lên nhận món quà mang nhãn nickname của mình khi thiệp được lật | Ngoài app |
 | 9 | Công bố | Quản trò | Bấm Hiện tên cho cả team | App của mọi người hiện ai đứng sau nickname nào |
 
@@ -127,7 +127,7 @@ App có một trang chính là cây thông và năm màn phụ mở từ trang �
 | Thiệp của tôi | Người chơi | Nickname của mình; 3 món quà mong muốn được nhận (bắt buộc đủ 3); lưu ý cho người tặng (không bắt buộc, 1 dòng); lời nhắc đừng ghi chi tiết dễ lộ mình | Treo lên cây; sửa tới khi rút thiệp |
 | Thiệp bạn tặng | Người chơi | Thiệp được gán: nickname và wishlist của người nhận, kèm 2 dòng: mua 1, 2 hay cả 3 món tuỳ cân đối trong ngân sách, và mức ngân sách. Một khung lưu ý: có thể viết vài dòng kèm quà; ghi nhãn quà theo mẫu "Gửi: nickname", ký tên hay không tuỳ người tặng, nhưng giữ kín mình tặng ai | Đã chuẩn bị quà |
 | Bảng quản trò | Quản trò, sau khi đăng nhập | Thiết lập cuộc chơi; danh sách tên (chỉ tên, sau khi rút thiệp kèm tình trạng chuẩn bị quà, không có thao tác); danh sách nickname kèm đủ nội dung thiệp và nút Gỡ. Hai danh sách không nối với nhau | Rút thiệp, Rút lại, Gỡ người chơi theo nickname |
-| Bắt đầu tặng quà | Quản trò, chiếu cho cả team | Màn mở đầu; từng thiệp một, nối vòng: nickname, 3 món quà, lưu ý, tên thật, rồi Santa của người đó; màn kết đủ các cặp | Lật tên; Lật Santa; Thiệp tiếp theo; Hiện tên cho cả team (ở màn kết) |
+| Bắt đầu tặng quà | Quản trò, chiếu cho cả team | Màn mở đầu; từng thiệp một, nối vòng: nickname, 3 món quà, lưu ý, tên thật, rồi Santa của người đó; màn kết đủ các cặp | Lật tên; Lật Santa; Thiệp tiếp theo; bấm nickname để chọn thiệp; Hiện tên cho cả team (ở màn kết) |
 
 ### Cây thông theo trạng thái
 

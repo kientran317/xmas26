@@ -344,28 +344,81 @@ describe('Công bố', () => {
     expect(revealView(s.game, s.players)).toBeNull()
     await startReveal(db)
     s = await loadState(db)
-    expect(revealView(s.game, s.players)).toMatchObject({ step: 0, total: 4 })
+    expect(revealView(s.game, s.players)).toMatchObject({ total: 4, pairs: null })
     const v = treeView(s.game, s.players, { kind: 'guest' })
     expect(v.game.revealStartedAt).toMatch(/^\d{4}-/)
     await expect(redraw(db)).rejects.toThrow(/bắt đầu tặng quà/)
     await expect(removePlayer(db, s.players[0].id)).rejects.toThrow(/bắt đầu tặng quà/)
   })
 
-  it('lật từng bước: nhớ bước đang lật, bấm đúp chỉ tính một lần, dừng ở màn kết', async () => {
+  const view = async () => {
+    const s = await loadState(db)
+    return { ...s, v: revealView(s.game, s.players)! }
+  }
+  const step = async (pick?: string) => {
+    await advanceReveal(db, (await view()).v.step, pick)
+    return (await view()).v
+  }
+
+  it('lật nối vòng: nhớ chỗ đang lật, bấm đúp chỉ tính một lần, dừng ở màn kết', async () => {
     await joinAndHang(4)
     await draw(db)
     await expect(advanceReveal(db, 0)).rejects.toThrow(/Chưa bắt đầu/)
     await startReveal(db)
-    await Promise.all([advanceReveal(db, 0), advanceReveal(db, 0)])
-    expect((await loadState(db)).game.reveal_step).toBe(1)
+    let { v } = await view()
+    expect(v.cards).toMatchObject([{ realName: null, santa: null }])
+    await Promise.all([advanceReveal(db, v.step), advanceReveal(db, v.step)])
     await startReveal(db) // mở lại màn không làm mất chỗ đang lật
-    for (let k = 1; k < 20; k++) await advanceReveal(db, k)
-    const s = await loadState(db)
-    expect(s.game.reveal_step).toBe(9)
-    const v = revealView(s.game, s.players)!
-    const byName = new Map(s.players.map((p) => [p.real_name, p]))
-    expect(v.cards).toHaveLength(4)
-    for (const c of v.cards) expect(byName.get(c.santa!)!.recipient_id).toBe(byName.get(c.realName!)!.id)
+    v = (await view()).v
+    expect(v.cards).toHaveLength(1)
+    expect(v.cards[0].realName).toBeTruthy()
+    expect(v.cards[0].santa).toBeNull()
+    let clicks = 0
+    for (; !v.pairs && clicks < 50; clicks++) {
+      const before = v.cards.at(-1)!
+      v = await step()
+      // Santa vừa lộ là người nhận kế tiếp
+      if (before.santa && !v.pairs) expect(v.cards.at(-1)!.realName).toBe(before.santa)
+    }
+    expect(clicks).toBe(1 + 3 * 2 + 1)
+    const len = v.step
+    expect((await step()).step).toBe(len)
+  })
+
+  it('tự chọn thiệp xen với nối vòng: không lộ tên trước, mỗi thiệp lật đúng một lần, đủ mọi người', async () => {
+    await joinAndHang(7)
+    await draw(db)
+    await startReveal(db)
+    const { players, v: first } = await view()
+    const byName = new Map(players.map((p) => [p.real_name, p]))
+    let v = first
+    const rng = seededRng(5)
+    for (let k = 0; !v.pairs && k < 200; k++) {
+      if (rng(3) === 0) {
+        const n = v.nicknames[rng(v.nicknames.length)]
+        const was = v.cards.find((c) => c.nickname === n)
+        v = await step(n)
+        const now = v.cards.find((c) => c.nickname === n)!
+        // Bấm chọn chỉ mở thiệp, không tự lật thêm tên hay Santa
+        expect([now.realName, now.santa]).toEqual([was?.realName ?? null, was?.santa ?? null])
+        if (!was?.santa) expect(v.cards.at(-1)!.nickname).toBe(n)
+      } else v = await step()
+    }
+    expect(v.pairs).toHaveLength(7)
+    expect(new Set(v.cards.map((c) => c.nickname)).size).toBe(7)
+    for (const c of [...v.cards, ...v.pairs!]) expect(byName.get(c.santa!)!.recipient_id).toBe(byName.get(c.realName!)!.id)
+  })
+
+  it('chọn nickname của người đã lộ là Santa: vẫn chưa hiện tên, vì cả team chưa biết đó là ai', async () => {
+    await joinAndHang(5)
+    await draw(db)
+    await startReveal(db)
+    await step()
+    const santa = (await step()).cards[0].santa
+    const nick = (await view()).players.find((p) => p.real_name === santa)!.nickname
+    const v = await step(nick)
+    expect(v.cards.at(-1)).toMatchObject({ nickname: nick, realName: null, santa: null })
+    await expect(step('Không Có')).resolves.toMatchObject({ step: v.step })
   })
 
   it('sau khi có người bị gỡ, vòng lật vẫn đủ những người còn lại', async () => {

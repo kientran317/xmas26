@@ -166,10 +166,10 @@ export async function startRevealAction() {
   return revealStep(async () => startReveal(await getDb()))
 }
 
-/** Lật thêm một bước; chỉ trả phần đã lật. */
-export async function advanceRevealAction(from: number) {
+/** Lật tiếp theo vòng, hoặc mở thiệp có nickname được chọn; chỉ trả phần đã lật. */
+export async function advanceRevealAction(from: number, pick?: string) {
   return revealStep(async () => {
-    if (!Number.isInteger(from)) throw new GameError('Thiếu bước đang lật.')
-    await advanceReveal(await getDb(), from)
+    if (!Number.isInteger(from) || (pick !== undefined && typeof pick !== 'string')) throw new GameError('Thiếu bước đang lật.')
+    await advanceReveal(await getDb(), from, pick)
   })
 }

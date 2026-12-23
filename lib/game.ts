@@ -13,7 +13,8 @@ import {
   type Rng,
 } from './algo'
 import { drawRingByTaste, tastesOf } from './taste'
-import { DECOY_PREFIX, isDecoy, revealEnd, type GameRow, type Phase, type PlayerRow } from './views'
+import { nextEvent, pickEvent } from './reveal'
+import { DECOY_PREFIX, isDecoy, type GameRow, type Phase, type PlayerRow } from './views'
 
 export class GameError extends Error {}
 
@@ -22,7 +23,7 @@ export const MIN_PLAYERS = 3
 
 export async function loadGame(q: Queryable, lock = false): Promise<GameRow> {
   const rows = await q.query<GameRow>(
-    `select name, budget, phase, reveal_order, reveal_started_at, reveal_step, admin_sub from game where id = 1${lock ? ' for update' : ''}`,
+    `select name, budget, phase, reveal_order, reveal_started_at, reveal_log, admin_sub from game where id = 1${lock ? ' for update' : ''}`,
   )
   if (!rows[0]) throw new Error('Thiếu dòng game')
   return rows[0]
@@ -294,7 +295,7 @@ export async function redraw(db: Db) {
     await q.query(
       'update players set recipient_id = null, gift_ready = false, drawn_at = null, assignment_changed = false',
     )
-    await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null, reveal_step = 0 where id = 1`)
+    await q.query(`update game set phase = 'join', reveal_order = '{}', reveal_started_at = null, reveal_log = '{}' where id = 1`)
   })
 }
 
@@ -317,22 +318,27 @@ export async function startReveal(db: Db) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'drawn', 'revealed')
-    await q.query('update game set reveal_started_at = coalesce(reveal_started_at, now()) where id = 1')
+    if (game.reveal_started_at) return
+    // Mở sẵn thiệp đầu vòng; quản trò vẫn chọn được thiệp khác ngay.
+    await q.query(
+      `update game set reveal_started_at = now(), reveal_log = array['open:' || reveal_order[1]] where id = 1`,
+    )
   })
 }
 
 /**
- * Lật thêm một bước trên màn chiếu. `from` là bước trình duyệt đang đứng: bấm đúp hay mở hai tab
- * thì chỉ lượt đầu có tác dụng.
+ * Lật tiếp trên màn chiếu: nối vòng, hoặc mở thiệp quản trò chọn (`pick` là nickname).
+ * `from` là số việc trình duyệt đã thấy: bấm đúp hay mở hai tab thì chỉ lượt đầu có tác dụng.
  */
-export async function advanceReveal(db: Db, from: number) {
+export async function advanceReveal(db: Db, from: number, pick?: string) {
   await db.tx(async (q) => {
     const game = await loadGame(q, true)
     requirePhase(game, 'drawn')
     if (!game.reveal_started_at) throw new GameError('Chưa bắt đầu tặng quà.')
-    const total = (await loadPlayers(q)).length
-    if (game.reveal_step !== from || from >= revealEnd(total)) return
-    await q.query('update game set reveal_step = reveal_step + 1 where id = 1')
+    if ((game.reveal_log ?? []).length !== from) return
+    const players = await loadPlayers(q)
+    const event = pick === undefined ? nextEvent(game, players) : pickEvent(game, players, pick)
+    if (event) await q.query('update game set reveal_log = array_append(reveal_log, $1) where id = 1', [event])
   })
 }
 

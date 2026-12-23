@@ -22,7 +22,7 @@ create table if not exists game (
 insert into game (id) values (1) on conflict (id) do nothing;
 alter table game add column if not exists reveal_started_at timestamptz;
 alter table game add column if not exists admin_sub text;
-alter table game add column if not exists reveal_step int not null default 0;
+alter table game add column if not exists reveal_log text[] not null default '{}';
 create table if not exists players (
   id uuid primary key,
   google_sub text not null unique,

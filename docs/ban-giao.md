@@ -45,7 +45,7 @@ Hai bảng là đủ: một dòng cho cuộc chơi và một dòng cho mỗi ng�
 | budget | text | Mặc định "350.000 đến 500.000 đ"; hiện trên cây, form viết thiệp và thiệp bạn tặng |
 | phase | join, drawn hoặc revealed | Ba trạng thái trong design doc |
 | reveal\_order | mảng id người chơi | Xáo riêng khi rút thiệp; người đầu tiên là người mở đầu buổi lật |
-| reveal\_step | int | Đã lật tới bước nào trong buổi tặng quà |
+| reveal\_log | mảng text | Những gì đã lật trong buổi tặng quà, theo thứ tự (`lib/reveal.ts`) |
 
 ### Bảng players
 
@@ -97,7 +97,7 @@ Mỗi hành động kiểm tra vai trò và phase ở máy chủ trước khi gh
 | Quản trò | Rút lại | phase drawn | Xoá recipient\_id, gift\_ready, reveal\_order; phase = join |
 | Quản trò | Hiện tên cho cả team | phase drawn | phase = revealed |
 
-Màn tặng quà chạy trên máy quản trò, lật nối vòng: bắt đầu từ người đầu tiên của reveal\_order, Santa vừa lộ là người nhận kế tiếp. Quản trò bấm Lật thiệp đầu tiên (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại và Gỡ người chơi) rồi lật từng bước; máy chủ ghi reveal\_step và chỉ trả phần đã lật, nên tải lại trang vẫn ở đúng thiệp. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.
+Màn tặng quà chạy trên máy quản trò, có hai cách lật dùng lẫn nhau: nút chính đi nối vòng (bắt đầu từ người đầu tiên của reveal\_order, Santa vừa lộ là người nhận kế tiếp, bỏ qua thiệp đã lật xong); bấm một nickname ở dải dưới thì mở đúng thiệp đó, rồi nút chính nối vòng tiếp từ đấy. Quản trò bấm Lật thiệp đầu tiên (ghi reveal\_started\_at, hiện trên app của mọi người, khoá Rút lại và Gỡ người chơi) rồi lật từng bước; máy chủ ghi reveal\_log và chỉ trả phần đã lật, nên tải lại trang vẫn ở đúng thiệp. Nó không đổi phase cho tới khi quản trò bấm Hiện tên cho cả team.
 
 ## Thuật toán
 
@@ -196,7 +196,7 @@ App đạt khi mọi mục dưới đây đều kiểm tra được trên bản 
 - [ ] Bảng quản trò chỉ mở được bằng tài khoản Google quản trò (khai ở biến ADMIN\_EMAIL); tài khoản khác bị từ chối, và hiện đủ tên thật, nickname, thiệp, người nhận, tình trạng quà.
 - [ ] Gỡ một người chơi sau khi rút thiệp thì vòng tặng nối lại đúng và chỉ một thiệp bạn tặng thay đổi.
 - [ ] Rút lại đưa cuộc chơi về giai đoạn đầu và xoá mọi thiệp bạn tặng.
-- [ ] Màn tặng quà lật nối vòng, hiện tên thật rồi người tặng; không gửi trước phần chưa lật; tải lại trang vẫn ở đúng thiệp.
+- [ ] Màn tặng quà lật được nối vòng hoặc bấm chọn từng nickname, hiện tên thật rồi người tặng; không gửi trước phần chưa lật; tải lại trang vẫn ở đúng thiệp.
 - [ ] Sau khi bấm Hiện tên cho cả team, cây sáng hết đèn và thiệp của mọi người hiện thêm tên thật; mở một thiệp thì thấy tên thật và Santa của người đó.
 - [ ] Giao diện dùng đúng token và phông, chữ tiếng Việt đủ dấu, vùng chạm tối thiểu 44px, dùng được ở chiều rộng 360px.
 - [ ] Có test tự động cho thuật toán rút thiệp và cho từng dòng của bảng quyền xem.

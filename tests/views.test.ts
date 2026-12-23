@@ -360,37 +360,42 @@ describe('Quy tắc không được vi phạm', () => {
     expect(treeView(game('drawn'), makePlayers('drawn'), an).game.revealStartedAt).toBeNull()
   })
 
-  // Vòng: An -> Chi -> Dũng -> Bình -> An; lật từ Dũng (đầu reveal_order) ngược về người tặng.
-  const at = (step: number) => revealView({ ...game('drawn', true), reveal_step: step }, makePlayers('drawn'))!
+  // Vòng: An -> Chi -> Dũng -> Bình -> An. id-3 là Dũng, id-2 là Chi, id-1 là Bình.
+  const at = (...log: string[]) => revealView({ ...game('drawn', true), reveal_log: log }, makePlayers('drawn'))!
 
-  it('màn tặng quà nối vòng: Santa vừa lộ là người nhận kế tiếp', () => {
-    expect(at(9).cards.map((c) => [c.realName, c.santa])).toEqual([
-      ['Dũng', 'Chi'],
-      ['Chi', 'An'],
-      ['An', 'Bình'],
-      ['Bình', 'Dũng'],
-    ])
-    expect(revealView(game('revealed'), makePlayers('revealed'))!.cards).toEqual(at(9).cards)
+  it('màn tặng quà chỉ trả phần đã lật tới, theo cả hai cách lật', () => {
+    const shape = (...log: string[]) => at(...log).cards.map((c) => [c.nickname, c.realName, c.santa])
+    expect(shape('open:id-3')).toEqual([['Sneaky Elf', null, null]])
+    expect(shape('open:id-3', 'name:id-3')).toEqual([['Sneaky Elf', 'Dũng', null]])
+    const done = ['open:id-3', 'name:id-3', 'santa:id-3']
+    expect(shape(...done)).toEqual([['Sneaky Elf', 'Dũng', 'Chi']])
+    expect(shape(...done, 'chain:id-2')).toEqual([['Sneaky Elf', 'Dũng', 'Chi'], ['Chatty Candy Cane', 'Chi', null]])
+    expect(shape(...done, 'open:id-1')).toEqual([['Sneaky Elf', 'Dũng', 'Chi'], ['Sunburnt Snowman', null, null]])
+    // Danh sách tên và nickname xếp theo bảng chữ cái, không theo vòng; không lộ id.
+    expect(at('open:id-3').names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
+    expect(at('open:id-3').nicknames).toEqual([...NICKS].sort())
+    expect(at(...done).pairs).toBeNull()
+    expect(JSON.stringify(at(...done, 'end'))).not.toMatch(/giver|recipient|id-|sub-/)
   })
 
-  it('màn tặng quà chỉ trả phần đã lật tới', () => {
-    const shape = (step: number) => at(step).cards.map((c) => [c.realName, c.santa])
-    expect(shape(0)).toEqual([[null, null]])
-    expect(shape(1)).toEqual([['Dũng', null]])
-    expect(shape(2)).toEqual([['Dũng', 'Chi']])
-    expect(shape(3)).toEqual([['Dũng', 'Chi'], ['Chi', null]])
-    expect(shape(4)).toEqual([['Dũng', 'Chi'], ['Chi', 'An']])
-    // Danh sách tên và nickname xếp theo bảng chữ cái, không theo vòng; không lộ id.
-    expect(at(0).names).toEqual(['An', 'Bình', 'Chi', 'Dũng'])
-    expect(at(0).nicknames).toEqual([...NICKS].sort())
-    expect(JSON.stringify(at(9))).not.toMatch(/giver|recipient|id-|sub-/)
+  it('màn kết có đủ ai tặng ai, kể cả khi hiện tên từ xa mà không lật', () => {
+    const pairs = [
+      { realName: 'Dũng', santa: 'Chi' },
+      { realName: 'Chi', santa: 'An' },
+      { realName: 'An', santa: 'Bình' },
+      { realName: 'Bình', santa: 'Dũng' },
+    ]
+    expect(at('open:id-3', 'end').pairs).toEqual(pairs)
+    const v = revealView(game('revealed'), makePlayers('revealed'))!
+    expect(v.pairs).toEqual(pairs)
+    expect(v.cards).toHaveLength(4)
   })
 
   it('trang người chơi không có người tặng trước khi hiện tên, kể cả khi đang lật', () => {
-    for (const g of [game('join'), game('drawn'), { ...game('drawn', true), reveal_step: 9 }]) {
+    for (const g of [game('join'), game('drawn'), { ...game('drawn', true), reveal_log: ['open:id-3', 'name:id-3', 'santa:id-3'] }]) {
       const ps = makePlayers(g.phase)
       const out = JSON.stringify([treeView(g, ps, an), assignmentView(g, ps[0], ps), myCardView(g, ps[0])])
-      expect(out).not.toMatch(/santa"|giver|recipient|reveal_step/)
+      expect(out).not.toMatch(/santa"|giver|recipient|reveal_log/)
     }
   })
 })
